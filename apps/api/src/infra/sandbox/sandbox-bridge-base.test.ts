@@ -49,6 +49,7 @@ function fixture(frames: unknown[]) {
     readValidated: async (frameSchema) => frameSchema.parse(await read()),
     close: vi.fn(),
     abort: vi.fn(),
+    onClose: vi.fn(),
     isClosed: false,
   };
   return { ...transport, send, read };

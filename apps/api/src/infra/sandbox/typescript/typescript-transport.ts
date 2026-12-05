@@ -1,7 +1,7 @@
 import ivm from 'isolated-vm';
 import type { z } from 'zod';
 import { UserCodeError } from '#infra/errors.js';
-import type { SandboxFrame, SandboxTransport } from '../transport.js';
+import { onTransportClose, type SandboxFrame, type SandboxTransport } from '../transport.js';
 
 const DEFAULT_MAX_FRAME_BYTES = 64 * 1024 * 1024;
 
@@ -40,6 +40,7 @@ export class TypeScriptTransport implements SandboxTransport {
   private queuedBytes = 0;
   private reader?: { resolve: (frame: unknown) => void; reject: (error: Error) => void };
   private access?: (input: unknown) => unknown;
+  private readonly termination = new AbortController();
   private failure?: Error;
   private running = false;
   readonly metrics: TypeScriptTransportMetrics = {
@@ -62,6 +63,10 @@ export class TypeScriptTransport implements SandboxTransport {
       transport.close();
       throw error;
     }
+  }
+
+  onClose(listener: () => void): void {
+    onTransportClose(this.termination.signal, listener);
   }
 
   get isClosed(): boolean {
@@ -198,6 +203,7 @@ export class TypeScriptTransport implements SandboxTransport {
       return;
     }
     this.failure = cause instanceof Error ? cause : new Error(String(cause));
+    this.termination.abort(this.failure);
     this.access = undefined;
     this.frames.length = 0;
     this.queuedBytes = 0;

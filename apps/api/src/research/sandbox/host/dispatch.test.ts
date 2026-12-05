@@ -129,6 +129,7 @@ describe('Research SDK request dispatch boundary', () => {
       readValidated: async (schema) => schema.parse(frames.shift()),
       close: vi.fn(),
       abort: vi.fn(),
+      onClose: vi.fn(),
       isClosed: false,
     });
 

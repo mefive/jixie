@@ -22,6 +22,7 @@ function sessionFixture(capabilities?: string[]) {
         definitions: [],
         references: [],
       }),
+    onClose: vi.fn(),
     close: vi.fn(),
     abort: vi.fn(),
   };

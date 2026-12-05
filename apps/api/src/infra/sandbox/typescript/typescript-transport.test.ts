@@ -62,10 +62,17 @@ describe('shared TypeScript transport', () => {
     const transport = await TypeScriptTransport.connect({ ...options, bundle: '' });
     const bridge = new BridgeFixture(transport);
     const pending = transport.readValidated(schema, 'fixture');
+    const notified = vi.fn();
+    bridge.onClose(notified);
     const failure = expect(pending).rejects.toThrow('closed');
     bridge.close();
     bridge.close();
     await failure;
+    expect(notified).toHaveBeenCalledOnce();
+
+    const late = vi.fn();
+    bridge.onClose(late);
+    expect(late).toHaveBeenCalledOnce();
     expect(bridge.isClosed).toBe(true);
     await expect(transport.readValidated(schema, 'fixture')).rejects.toThrow('closed');
     await expect(transport.send({ type: 'compute' })).rejects.toThrow('closed');
@@ -95,9 +102,12 @@ describe('shared TypeScript transport', () => {
       globalThis.__receiveCommand = () => JSON.stringify({ type: 'completed', value: 'wrong' });
     `,
     });
+    const notified = vi.fn();
+    transport.onClose(notified);
     try {
       await transport.send({ type: 'compute' });
       await expect(transport.readValidated(schema, 'fixture')).rejects.toThrow('protocol');
+      expect(notified).toHaveBeenCalledOnce();
       expect(transport.isClosed).toBe(true);
     } finally {
       transport.close();

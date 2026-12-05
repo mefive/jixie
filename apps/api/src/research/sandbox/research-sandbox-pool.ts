@@ -6,22 +6,27 @@ import { ResearchSandbox } from './research-sandbox.js';
 
 const MAX_LIVE_RESEARCH_SESSIONS = 4;
 
-/**
- * 维护文档沙盒创建、引用和关闭状态，供池化生命周期。
- *
- * Track document sandbox creation, references and closure in the pool.
- */
 interface ResearchSandboxEntry {
   sandbox: ResearchSandbox;
   dataRevision: number;
   marketVersionId?: string;
+}
+
+/**
+ * 文档队列可跨沙箱重建继续使用，显式关闭时整条队列失效。
+ *
+ * The document queue survives runtime loss and is invalidated on explicit closure.
+ */
+interface DocumentSession {
+  entry?: ResearchSandboxEntry;
+  controller: AbortController;
   queue: Promise<void>;
-  touchedAt: number;
   pendingOperations: number;
+  touchedAt: number;
 }
 
 export class ResearchSandboxPool {
-  private readonly entries = new Map<string, ResearchSandboxEntry>();
+  private readonly documents = new Map<string, DocumentSession>();
   private entryAcquisitionQueue: Promise<void> = Promise.resolve();
 
   async withSandbox<Result>(
@@ -30,150 +35,216 @@ export class ResearchSandboxPool {
     options: { signal?: AbortSignal } = {},
   ): Promise<Result> {
     options.signal?.throwIfAborted();
-    return withMarketAccess(async () => {
-      const entry = await this.acquireEntry(documentId, options.signal);
-      return this.useEntry(documentId, entry, operation, options.signal);
-    });
-  }
 
-  interrupt(documentId: string): string | null {
-    const entry = this.entries.get(documentId);
-    if (!entry?.sandbox.activeCellId) {
-      return null;
-    }
-    const cellId = entry.sandbox.activeCellId;
-    this.entries.delete(documentId);
-    entry.sandbox.interrupt();
-    return cellId;
-  }
+    const document = this.documentSession(documentId);
 
-  activeCellId(documentId: string): string | null {
-    return this.entries.get(documentId)?.sandbox.activeCellId ?? null;
-  }
+    return this.enqueue(
+      documentId,
+      document,
+      () =>
+        withMarketAccess(async () => {
+          // 仅在交给业务前替换关闭实例，已开始的操作只调用一次。
+          // Replace a closed instance only before dispatch. Invoke the operation once.
+          let sandbox: ResearchSandbox;
+          do {
+            document.controller.signal.throwIfAborted();
+            sandbox = await this.acquire(documentId, document);
+            document.controller.signal.throwIfAborted();
+          } while (sandbox.isClosed);
 
-  async reset(documentId: string): Promise<void> {
-    const entry = this.entries.get(documentId);
-    if (!entry) {
-      return;
-    }
-    entry.pendingOperations += 1;
-    await this.useEntry(documentId, entry, (sandbox) => sandbox.reset());
-  }
-
-  close(documentId: string): void {
-    const entry = this.entries.get(documentId);
-    if (!entry) {
-      return;
-    }
-    this.entries.delete(documentId);
-    entry.sandbox.close();
-  }
-
-  /**
-   * 在会话池条目中串行使用沙盒，处理在途引用与释放。
-   *
-   * Use a pooled sandbox entry with serialized access and lifetime tracking.
-   */
-  private async useEntry<T>(
-    documentId: string,
-    entry: ResearchSandboxEntry,
-    operation: (sandbox: ResearchSandbox) => Promise<T>,
-    signal?: AbortSignal,
-  ): Promise<T> {
-    const abort = () => entry.sandbox.abort(new Error('Research execution aborted'));
-    signal?.addEventListener('abort', abort, { once: true });
-    const result = entry.queue.then(() => {
-      signal?.throwIfAborted();
-      return operation(entry.sandbox);
-    });
-    entry.queue = result.then(
-      () => undefined,
-      () => undefined,
+          return this.use(document, sandbox, operation);
+        }),
+      options.signal,
     );
-    try {
-      return await result;
-    } catch (error) {
-      if (
-        entry.sandbox.isClosed ||
-        (!(error instanceof ResearchPythonExecutionError) &&
-          !(error instanceof ResearchPythonInterruptionError))
-      ) {
-        if (this.entries.get(documentId) === entry) {
-          this.close(documentId);
-        }
-      }
-      throw error;
-    } finally {
-      signal?.removeEventListener('abort', abort);
-      entry.pendingOperations -= 1;
-      entry.touchedAt = Date.now();
-    }
   }
 
-  private async acquireEntry(
-    documentId: string,
-    signal?: AbortSignal,
-  ): Promise<ResearchSandboxEntry> {
-    const acquisition = this.entryAcquisitionQueue.then(async () => {
-      signal?.throwIfAborted();
-      const entry = await this.getOrCreate(documentId, signal);
-      entry.pendingOperations += 1;
-      return entry;
-    });
+  private documentSession(documentId: string): DocumentSession {
+    const existing = this.documents.get(documentId);
+    if (existing) {
+      return existing;
+    }
+
+    const document: DocumentSession = {
+      controller: new AbortController(),
+      queue: Promise.resolve(),
+      pendingOperations: 0,
+      touchedAt: Date.now(),
+    };
+    this.documents.set(documentId, document);
+
+    return document;
+  }
+
+  private acquire(documentId: string, document: DocumentSession): Promise<ResearchSandbox> {
+    const acquisition = this.entryAcquisitionQueue.then(() =>
+      this.getOrCreate(documentId, document),
+    );
     this.entryAcquisitionQueue = acquisition.then(
       () => undefined,
       () => undefined,
     );
+
     return acquisition;
   }
 
-  /**
-   * 按文档复用或创建 Research 会话，协调并发创建与关闭清理。
-   *
-   * Reuse or create a document sandbox while coordinating concurrent creation and cleanup.
-   */
+  private async use<Result>(
+    document: DocumentSession,
+    sandbox: ResearchSandbox,
+    operation: (sandbox: ResearchSandbox) => Promise<Result>,
+  ): Promise<Result> {
+    try {
+      return await operation(sandbox);
+    } catch (error) {
+      if (
+        document.entry?.sandbox === sandbox &&
+        (sandbox.isClosed ||
+          (!(error instanceof ResearchPythonExecutionError) &&
+            !(error instanceof ResearchPythonInterruptionError)))
+      ) {
+        document.entry = undefined;
+        sandbox.close();
+      }
+      throw error;
+    }
+  }
+
+  interrupt(documentId: string): string | null {
+    const sandbox = this.documents.get(documentId)?.entry?.sandbox;
+    const cellId = sandbox?.activeCellId;
+    if (!sandbox || !cellId) {
+      return null;
+    }
+    sandbox.interrupt();
+    this.close(documentId);
+    return cellId;
+  }
+
+  activeCellId(documentId: string): string | null {
+    return this.documents.get(documentId)?.entry?.sandbox.activeCellId ?? null;
+  }
+
+  async reset(documentId: string): Promise<void> {
+    const document = this.documents.get(documentId);
+    if (!document) {
+      return;
+    }
+    await this.enqueue(documentId, document, async () => {
+      const sandbox = document.entry?.sandbox;
+      if (sandbox && !sandbox.isClosed) {
+        await this.use(document, sandbox, (current) => current.reset());
+      }
+    });
+  }
+
+  close(documentId: string): void {
+    const document = this.documents.get(documentId);
+    if (!document) {
+      return;
+    }
+
+    this.documents.delete(documentId);
+    document.controller.abort(new Error('Research execution aborted'));
+    document.entry?.sandbox.close();
+  }
+
+  private async enqueue<Result>(
+    documentId: string,
+    document: DocumentSession,
+    operation: () => Promise<Result>,
+    signal?: AbortSignal,
+  ): Promise<Result> {
+    const abort = () => {
+      if (this.documents.get(documentId) === document) {
+        document.entry?.sandbox.abort(new Error('Research execution aborted'));
+        this.close(documentId);
+      }
+    };
+    signal?.addEventListener('abort', abort, { once: true });
+    document.pendingOperations += 1;
+    const result = document.queue.then(() => {
+      document.controller.signal.throwIfAborted();
+      return operation();
+    });
+    document.queue = result.then(
+      () => undefined,
+      () => undefined,
+    );
+
+    try {
+      return await result;
+    } finally {
+      signal?.removeEventListener('abort', abort);
+      document.pendingOperations -= 1;
+      document.touchedAt = Date.now();
+      this.releaseEmptyDocument(documentId, document);
+    }
+  }
+
+  private releaseEmptyDocument(documentId: string, document: DocumentSession): void {
+    if (
+      !document.entry &&
+      !document.pendingOperations &&
+      this.documents.get(documentId) === document
+    ) {
+      this.documents.delete(documentId);
+    }
+  }
+
   private async getOrCreate(
     documentId: string,
-    signal?: AbortSignal,
-  ): Promise<ResearchSandboxEntry> {
+    document: DocumentSession,
+  ): Promise<ResearchSandbox> {
+    const signal = document.controller.signal;
+    signal.throwIfAborted();
     const dataRevision = await marketRevision();
-    const existing = this.entries.get(documentId);
+    signal.throwIfAborted();
+    const marketVersionId = boundMarketVersionId();
+    const existing = document.entry;
     if (
-      existing?.dataRevision === dataRevision &&
-      existing.marketVersionId === boundMarketVersionId()
+      existing &&
+      !existing.sandbox.isClosed &&
+      existing.dataRevision === dataRevision &&
+      existing.marketVersionId === marketVersionId
     ) {
-      return existing;
+      return existing.sandbox;
     }
     if (existing) {
-      if (existing.pendingOperations) {
-        throw new Error('Cannot invalidate an active Research session');
-      }
-      this.close(documentId);
+      document.entry = undefined;
+      existing.sandbox.close();
     }
-    if (this.entries.size >= MAX_LIVE_RESEARCH_SESSIONS) {
-      const oldest = [...this.entries.entries()]
-        .filter(([, entry]) => entry.pendingOperations === 0)
-        .sort((left, right) => left[1].touchedAt - right[1].touchedAt)[0];
-      if (oldest) {
-        this.close(oldest[0]);
-      } else {
+
+    const live = [...this.documents.entries()].filter(([, session]) => session.entry);
+    if (live.length >= MAX_LIVE_RESEARCH_SESSIONS) {
+      const oldest = live
+        .filter(([, session]) => !session.pendingOperations)
+        .sort(([, left], [, right]) => left.touchedAt - right.touchedAt)[0];
+      if (!oldest) {
         throw new Error(
-          `Python sandbox is busy (${this.entries.size}/${MAX_LIVE_RESEARCH_SESSIONS} Research sessions)`,
+          `Python sandbox is busy (${live.length}/${MAX_LIVE_RESEARCH_SESSIONS} Research sessions)`,
         );
       }
+      this.close(oldest[0]);
     }
 
     const sandbox = await ResearchSandbox.start({ documentId, signal });
-    const entry: ResearchSandboxEntry = {
-      sandbox,
-      dataRevision,
-      marketVersionId: boundMarketVersionId(),
-      queue: Promise.resolve(),
-      touchedAt: Date.now(),
-      pendingOperations: 0,
-    };
-    this.entries.set(documentId, entry);
-    return entry;
+    if (signal.aborted || sandbox.isClosed) {
+      sandbox.close();
+      signal.throwIfAborted();
+      throw new Error('Research sandbox closed during startup');
+    }
+
+    document.entry = { sandbox, dataRevision, marketVersionId };
+
+    // 旧连接的结束通知可能晚于替代实例的登记。
+    // An old connection may report closure after its replacement is registered.
+    sandbox.onClose(() => {
+      if (document.entry?.sandbox === sandbox) {
+        document.entry = undefined;
+        this.releaseEmptyDocument(documentId, document);
+      }
+    });
+
+    return sandbox;
   }
 }
 

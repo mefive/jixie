@@ -15,6 +15,7 @@ export interface SandboxBridgeInitializationOptions {
 export interface SandboxBridge<Input, Output, Metadata, Options = undefined> {
   initialize(options?: SandboxBridgeInitializationOptions): Promise<Metadata>;
   execute(input: Input, options?: Options): Promise<Output>;
+  onClose(listener: () => void): void;
   close(): void;
   abort(error: Error): void;
   readonly isClosed: boolean;

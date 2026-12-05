@@ -31,6 +31,7 @@ function transport(frames: unknown[], historyUpdates = false) {
   const session: StrategyTransport = {
     close: vi.fn(),
     abort: vi.fn(),
+    onClose: vi.fn(),
     isClosed: false,
     async send(frame) {
       sent.push(frame);

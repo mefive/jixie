@@ -31,6 +31,7 @@ const request = {
 
 function fixture(...frames: unknown[]) {
   const transport: SandboxTransport = {
+    onClose: vi.fn(),
     send: vi.fn(async () => {}),
     close: vi.fn(),
     abort: vi.fn(),

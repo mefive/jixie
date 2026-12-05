@@ -36,6 +36,7 @@ function fixture() {
     },
     close: vi.fn(),
     abort: vi.fn(),
+    onClose: vi.fn(),
     isClosed: false,
   };
 
@@ -45,6 +46,20 @@ function fixture() {
 }
 
 describe('shared sandbox lifecycle', () => {
+  it('forwards subscriptions through the bridge and notifies late subscribers after release', async () => {
+    const { transport, sandbox } = fixture();
+    await sandbox.start();
+    const listener = vi.fn();
+    sandbox.onClose(listener);
+    expect(transport.onClose).toHaveBeenCalledExactlyOnceWith(listener);
+
+    sandbox.close();
+    const late = vi.fn();
+    sandbox.onClose(late);
+    expect(late).toHaveBeenCalledOnce();
+    expect(transport.onClose).toHaveBeenCalledOnce();
+  });
+
   it('cleans up a startup failure without replacing the original cause', async () => {
     const { transport, bridge, sandbox } = fixture();
     transport.close.mockImplementation(() => {

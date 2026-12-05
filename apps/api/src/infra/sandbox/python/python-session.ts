@@ -4,7 +4,7 @@ import { connect, type Socket } from 'node:net';
 import type { Readable, Writable } from 'node:stream';
 import { z } from 'zod';
 
-import type { SandboxTransport } from '../transport.js';
+import { onTransportClose, type SandboxTransport } from '../transport.js';
 import { MAX_FRAME_BYTES, pythonFrameEnvelopeSchema, type PythonFrame } from './protocol.js';
 
 export class PythonSession implements SandboxTransport {
@@ -14,6 +14,7 @@ export class PythonSession implements SandboxTransport {
     resolve: (frame: PythonFrame) => void;
     reject: (error: Error) => void;
   }> = [];
+  private readonly termination = new AbortController();
   private endedError: Error | null = null;
 
   private constructor(
@@ -25,6 +26,15 @@ export class PythonSession implements SandboxTransport {
     readable.once('end', () => this.end(new Error('Python sandbox closed the protocol')));
     readable.once('error', (error) => this.end(error));
     writable.once('error', (error) => this.end(error));
+  }
+
+  /**
+   * 通知连接的所有者，包括在连接结束后登记的监听者。
+   *
+   * Notify the connection owner, including subscribers arriving after termination.
+   */
+  onClose(listener: () => void): void {
+    onTransportClose(this.termination.signal, listener);
   }
 
   get isClosed(): boolean {
@@ -206,6 +216,7 @@ export class PythonSession implements SandboxTransport {
       return;
     }
     this.endedError = error;
+    this.termination.abort(error);
     for (const reader of this.readers.splice(0)) {
       reader.reject(error);
     }

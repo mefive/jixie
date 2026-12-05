@@ -40,6 +40,10 @@ export abstract class SandboxBridgeBase<
     return this.transport.isClosed;
   }
 
+  onClose(listener: () => void): void {
+    this.transport.onClose(listener);
+  }
+
   close(): void {
     this.transport.close();
   }

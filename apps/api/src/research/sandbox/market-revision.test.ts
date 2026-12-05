@@ -21,11 +21,19 @@ vi.mock('./research-sandbox.js', () => ({ ResearchSandbox: { start: fixture.star
 import { ResearchSandboxPool } from './research-sandbox-pool.js';
 
 let pool: ResearchSandboxPool;
-const sandboxes: { close: ReturnType<typeof vi.fn>; isClosed: boolean }[] = [];
+const sandboxes: {
+  close: ReturnType<typeof vi.fn>;
+  onClose: ReturnType<typeof vi.fn<(listener: () => void) => void>>;
+  isClosed: boolean;
+}[] = [];
 beforeEach(() => {
   fixture.revision = 7;
   fixture.start.mockReset().mockImplementation(async () => {
-    const sandbox = { close: vi.fn(), isClosed: false };
+    const sandbox = {
+      close: vi.fn(),
+      onClose: vi.fn<(listener: () => void) => void>(),
+      isClosed: false,
+    };
     sandboxes.push(sandbox);
     return sandbox;
   });
@@ -37,6 +45,29 @@ afterEach(() => {
 });
 
 describe('Research market revision invalidation', () => {
+  it('frees idle capacity on notification before another document requests a slot', async () => {
+    const acquire = (id: string) => pool.withSandbox(id, async (sandbox) => sandbox);
+    const ids = ['document', 'second', 'third', 'expired', 'new'];
+    try {
+      for (const id of ids.slice(0, 4)) {
+        await acquire(id);
+      }
+      const sandbox = sandboxes[3];
+      sandbox.isClosed = true;
+      sandbox.onClose.mock.calls[0][0]();
+      await acquire('new');
+
+      expect(sandboxes[0].close).not.toHaveBeenCalled();
+      expect(sandboxes[1].close).not.toHaveBeenCalled();
+      expect(sandboxes[2].close).not.toHaveBeenCalled();
+      expect(fixture.start).toHaveBeenCalledTimes(5);
+    } finally {
+      for (const id of ids) {
+        pool.close(id);
+      }
+    }
+  });
+
   it('reuses a same-revision session and replaces idle state after publication', async () => {
     const first = await pool.withSandbox('document', async (sandbox) => sandbox);
     expect(await pool.withSandbox('document', async (sandbox) => sandbox)).toBe(first);

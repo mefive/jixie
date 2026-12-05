@@ -39,6 +39,14 @@ export abstract class Sandbox<
     return this.state === 'closed' || this.sandboxBridge?.isClosed === true;
   }
 
+  onClose(listener: () => void): void {
+    if (this.isClosed) {
+      listener();
+      return;
+    }
+    this.bridge.onClose(listener);
+  }
+
   protected get bridge(): Bridge {
     if (!this.sandboxBridge) {
       throw new Error('Sandbox runtime bridge is unavailable');

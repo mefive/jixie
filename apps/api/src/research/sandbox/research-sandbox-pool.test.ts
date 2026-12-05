@@ -513,6 +513,25 @@ describe('research workbench Python runtime', { timeout: 60_000 }, () => {
     );
   });
 
+  it('keeps old Python variables out of a replacement runtime', async () => {
+    const original = await researchSandboxPool.withSandbox(DOCUMENT_ID, async (sandbox) => {
+      await sandbox.execute({ cell: { id: 'upstream', source: 'upstream_value = 42' } });
+
+      return sandbox;
+    });
+    original.close();
+
+    await expect(
+      researchSandboxPool.withSandbox(DOCUMENT_ID, (sandbox) =>
+        sandbox.execute({ cell: { id: 'downstream', source: 'upstream_value' } }),
+      ),
+    ).rejects.toEqual(
+      expect.objectContaining<Partial<ResearchPythonExecutionError>>({
+        message: expect.stringContaining("name 'upstream_value' is not defined"),
+      }),
+    );
+  });
+
   it('interrupts active code and starts the next execution in a fresh session', async () => {
     const execution = researchSandboxPool.withSandbox(DOCUMENT_ID, (sandbox) =>
       sandbox.execute({

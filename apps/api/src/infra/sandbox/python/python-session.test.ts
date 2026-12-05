@@ -128,8 +128,17 @@ describe('Python session transport', () => {
   it('rejects pending reads when the peer disconnects', async () => {
     const peer = await connect();
     const rejected = expect(session!.read()).rejects.toThrow('closed the protocol');
+    const notified = vi.fn();
+    session!.onClose(notified);
     peer.end();
     await rejected;
+    expect(notified).toHaveBeenCalledOnce();
+
+    const late = vi.fn();
+    session!.onClose(late);
+    session!.close();
+    expect(late).toHaveBeenCalledOnce();
+    expect(notified).toHaveBeenCalledOnce();
   });
 
   it('cancels pending reads and closes the peer on explicit close', async () => {
