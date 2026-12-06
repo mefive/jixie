@@ -77,6 +77,20 @@ test('deployment infrastructure selects every application', () => {
   }
 });
 
+test('deploys editor type inputs with the API and runtime version changes with both consumers', () => {
+  for (const path of [
+    'apps/api/research-types/wheels.lock.json',
+    'apps/api/scripts/prepare-research-types.py',
+  ]) {
+    assert.deepEqual(classifyChangedPaths([path], manifest).reasons, ['api']);
+  }
+  const runtimeRequirements = 'apps/sandboxd/python/requirements-research-runtime.txt';
+  assert.deepEqual(classifyChangedPaths([runtimeRequirements], manifest).reasons, [
+    'api',
+    'sandboxd',
+  ]);
+});
+
 test('the common Python protocol entry selects the sandbox image', () => {
   assert.deepEqual(classifyChangedPaths(['apps/sandboxd/python/jixie_runner.py'], manifest), {
     api: false,

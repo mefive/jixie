@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --conditions=development --env-file=.env src/index.ts",
-    "build": "tsc",
+    "setup:research-types": "python3 scripts/prepare-research-types.py",
+    "build": "pnpm run setup:research-types && tsc",
     "start": "node dist/src/index.js",
     "typecheck": "tsc --noEmit",
     "test": "node --conditions=development node_modules/vitest/vitest.mjs run",
@@ -46,6 +47,7 @@
     "vitest": "^3.0.0"
   },
   "imports": {
+    "#research-type-lock": "./research-types/wheels.lock.json",
     "#agent/*": {
       "development": "./src/agent/*",
       "default": "./dist/src/agent/*"

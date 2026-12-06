@@ -41,3 +41,5 @@ apps/api/prisma/source-quotas/
 # Local version files and reader locks.
 apps/api/prisma/market/versions/
 apps/api/prisma/market/locks/
+
+apps/api/research-types/.bundles/

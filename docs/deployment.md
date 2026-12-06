@@ -72,6 +72,8 @@ Python 策略运行时由 bootstrap 以 `JIXIE_DEPLOY_USER` 构建为 rootless P
 不能访问网络，API 只通过 Unix socket 发送带长度头的协议帧。Python runtime 或 sandboxd 变更会把
 API 一并纳入维护窗口，避免 API 连接到新旧不一致的协议版本。
 
+API 构建同时准备 Research 编辑器的上游类型目录。首次构建或类型锁文件变化时，构建主机需能通过 HTTPS 访问 `files.pythonhosted.org`；相同锁版本再次构建会复用本地目录。部署时保留 `apps/api/research-types/`（含锁文件与 `.bundles/`），供 API 服务用户只读访问。可单独运行 `pnpm --filter api setup:research-types` 准备。详见[编辑器类型来源与版本](../apps/api/src/research/language/README.md)。
+
 `jixie-sandboxd` 是部署用户的 systemd **user service**，不是带 `User=` 的 system service。
 bootstrap 会执行 `loginctl enable-linger`，使用户管理器和 sandboxd 在开机后、无人登录时仍运行；
 这也是 rootless Podman 获取 cgroups v2 delegation、落实每容器资源限制的必要条件。

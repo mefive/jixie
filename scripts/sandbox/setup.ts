@@ -6,7 +6,7 @@ import { renderFactorPythonSdkStub } from '../../packages/shared/src/sdk/factor/
 import { renderResearchPythonRuntimeRequirements } from '../../packages/shared/src/research-python-runtime.js';
 import { renderStrategySdkContract } from '../../packages/shared/src/sdk/strategy/reference.js';
 import { renderFactorSdkContract } from '../../packages/shared/src/sdk/factor/reference.js';
-import { ensurePythonEnvironment } from './python-environment.js';
+import { ensurePythonEnvironment, runPython } from './python-environment.js';
 
 export const projectDirectory = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -85,13 +85,18 @@ export async function synchronizeArtifacts(directory: string, check: boolean): P
 export async function setupSandbox(
   args: string[],
   directory = projectDirectory,
-  prepareEnvironment = ensurePythonEnvironment,
+  prepareEnvironment = async (project: string) => {
+    await ensurePythonEnvironment(project);
+    await runPython('python3', ['apps/api/scripts/prepare-research-types.py'], {
+      directory: project,
+    });
+  },
 ): Promise<void> {
   const mode = parseSetupMode(args);
   if (mode === 'help') {
     console.log(
       'Usage: pnpm setup:sandbox [--check | --help]\n' +
-        'Default: update SDK declarations and requirements, then prepare the local Python environment.\n' +
+        'Default: update SDK declarations and requirements, then prepare the local Python environment and editor types.\n' +
         '--check: verify generated files only; no Python, installation, file writes or service startup.',
     );
     return;

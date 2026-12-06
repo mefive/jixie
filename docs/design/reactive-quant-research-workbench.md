@@ -209,9 +209,10 @@ Research SDK Contract（唯一公开真相源）
 - 跨 Cell go to definition、references 和 rename；
 - `data.series()` 直接返回列的 Contract 精确补全。
 
-Pyright workspace 使用生成的 `jixie_research_sdk.pyi`，并随 `research-py-v1` 提供 pandas、NumPy、SciPy、
-statsmodels 与 Matplotlib 常用研究接口的静态 stub。SDK stub 和沙箱生成物复用同一 renderer，避免两套签名漂移。DataFrame 任意
+Pyright workspace 使用生成的 `jixie_research_sdk.pyi`。API 构建时准备 pandas-stubs、scipy-stubs 和 NumPy、Matplotlib 发行包的类型信息，版本对齐 `research-py-v1`。statsmodels 常用接口由项目提供补充声明。SDK stub 和沙箱生成物复用同一 renderer，避免两套签名漂移。DataFrame 任意
 `rename` / `merge` 之后的列名仍不做虚假推断；这是静态类型边界，不通过“先执行一次再观察对象”改变。
+
+2026-12-06 验证：从空缓存准备 17 个锁定 wheel，离线复用后完成 API 构建。在仓库外以生产模式加载编译产物，确认 SDK 返回的 DataFrame 支持默认排序后重置索引，并能定位原地排序返回 None 后的错误调用。语言服务、Cell 坐标和 Research 路由 67 项、部署脚本与影响分类 24 项、依赖准备 14 项全部通过。
 
 首阶段不包含 debugger、终端、文件树、运行时 `pip install`、Jupyter 扩展协议或第三方包的无限类型覆盖。这些
 属于 IDE / 环境管理能力，不应和当前的 Python language service 混成一个里程碑。

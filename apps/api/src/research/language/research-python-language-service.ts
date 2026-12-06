@@ -14,7 +14,7 @@ import {
 } from '@jixie/shared';
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -233,6 +233,16 @@ export class ResearchPythonLanguageService {
    * Start and initialize the Pyright language service with message and exit handling.
    */
   private async start(): Promise<void> {
+    const require = createRequire(import.meta.url);
+    const lockPath = require.resolve('#research-type-lock');
+    const fingerprint = createHash('sha256')
+      .update(await readFile(lockPath))
+      .digest('hex');
+    const upstreamTypes = join(dirname(lockPath), '.bundles', fingerprint);
+    await access(join(upstreamTypes, 'pandas-stubs', '__init__.pyi')).catch((cause: unknown) => {
+      throw new ResearchError('language_unavailable', { cause });
+    });
+
     const workspacePath = await mkdtemp(join(tmpdir(), 'jixie-research-language-'));
     const typingsPath = join(workspacePath, 'typings');
     await mkdir(join(workspacePath, 'documents'), { recursive: true });
@@ -256,6 +266,7 @@ export class ResearchPythonLanguageService {
           typeCheckingMode: 'basic',
           pythonVersion: '3.13',
           stubPath: 'typings',
+          extraPaths: [upstreamTypes],
           include: ['documents'],
           reportMissingImports: 'none',
           reportMissingModuleSource: 'none',
@@ -268,7 +279,6 @@ export class ResearchPythonLanguageService {
       'utf8',
     );
 
-    const require = createRequire(import.meta.url);
     const pyrightPackagePath = require.resolve('pyright/package.json');
     const serverPath = join(dirname(pyrightPackagePath), 'langserver.index.js');
     const child = spawn(process.execPath, [serverPath, '--stdio'], {

@@ -1,6 +1,6 @@
 {
   "components": {
-    "api": ["apps/api/"],
+    "api": ["apps/api/", "apps/sandboxd/python/requirements-research-runtime.txt"],
     "web": ["apps/web/"],
     "docs": ["apps/docs/"],
     "sandboxd": [

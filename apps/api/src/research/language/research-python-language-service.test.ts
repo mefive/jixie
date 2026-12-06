@@ -45,7 +45,7 @@ describe('Research Pyright language service', () => {
     await service.dispose();
   });
 
-  it('provides pandas completion from the static research runtime stubs', async () => {
+  it('provides pandas completion from the upstream stubs', async () => {
     const response = await service.request(
       'user-a:document-a',
       request('completion', { line: 1, character: 6 }),
@@ -56,7 +56,66 @@ describe('Research Pyright language service', () => {
     }
   }, 20_000);
 
-  it('provides SciPy and statsmodels completion from the fixed runtime stubs', async () => {
+  it('checks pandas method chains against the inplace overload on an SDK result', async () => {
+    const response = await service.request('pandas:diagnostics', {
+      version: 1,
+      documentId: 'index-valuation',
+      cellId: 'analysis',
+      action: 'diagnostics',
+      cells: [
+        {
+          id: 'analysis',
+          source: [
+            'raw = data.index_valuation("000300.SH", start="20050101", end="20261204")',
+            'ordered = raw.sort_values("date").reset_index(drop=True)',
+            'raw.sort_values("date", inplace=True).reset_index(drop=True)',
+          ].join('\n'),
+        },
+      ],
+    });
+
+    expect(response).toMatchObject({
+      action: 'diagnostics',
+      result: [
+        {
+          cellId: 'analysis',
+          range: { start: { line: 2 } },
+          message: expect.stringContaining('None'),
+        },
+      ],
+    });
+  }, 20_000);
+
+  it.each([
+    ['import numpy as np', 'values = np.asarray([1, 2])', 'values', 'NDArray[Any]'],
+    ['from matplotlib import pyplot as plt', 'figure = plt.subplots()[0]', 'figure', 'Figure'],
+    [
+      'from scipy import stats',
+      'sample = stats.ttest_1samp([1., 2.], 0.)',
+      'sample',
+      'TtestResult',
+    ],
+  ])(
+    'loads upstream result types for %s',
+    async (imports, assignment, variable, expected) => {
+      const response = await service.request(`upstream:${variable}`, {
+        version: 1,
+        documentId: 'upstream-types',
+        cellId: 'analysis',
+        action: 'hover',
+        position: { line: 1, character: 1 },
+        cells: [{ id: 'analysis', source: [imports, assignment].join('\n') }],
+      });
+
+      expect(response).toMatchObject({
+        action: 'hover',
+        result: { markdown: expect.stringContaining(expected) },
+      });
+    },
+    20_000,
+  );
+
+  it('provides SciPy and statsmodels completion from their configured type sources', async () => {
     const statisticsRequest: ResearchLanguageRequestV1 = {
       version: 1,
       documentId: 'statistics-1',
