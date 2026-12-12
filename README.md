@@ -74,6 +74,8 @@ packages/shared/                   # 共享类型(TsCode、TradeDate)
 
 后端 Research 的文档、依赖、执行、证据与提案入口见 [Research 后端阅读入口](apps/api/src/research/README.md)。行情、领域数据与同步见 [Market](apps/api/src/market/README.md)，采集、恢复与候选发布见 [Ingestion](apps/api/src/ingestion/README.md)。
 
+[产品设计规范（PDF）](docs/design/product-design-system.pdf) 涵盖界面配色、排版、交互、图表设计和中文文案。
+
 ## 快速开始
 
 ```bash
