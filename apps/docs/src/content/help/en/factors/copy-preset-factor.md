@@ -52,7 +52,7 @@ At this point:
 
 1. Edit the code in the middle panel.
 2. Select **Run analysis** to create a report from the current code.
-3. Review the code and report, then publish the Factor with the approved report.
+3. Review the code and report, then publish the Factor with a matching completed report.
 4. After publication, it appears in strategy-editor completion and can no longer be edited.
 
 ## Common questions

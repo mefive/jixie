@@ -34,7 +34,10 @@ async function stop() {
   const { researchPythonLanguageService } =
     await import('#research/language/research-python-language-service.js');
   await researchPythonLanguageService.dispose();
-  await database?.$disconnect();
+  if (database) {
+    const { closeDatabase } = await import('#infra/database/prisma.js');
+    await closeDatabase(database);
+  }
   await rm(directory, { recursive: true, force: true });
   process.disconnect?.();
 }
@@ -60,9 +63,17 @@ try {
     ],
     { stdio: 'pipe' },
   );
-  const { prisma } = await import('#infra/database/prisma.js');
+  const { prisma, withDatabase } = await import('#infra/database/prisma.js');
   database = prisma;
-  const { startPersistentTurn, finishPersistentTurn } = await import('#agent/turns/records.js');
+  const turns = await import('#agent/turns/records.js');
+
+  // 夹具直接写入对话，需使用与 HTTP 请求相同的数据库作用域。
+  // Direct turn writes need the same database scope as HTTP requests.
+  const startPersistentTurn: typeof turns.startPersistentTurn = (input) =>
+    withDatabase(prisma, () => turns.startPersistentTurn(input));
+  const finishPersistentTurn: typeof turns.finishPersistentTurn = (input) =>
+    withDatabase(prisma, () => turns.finishPersistentTurn(input));
+
   const { factorCodeIdentity } = await import('#factor/agent/code-proposals.js');
   const { strategyCodeIdentity } = await import('#strategy/agent/code-proposals.js');
   const { BUILTIN_FACTORS } = await import('#factor/definitions/builtin-factors.js');

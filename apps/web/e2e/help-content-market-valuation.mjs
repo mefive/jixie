@@ -62,13 +62,13 @@ async function captureValuation() {
   const indexResponse = page.waitForResponse((item) =>
     item.url().includes('/api/app/market/index-valuations/000905.SH'),
   );
-  await dropdown.getByText('中证500 · 000905.SH', { exact: true }).click();
+  await dropdown.getByText('中证 500 · 000905.SH', { exact: true }).click();
   if ((await indexResponse).status() !== 200) {
     throw new Error('CSI 500 valuation request failed');
   }
-  await page.getByRole('heading', { name: '中证500历史估值' }).waitFor();
+  await page.getByRole('heading', { name: '中证 500 历史估值' }).waitFor();
   await page
-    .locator('.jx-valuation-chartControls .ant-segmented-item', { hasText: '市净率 PB' })
+    .locator('.jx-valuation-chartControls .ant-segmented-item', { hasText: '市净率（PB）' })
     .click();
   await page
     .locator('.jx-valuation-chartControls .ant-segmented-item', { hasText: '全部' })

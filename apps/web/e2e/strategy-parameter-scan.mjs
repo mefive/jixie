@@ -129,7 +129,7 @@ try {
   await scanAction.hover();
   await page.getByRole('tooltip').filter({ hasText: '参数扫描' }).waitFor();
   await scanAction.click();
-  await page.getByRole('dialog', { name: '扫描实验' }).waitFor();
+  await page.getByRole('dialog', { name: '参数扫描' }).waitFor();
   await page.locator('.jx-parameterScan-dimension .ant-input').first().waitFor({
     timeout: 15_000,
   });
@@ -220,7 +220,7 @@ try {
   await page.screenshot({ path: `${SHOTS}strategy-scan-reconnect.png`, fullPage: true });
 
   await page.getByRole('button', { name: '参数扫描' }).first().click();
-  await page.getByRole('dialog', { name: '扫描实验' }).waitFor();
+  await page.getByRole('dialog', { name: '参数扫描' }).waitFor();
   await page.locator('.jx-parameterScan-dimension .ant-input').first().waitFor();
   await page.getByText('仓位方案对比', { exact: true }).click();
   await page.locator('.jx-parameterScan-dimension .ant-input').first().waitFor();
@@ -255,7 +255,7 @@ try {
   }
 
   await page.getByRole('button', { name: '参数扫描' }).first().click();
-  await page.getByRole('dialog', { name: '扫描实验' }).waitFor();
+  await page.getByRole('dialog', { name: '参数扫描' }).waitFor();
   await page.locator('.jx-parameterScan-dimension .ant-input').first().waitFor();
   await page.getByText('容量测算', { exact: true }).click();
   await page.locator('.jx-parameterScan-dimension .ant-input').fill('50, 500, 5000');
@@ -298,9 +298,23 @@ try {
     throw new Error(`page errors: ${JSON.stringify(pageErrors)}`);
   }
 
-  await runAction.hover();
-  await page.getByRole('tooltip').filter({ hasText: '运行回测' }).waitFor();
+  // 参数扫描不会替代普通回测。完成首次回测后，悬停查看按钮不可用的原因。
+  // A scan is not a backtest. Hover after the first backtest to check the disabled-state hint.
+  if (!(await runAction.isEnabled()) || (await runAction.innerText()).trim() !== '运行回测') {
+    throw new Error('A parameter scan must leave the first backtest available');
+  }
   await page.screenshot({ path: `${SHOTS}strategy-parameter-scan.png`, fullPage: true });
+  await runAction.click();
+  await page.locator('.jx-strategy-metricValue').first().waitFor({ timeout: 60_000 });
+  if (!(await runAction.isDisabled())) {
+    throw new Error('An unchanged backtest should be disabled');
+  }
+  await page.mouse.move(0, 0);
+  await runAction.hover();
+  await page.getByRole('tooltip', { name: '修改策略代码或回测设置后可重新运行。' }).waitFor();
+  if (pageErrors.length) {
+    throw new Error(`page errors: ${JSON.stringify(pageErrors)}`);
+  }
   console.log(
     `[strategy-parameter-scan] PASS id=${strategyId} parameterCells=${rowCount} sizingCells=${sizingRows} capacityCells=${capacityRows}`,
   );

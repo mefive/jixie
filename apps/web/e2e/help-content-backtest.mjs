@@ -171,12 +171,12 @@ async function runAndCapture() {
     { locator: page.locator('.jx-td-metrics'), number: 1 },
     { locator: page.locator('.jx-td-filters'), number: 2 },
     { locator: page.locator('.jx-td-list'), number: 3 },
-    { locator: page.getByRole('button', { name: '页面打开' }), number: 4 },
+    { locator: page.getByRole('button', { name: '在新页面打开' }), number: 4 },
   ]);
 
   const [tradesPage] = await Promise.all([
     context.waitForEvent('page'),
-    page.getByRole('button', { name: '页面打开' }).click(),
+    page.getByRole('button', { name: '在新页面打开' }).click(),
   ]);
   await tradesPage.waitForLoadState('domcontentloaded');
   await tradesPage.locator('.jx-td-row').first().waitFor({ timeout: 15_000 });

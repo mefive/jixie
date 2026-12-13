@@ -10,7 +10,7 @@ const MESSAGES = {
     en: 'This action requires administrator or development-environment permission.',
   },
   ingestionCandidateConflict: {
-    zh: '采集副本状态或版本不匹配，请检查 Run 后重试。',
+    zh: '采集副本状态或版本不匹配，请核对采集任务后重试。',
     en: 'The candidate phase or version does not match. Inspect the run before retrying.',
   },
   ingestionCandidateBaseline: {
@@ -18,7 +18,7 @@ const MESSAGES = {
     en: 'The main database baseline changed. The candidate was retained for review.',
   },
   ingestionCandidateMissing: {
-    zh: '工作副本缺失，请核对文件与 Run 后决定如何恢复。',
+    zh: '工作副本缺失，请核对副本文件和采集任务，再选择恢复方式。',
     en: 'The candidate database is missing. Check the file and run before recovery.',
   },
   repairPriceRange: {
@@ -42,7 +42,7 @@ const MESSAGES = {
     en: 'The stock dividend total disagrees with its components.',
   },
   repairTargetChanged: {
-    zh: '目标记录与预期版本或缺席条件不符，请重新导出。',
+    zh: '目标记录的版本或存在状态与预期不符，请重新导出。',
     en: 'The target differs from the expected record version or absence. Export again.',
   },
   repairSecurity: {
@@ -66,7 +66,7 @@ const MESSAGES = {
     en: 'The business values already match. Accept them or review the repair scope.',
   },
   ingestionResolutionNotReady: {
-    zh: '只能处理已结束运行中的有效问题。',
+    zh: '只能处理已结束的采集任务中仍然有效的问题。',
     en: 'Only effective issues from finished runs can be handled.',
   },
   ingestionResolutionVerificationFailed: {
@@ -82,7 +82,7 @@ const MESSAGES = {
     en: 'Diagnostics cannot be written to the database or its journal paths. Choose a separate JSON file.',
   },
   ingestionExportRunNotFound: {
-    zh: '采集运行不存在，无法导出诊断包。',
+    zh: '找不到该采集任务，无法导出诊断包。',
     en: 'The ingestion run does not exist; diagnostics cannot be exported.',
   },
   ingestionExportIssueNotCurrent: {
@@ -98,7 +98,7 @@ const MESSAGES = {
     en: 'Cash dividend implementations are ambiguous or conflicting. Resolve the dividend records first.',
   },
   researchDatasetRetired: {
-    zh: '该数据已退役，请从研究数据目录选择当前支持的股票、ETF 或境内指数行情。',
+    zh: '已停止提供这项数据，请从研究数据目录选择当前支持的股票、ETF 或境内指数行情。',
     en: 'This dataset is retired. Select supported stock, ETF or domestic-index prices from the Research catalog.',
   },
   marketInputsNotReady: {
@@ -110,7 +110,7 @@ const MESSAGES = {
     en: 'The proposed change was not found or is not accessible.',
   },
   codeProposalConflict: {
-    zh: '当前代码或语言已变化，请重新比较或生成修改；未覆盖当前代码。',
+    zh: '当前代码或编程语言已更改，原有内容未被覆盖。请重新对比代码或生成修改建议。',
     en: 'The current code or language has changed. Compare again or generate a new change; your code was not overwritten.',
   },
   orderDecisionConflict: {
@@ -134,7 +134,7 @@ const MESSAGES = {
     en: 'Invalid universe spec: duplicate selected measure {measure}',
   },
   universeNumericPredicate: {
-    zh: '股票池 V1 的指标条件必须使用数值',
+    zh: '股票池的指标筛选条件必须为数值',
     en: 'Invalid universe spec: V1 universe measures require numeric predicate values',
   },
   codeDiagnostics: {
@@ -148,7 +148,7 @@ const MESSAGES = {
     en: 'An internal error occurred. Please try again later.',
   },
   unsupportedInstrumentType: { zh: '不支持的证券类型', en: 'Unsupported instrument type.' },
-  invalidInput: { zh: '入参不合法', en: 'Invalid input' },
+  invalidInput: { zh: '请求参数有误，请检查后重试。', en: 'Invalid input' },
   ingestionInvalidTargetDate: {
     zh: '采集目标日期无效，请使用 YYYYMMDD 格式的有效日期。',
     en: 'Invalid ingestion target date. Use a valid date in YYYYMMDD format.',
@@ -159,17 +159,17 @@ const MESSAGES = {
   },
 
   // —— Agent reply chrome (code-generated, not model output; localized by the turn's locale) ——
-  codeUpdated: { zh: '(修改建议已生成，等待审阅)', en: '(proposed changes ready for review)' },
+  codeUpdated: { zh: '修改建议已生成，请审阅。', en: '(proposed changes ready for review)' },
   changeDidNotCompile: {
-    zh: '(⚠️ 生成的改动没能通过编译,已保留原代码;换个说法再试。错误:{error})',
+    zh: '修改后的代码编译失败，已保留原代码。请调整要求后重试。错误信息：{error}',
     en: '(⚠️ The generated change did not compile; the original code was kept. Try rephrasing. Error: {error})',
   },
   invalidAgentReply: {
-    zh: '模型未能生成有效答案,请重试',
+    zh: '助手未能生成有效回答，请重试。',
     en: 'The model did not produce a valid answer; please try again',
   },
   turnHostGone: {
-    zh: '会话宿主已不存在(可能已被删除)',
+    zh: '这段对话关联的内容已不存在。',
     en: 'The conversation host no longer exists (it may have been deleted)',
   },
 
@@ -178,17 +178,17 @@ const MESSAGES = {
   factorNotFound: { zh: '因子不存在', en: 'Factor not found' },
   screenNotFound: { zh: '选股不存在', en: 'Screen not found' },
   conversationNotFound: { zh: '会话不存在', en: 'Conversation not found' },
-  researchArtifactNotFound: { zh: '研究产物不存在', en: 'Research artifact not found' },
+  researchArtifactNotFound: { zh: '找不到研究结果', en: 'Research artifact not found' },
   researchCellChangeProposalNotFound: {
-    zh: '研究 Cell 变更提案不存在',
+    zh: '找不到单元修改建议',
     en: 'Research Cell change proposal not found',
   },
   researchClarificationNotFound: {
-    zh: '研究确认问题不存在',
+    zh: '找不到需要确认的问题',
     en: 'Research clarification not found',
   },
   researchClarificationAlreadyResolved: {
-    zh: '这个研究确认问题已经回答或失效',
+    zh: '该问题已回答或已失效',
     en: 'This research clarification has already been answered or superseded',
   },
   researchClarificationInvalidAnswer: {
@@ -196,7 +196,7 @@ const MESSAGES = {
     en: 'Choose a valid option for every question or provide an allowed custom answer',
   },
   researchClarificationPending: {
-    zh: '请先回答当前研究确认问题，再继续发送消息',
+    zh: '请先回答助手的问题，再发送消息。',
     en: 'Answer the pending research clarification before sending another message',
   },
   researchClarificationAnswerMessage: {
@@ -204,47 +204,47 @@ const MESSAGES = {
     en: 'Confirmed research choices: {selections}',
   },
   researchCellChangeAttemptNotFound: {
-    zh: '研究 Cell 运行尝试不存在',
+    zh: '找不到单元运行记录',
     en: 'Research Cell execution attempt not found',
   },
   researchCellChangeAttemptProposalNotApplied: {
-    zh: '只有已应用的 Cell 变更提案才能运行',
+    zh: '请先应用修改建议，再运行单元。',
     en: 'Only an applied Cell change proposal can be executed',
   },
   researchCellChangeAttemptRevisionUnavailable: {
-    zh: '该历史提案没有可验证的应用修订，无法作为受控尝试运行',
+    zh: '无法核实应用这条历史建议后的文档版本，无法按该建议运行。',
     en: 'This legacy proposal has no verifiable applied revision and cannot run as a controlled attempt',
   },
   researchCellChangeAttemptDocumentChanged: {
-    zh: '文档在应用提案后已经变化，请基于当前内容重新提案或直接运行 Cell',
+    zh: '应用修改后，文档又有改动。请让助手重新提出修改建议，或直接运行单元。',
     en: 'The document changed after the proposal was applied; create a new proposal or run the current Cells directly',
   },
   researchCellChangeAttemptNoExecutableCells: {
-    zh: '该提案只包含说明性变更，没有需要运行的 Python Cell',
+    zh: '本次只修改了说明文字，没有需要运行的 Python 单元。',
     en: 'This proposal contains only descriptive changes and has no Python Cell to execute',
   },
   researchCellChangeReviewDeleteRequiresApplication: {
-    zh: '删除 Cell 仍需显式审查和应用，不能直接进入可回滚变更会话',
+    zh: '删除单元前，请先审阅并应用修改建议。删除操作不支持随本次修改一起撤销。',
     en: 'Cell deletions still require explicit review and cannot enter a reversible change session',
   },
   researchCellChangeReviewNotOpen: {
-    zh: '该 Agent 变更会话已经结束',
+    zh: '本次助手修改已处理完毕。',
     en: 'This Agent change review is no longer open',
   },
   researchCellChangeReviewAlreadyOpen: {
-    zh: '请先接受或撤销当前 Agent 变更，再应用独立提案',
+    zh: '请先接受或撤销助手的修改，再应用其他修改建议。',
     en: 'Accept or revert the current Agent changes before applying a standalone proposal',
   },
   researchCellChangeReviewDocumentChanged: {
-    zh: '研究文档已经变化，请刷新后重新处理 Agent 变更',
+    zh: '研究文档已更新，请刷新页面后重新审阅助手的修改。',
     en: 'The research document changed; refresh before resolving the Agent changes',
   },
   researchCellChangeReviewMustResolve: {
-    zh: '请先接受或撤销当前 Agent 变更，再运行研究 Cell',
+    zh: '请先接受或撤销助手的修改，再运行单元。',
     en: 'Accept or revert the current Agent changes before running research Cells',
   },
   researchCellRevisionConflict: {
-    zh: '该 Cell 已在别处更新，请先处理保存冲突',
+    zh: '该单元已在其他位置更新，请先处理保存冲突。',
     en: 'This Cell changed elsewhere; resolve the save conflict before continuing',
   },
   researchLanguageServiceUnavailable: {
@@ -252,27 +252,27 @@ const MESSAGES = {
     en: 'The Python language service is temporarily unavailable; try again shortly',
   },
   researchAffectedRunDuplicateDefinitions: {
-    zh: '受影响分支存在重复变量定义，请先消除冲突再运行',
+    zh: '相关单元重复定义了同一变量，请修改后再运行。',
     en: 'The affected branch has duplicate variable definitions; resolve them before running',
   },
   researchAffectedRunCyclicDependency: {
-    zh: '受影响分支存在循环依赖，请先拆解循环再运行',
+    zh: '相关单元之间存在循环依赖，请调整依赖关系后再运行。',
     en: 'The affected branch has a dependency cycle; break the cycle before running',
   },
   researchCellDependencyBlocked: {
-    zh: '部分 Cell 依赖已删除的上游 Cell，请先修复依赖再运行',
+    zh: '部分单元依赖的上游单元已删除，请补全缺失的定义后再运行。',
     en: 'Some Cells depend on deleted upstream Cells; repair the dependencies before running',
   },
   researchDocumentRunInProgress: {
-    zh: '该研究文档已有正在进行的运行，请先等待或停止当前运行',
+    zh: '文档正在运行，请等待运行结束或停止当前运行。',
     en: 'This research document already has an active run; wait for it or stop it first',
   },
   researchEmbeddedNotFound: {
-    zh: '找不到该分析、版本、运行或来源',
+    zh: '找不到对应的分析、版本、运行记录或数据来源',
     en: 'The analysis, version, run, or source was not found',
   },
   researchEmbeddedContinuationNote: {
-    zh: '# {title}\n\n从嵌入式分析继续研究。原运行：{runId}。\n\n分析范围：{scope}\n\n本副本包含接续时的当前代码和参数，运行时重新读取当前可用数据。原输入和执行快照不再留存。',
+    zh: '# {title}\n\n本研究文档创建自对话中的分析，原运行记录 ID 为 {runId}。\n\n分析范围：{scope}\n\n文档保留了创建时的代码和参数，未保存原始输入数据和运行快照。运行时会重新读取可用数据。',
     en: '# {title}\n\nContinue an embedded analysis. Original run: {runId}.\n\nScope: {scope}\n\nThis copy contains the current code and parameters at continuation. Running fetches currently available data. Original inputs and execution snapshots are not retained.',
   },
   researchEmbeddedRevisionConflict: {
@@ -292,7 +292,7 @@ const MESSAGES = {
     en: 'The selected report is unavailable or incomplete',
   },
   researchEmbeddedInputLimit: {
-    zh: '输入数据超过执行预算，请缩小范围后重新分析',
+    zh: '输入数据量超过上限，请缩小范围后重新分析',
     en: 'Input data exceeds the execution budget; reduce the scope and try again',
   },
   researchEmbeddedRequestLimit: {
@@ -318,32 +318,32 @@ const MESSAGES = {
 
   // —— Turn already running for an entity ——
   strategyTurnInProgress: {
-    zh: '该策略已有正在进行的回复,请等它结束或取消',
+    zh: '策略助手正在回复，请等待回复结束或停止本轮回复。',
     en: 'This strategy already has a reply in progress; wait for it to finish or cancel it',
   },
   factorTurnInProgress: {
-    zh: '该因子已有正在进行的回复,请等它结束或取消',
+    zh: '因子助手正在回复，请等待回复结束或停止本轮回复。',
     en: 'This factor already has a reply in progress; wait for it to finish or cancel it',
   },
   factorQuestionRefreshRequired: {
-    zh: '因子问答已升级，请刷新页面后重试。旧请求没有提供明确的因子身份。',
+    zh: '无法确定要询问的因子，请刷新页面后重试。',
     en: 'Factor questions have been updated. Refresh the page and retry; this older request does not identify the factor.',
   },
   factorQuestionReportUnavailable: {
-    zh: '所选报告不可用于本轮问答。请选择当前因子已完成且已揭示的报告，或取消报告选择后询问定义。',
-    en: 'This report cannot be used for the question. Select a completed, revealed report for this factor, or clear the report selection to ask about the definition.',
+    zh: '本次提问无法使用所选报告。请选择当前因子已完成的报告，或取消选择，仅询问因子定义。',
+    en: 'This report cannot be used for the question. Select a completed report for this factor, or clear the report selection to ask about the definition.',
   },
   factorQuestionContextTooLarge: {
     zh: '所选定义或报告摘要超过问答上下文限制，未提交问题。请在报告页查看完整内容。',
     en: 'The definition or report summary exceeds the question context limit. The question was not submitted; inspect the full content in the report workbench.',
   },
   conversationTurnInProgress: {
-    zh: '该会话已有正在进行的回复,请等它结束或取消',
+    zh: '助手正在回复，请等待回复结束或停止本轮回复。',
     en: 'This conversation already has a reply in progress; wait for it to finish or cancel it',
   },
 
   // —— Naming (strategy / factor) ——
-  needCodeOrPrompt: { zh: '需要 code 或 prompt', en: 'code or prompt required' },
+  needCodeOrPrompt: { zh: '请输入代码或描述你的需求。', en: 'code or prompt required' },
   nameFailed: { zh: '命名失败', en: 'Naming failed' },
   unnamedStrategy: { zh: '未命名策略', en: 'Untitled strategy' },
   unnamedFactor: { zh: '未命名因子', en: 'Untitled factor' },
@@ -352,19 +352,19 @@ const MESSAGES = {
   // —— Factor ——
   factorCodeInvalid: { zh: '因子代码无效', en: 'Invalid factor code' },
   factorKeyInvalid: {
-    zh: 'Factor key 只能使用小写英文、数字和下划线,且必须以字母开头',
-    en: 'The Factor key may contain only lowercase letters, digits, and underscores, and must start with a letter',
+    zh: '因子标识须以小写英文字母开头，只能包含小写英文字母、数字和下划线，最长 32 个字符。',
+    en: 'The Factor key may contain only lowercase letters, digits, and underscores, must start with a letter, and cannot exceed 32 characters',
   },
   factorKeyUnavailable: {
-    zh: 'Factor key 已被占用或与内置 key 冲突,请换一个 key',
+    zh: '该因子标识已被使用，请更换标识。',
     en: 'The Factor key is already used or reserved by a built-in Factor; choose another key',
   },
   presetFactorReadonlyEdit: {
-    zh: '预置因子只读,不能修改;可「复制为自定义」后改副本',
+    zh: '内置因子不可修改。请点击“复制为自定义因子”，再编辑副本。',
     en: 'Preset factors are read-only and cannot be modified; copy to a custom factor and edit the copy',
   },
   presetFactorReadonlyDelete: {
-    zh: '预置因子只读,不能删除',
+    zh: '内置因子不可删除。',
     en: 'Preset factors are read-only and cannot be deleted',
   },
   unknownFactor: { zh: '未知因子 {factor}', en: 'Unknown factor {factor}' },
@@ -377,15 +377,15 @@ const MESSAGES = {
     en: 'A published factor cannot be deleted; archive it instead',
   },
   factorPublishReportInvalid: {
-    zh: '发布依据必须是同一因子已完成且已揭示的研究报告',
-    en: 'The approved report must be a completed and revealed report for the same factor',
+    zh: '无法使用这份报告发布因子。请选择与当前因子代码和研究类型匹配的已完成报告。',
+    en: 'Choose a completed report matching the current factor code and research type.',
   },
   factorPublishReportOutdated: {
-    zh: '因子代码已在该报告后发生变化，请重新运行研究',
+    zh: '报告生成后因子代码已修改，请重新分析。',
     en: 'The factor code changed after this report; run the research again before publishing',
   },
   windowNotComputed: {
-    zh: '该窗口尚未计算,请先运行',
+    zh: '尚未计算该窗口的数据，请先运行分析。',
     en: 'This window has not been computed yet; run it first',
   },
   factorReportNotFound: { zh: '报告不存在或已被清理', en: 'Report not found or already removed' },
@@ -399,7 +399,7 @@ const MESSAGES = {
     en: 'Analysis kind {kind} is not supported',
   },
   factorTimeSeriesLoading: {
-    zh: '正在加载 {count} 个 ETF 的复权历史…',
+    zh: '正在加载 {count} 只 ETF 的历史复权行情…',
     en: 'Loading adjusted ETF history for {count} asset(s)…',
   },
   factorTimeSeriesEvaluating: {
@@ -407,23 +407,23 @@ const MESSAGES = {
     en: 'Evaluating {count} point-in-time observation(s)…',
   },
   factorPanelLoading: {
-    zh: '正在加载 {count} 个 ETF 的 Panel 横截面…',
+    zh: '正在加载 {count} 只 ETF 的跨资产面板数据…',
     en: 'Loading the ETF panel cross-section for {count} asset(s)…',
   },
   factorPanelEvaluating: {
-    zh: '正在评估 {count} 条 Panel 时点观测…',
+    zh: '正在分析跨资产面板中的 {count} 条观测…',
     en: 'Evaluating {count} panel point-in-time observation(s)…',
   },
   factorUniverseHistoryMissing: {
-    zh: '指数 {index} 在 {date} 之前没有历史成分，无法进行时点无偏的因子研究',
+    zh: '指数 {index} 在 {date} 之前没有历史成分，无法按历史成分股进行因子分析',
     en: 'Index {index} has no constituent snapshot on or before {date}; point-in-time factor research cannot continue',
   },
   factorUniverseHistoryStale: {
-    zh: '指数 {index} 在研究日 {date} 只能取得 {snapshot} 的过期成分，请先同步历史指数成分',
+    zh: '指数 {index} 在研究日 {date} 只能查到 {snapshot} 的成分股记录，数据已过期，请先同步历史指数成分',
     en: 'Index {index} only has the stale {snapshot} constituent snapshot for research date {date}; sync historical constituents first',
   },
   factorProcExited: {
-    zh: '因子分析进程异常退出 (code {code})',
+    zh: '因子分析进程异常退出（退出码：{code}）',
     en: 'Factor analysis process exited abnormally (code {code})',
   },
 
@@ -443,7 +443,7 @@ const MESSAGES = {
     en: '{name} · Backtest review',
   },
   researchBacktestIntroduction: {
-    zh: '# 回测报告复核\n\n本研究引用当前保留的 BacktestReport `{reportId}`。先明确需要复核的指标、比较基准和判断标准，再运行 Python Cell 读取结果。策略重新提交后此报告可能清理，旧 ID 会报错。',
+    zh: '# 回测报告复核\n\n本研究引用回测报告 `{reportId}`。请先确定要复核的指标、基准和判断标准，再运行 Python 单元读取结果。再次提交回测后，旧报告可能会被清理，届时将无法通过原 ID 读取结果。',
     en: '# Backtest review\n\nThis document reads the retained BacktestReport `{reportId}`. Specify the metrics, benchmark and criteria before running the Python Cell. Resubmission may remove this report; reads of an old ID will fail.',
   },
   backtestReportNotFound: {
@@ -451,7 +451,7 @@ const MESSAGES = {
     en: 'Backtest report not found or access denied',
   },
   strategyBacktestInProgress: {
-    zh: '该策略已有正在进行的回测,请等它结束后再试',
+    zh: '该策略正在回测，请等待回测结束后重试。',
     en: 'This strategy already has a backtest in progress; wait for it to finish',
   },
   backtestStartFailed: {
@@ -459,7 +459,7 @@ const MESSAGES = {
     en: 'Could not start the backtest process',
   },
   backtestProcExited: {
-    zh: '回测进程异常退出 (code {code})',
+    zh: '回测进程异常退出（退出码：{code}）',
     en: 'Backtest process exited abnormally (code {code})',
   },
   strategyScanParamsNotStatic: {
@@ -471,11 +471,11 @@ const MESSAGES = {
     en: 'Could not inspect strategy parameters; check the params declaration',
   },
   strategyPythonScanUnsupported: {
-    zh: 'py-v1 暂不支持参数扫描，请先运行普通回测',
+    zh: '当前 Python 运行环境（py-v1）不支持参数扫描，可运行普通回测。',
     en: 'py-v1 does not support parameter scans yet; run a regular backtest instead',
   },
   strategyScanInvalid: {
-    zh: '参数扫描配置不合法',
+    zh: '参数扫描设置有误，请检查后重试。',
     en: 'Invalid parameter-scan configuration',
   },
   strategyScanNoParameters: {
@@ -487,7 +487,7 @@ const MESSAGES = {
     en: 'The split must be a trading day inside the backtest range with a later trading day available',
   },
   strategyScanInProgress: {
-    zh: '该策略已有正在进行的参数扫描',
+    zh: '该策略正在扫描参数，请等待扫描结束。',
     en: 'This strategy already has a parameter scan in progress',
   },
   strategyScanStartFailed: {
@@ -495,7 +495,7 @@ const MESSAGES = {
     en: 'Could not start the parameter-scan process',
   },
   strategyScanProcExited: {
-    zh: '参数扫描进程异常退出 (code {code})',
+    zh: '参数扫描进程异常退出（退出码：{code}）',
     en: 'Parameter-scan process exited abnormally (code {code})',
   },
   strategyScanNotFound: {
@@ -513,11 +513,11 @@ const MESSAGES = {
 
   // —— Backtest engine progress logs (system-tagged, streamed to the job) ——
   backtestFuturesRetired: {
-    zh: '期货账户、配置和交易已退役',
+    zh: '已停止支持期货账户、期货设置和期货交易。',
     en: 'Futures accounts, configuration and trading are retired',
   },
   backtestStart: {
-    zh: '开始回测 · {start} ~ {end} · 初始资金 {cash}',
+    zh: '开始回测 · {start} 至 {end} · 初始资金 {cash}',
     en: 'Backtest started · {start} ~ {end} · initial cash {cash}',
   },
   backtestRebalance: {
@@ -529,15 +529,15 @@ const MESSAGES = {
     en: '{year} · equity {equity} · progress {pct}%',
   },
   backtestDone: {
-    zh: '完成 · {days} 天 · {trades} 笔 · 期末 {finalValue} · 收益 {ret}%',
+    zh: '回测完成 · {days} 个交易日 · 成交 {trades} 笔 · 期末权益 {finalValue} · 累计收益率 {ret}%',
     en: 'Done · {days} days · {trades} trades · final {finalValue} · return {ret}%',
   },
   indexNoConstituents: {
-    zh: '指数 {indexCode} 未收录成分数据(无法限定到该指数)',
+    zh: '没有指数 {indexCode} 的成分股数据，无法将股票池限定为该指数的成分股。',
     en: 'Index {indexCode} has no constituent data on record (cannot restrict to this index)',
   },
   unknownEngineFactor: {
-    zh: '未知因子 {key}(可用:{available},或已发布的因子 key)',
+    zh: '找不到因子 {key}。请使用以下标识或已发布的因子标识：{available}',
     en: 'Unknown factor {key} (available: {available}, or a published factor key)',
   },
   customFactorExecutionUnavailable: {
@@ -549,19 +549,19 @@ const MESSAGES = {
     en: 'Factor {key} for {code} on {date} is not prepared; load its cross-section or bars first',
   },
   customFactorMissing: {
-    zh: '自定义因子不存在或已删除:{keys}(只能引用自己的因子)',
+    zh: '找不到自定义因子：{keys}。只能引用自己创建的自定义因子。',
     en: 'Custom factor missing or deleted: {keys} (only your own factors can be referenced)',
   },
   factorInputsUnavailable: {
-    zh: '因子输入字段已退役或不可用:{fields}',
+    zh: '以下因子输入字段已停用或暂不可用：{fields}',
     en: 'Factor input fields are retired or unavailable: {fields}',
   },
   factorResearchAssetsUnsupported: {
-    zh: '该 Factor 不支持以下研究资产:{assets}',
+    zh: '当前因子不支持以下资产：{assets}',
     en: 'This Factor does not support the following research assets: {assets}',
   },
   indexCoverageGap: {
-    zh: '⚠️ 指数 {indexCode} 成分数据从 {date} 起,此前的交易日按空池处理(选不出标的)',
+    zh: '指数 {indexCode} 的成分股数据始于 {date}，此前各交易日的股票池均按空集处理。',
     en: '⚠️ Index {indexCode} constituent data starts from {date}; earlier trading days are treated as an empty universe (no selections)',
   },
 
@@ -569,11 +569,11 @@ const MESSAGES = {
   freqWeek: { zh: '周度', en: 'weekly' },
   freqMonth: { zh: '月度', en: 'monthly' },
   factorMissing: {
-    zh: '⚠️ 因子 {factor} 不存在(预置未 seed 或已被删除)',
+    zh: '找不到因子 {factor}，请核对因子标识。',
     en: '⚠️ Factor {factor} does not exist (preset not seeded or already deleted)',
   },
   factorRebalanceDates: {
-    zh: '调仓日 {count} 个({freq})· 加载行情快照…',
+    zh: '按{freq}调仓，共 {count} 个调仓日。正在加载行情快照…',
     en: '{count} rebalance dates ({freq}) · loading price snapshots…',
   },
   factorComputingValues: {
@@ -581,54 +581,54 @@ const MESSAGES = {
     en: 'Computing values for factor {factor}…',
   },
   factorDailyCrossSection: {
-    zh: '逐日横截面计算…',
+    zh: '正在按交易日计算横截面因子值…',
     en: 'Computing daily cross-section…',
   },
   factorLoadingSections: {
-    zh: '加载估值截面({count} 日)…',
+    zh: '正在加载 {count} 个交易日的估值数据…',
     en: 'Loading valuation cross-sections ({count} days)…',
   },
   factorPerStockWindow: {
-    zh: '逐股计算窗口因子(window={window},{count} 只)…',
+    zh: '正在逐只计算因子值，共 {count} 只股票，窗口长度为 {window}…',
     en: 'Computing windowed factor per stock (window={window}, {count} stocks)…',
   },
   factorComputeProgress: {
-    zh: '  已算 {done}/{total} 只',
+    zh: '  已计算 {done} / {total} 只股票',
     en: '  computed {done}/{total} stocks',
   },
   factorComputeErrors: {
-    zh: '⚠️ 因子 compute 有抛错(相应股票已剔除),首个错误:{error}',
+    zh: '因子计算出错，已剔除受影响的股票。首条错误信息：{error}',
     en: '⚠️ Factor compute threw (affected stocks were dropped); first error: {error}',
   },
   factorLoadingDecaySnapshots: {
-    zh: '加载 IC 衰减前瞻快照({count} 日)…',
+    zh: '正在加载计算 IC 衰减所需的行情，共 {count} 个交易日…',
     en: 'Loading IC-decay forward snapshots ({count} days)…',
   },
   factorNeutralizing: {
-    zh: '中性化因子值(模式:{mode})…',
+    zh: '正在对因子值做中性化处理（方法：{mode}）…',
     en: 'Neutralizing factor values (mode: {mode})…',
   },
   factorCorrelating: {
-    zh: '计算 {count} 列两两相关…',
+    zh: '正在计算 {count} 列数据两两之间的相关系数…',
     en: 'Computing pairwise correlation across {count} columns…',
   },
   factorAggregating: {
-    zh: '汇总 IC / 分层 / IC 衰减…',
+    zh: '正在汇总 IC、分组收益率和 IC 衰减结果…',
     en: 'Aggregating IC / buckets / IC-decay…',
   },
 
   // —— Sandbox console (strategy / factor user code) ——
   userLogCapped: {
-    zh: '用户日志超过 {cap} 行,后续输出已省略',
+    zh: '代码输出已超过 {cap} 行，后续内容已省略。',
     en: 'User log exceeded {cap} lines; further output omitted',
   },
 
   // —— Agent turn subscription ——
   turnNotFound: {
-    zh: 'turn 不存在或已结束(会话以已保存内容为准)',
+    zh: '本轮对话不存在或已结束，请查看已保存的对话记录。',
     en: 'Turn not found or already ended (the saved conversation is the source of truth)',
   },
-  turnForbidden: { zh: '无权订阅该 turn', en: 'Not allowed to subscribe to this turn' },
+  turnForbidden: { zh: '无权查看本轮对话的实时更新', en: 'Not allowed to subscribe to this turn' },
   queryFailed: { zh: '查询失败', en: 'Query failed' },
   onlyGetSubscribe: { zh: '仅支持 GET 订阅', en: 'Only GET is supported for subscriptions' },
 
@@ -645,7 +645,7 @@ const MESSAGES = {
   },
   accountDisabled: { zh: '账号已被禁用', en: 'Account has been disabled' },
   inviteCodeRequired: {
-    zh: '新邮箱注册需要邀请码',
+    zh: '首次注册需填写邀请码',
     en: 'Registering a new email requires an invite code',
   },
   inviteCodeInvalidFormat: { zh: '邀请码格式不正确', en: 'Invite code format is incorrect' },
@@ -686,15 +686,15 @@ const MESSAGES = {
 
   // —— Login verification-code email (subject + HTML body) ——
   emailLoginSubject: {
-    zh: '机械交易系 登录验证码：{code}',
+    zh: '机械交易系登录验证码：{code}',
     en: 'Jixie login code: {code}',
   },
   emailLoginHeading: {
-    zh: '机械交易系 登录',
+    zh: '登录机械交易系',
     en: 'Jixie login',
   },
   emailLoginPrompt: {
-    zh: '你的登录验证码：',
+    zh: '请使用以下验证码登录：',
     en: 'Your login verification code:',
   },
   emailLoginValidity: {

@@ -25,7 +25,7 @@ Size neutralization neither guarantees returns nor controls every shared risk. I
 
 ## Run an analysis
 
-1. Select a stock cross-sectional factor and open **More settings**.
+1. Select a stock cross-sectional factor and open **Analysis settings**.
 2. Choose **Size**, or **None** to study raw factor values.
 3. Declare the all-A-share or historical index-constituent universe; keep dates, samples, outliers and costs fixed when comparing results.
 4. Run the analysis and inspect its neutralization parameters, Rank IC, decile returns and missing samples.

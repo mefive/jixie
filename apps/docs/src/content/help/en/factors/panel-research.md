@@ -27,7 +27,7 @@ $$
 The report shows mean Rank IC, annualized ICIR, positive-IC rate, equal-weight baseline, net long-short annualized return, and one-way turnover.
 
 - The equal-weight baseline describes the universe without the signal.
-- The diagnostic long-short portfolio selects the top and bottom 25% and deducts 10bp one-way cost.
+- The diagnostic long-short portfolio selects the top and bottom 25% and deducts a one-way cost of 10 bp.
 - A live-style strategy is usually long-only with cash and fill constraints. Do not compare the two as if they were identical portfolios.
 
 ## Within-class and between-class evidence
@@ -40,7 +40,7 @@ Check assets, dates, forward horizon and costs, then run an analysis directly. D
 
 ## Check coverage
 
-Asset coverage lists each ETF's observations and first and last valid month-end. The report also shows minimum, median, and maximum assets per period. Late listings remain visibly shorter.
+Asset coverage lists each ETF's observations and first and last valid month-end. Check the minimum and median number of assets per period. Late listings remain visibly shorter.
 
 ## Related articles
 

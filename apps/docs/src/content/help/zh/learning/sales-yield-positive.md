@@ -1,12 +1,11 @@
-# 销售收益率：从正面 Holdout 到因子准入
+# 销售收益率因子的筛选与检验
 
-> 当前功能说明：本文保留原始研究记录和数值。行业数据及行业中性化现已退役；下文涉及行业的诊断属于历史证据，不能按旧步骤重跑。新练习只可选择“无”或“市值”，并重新记录自己的结果。
+> 行业数据和行业中性化已停用。下文涉及行业的结果仅供参考。新分析可选择“不中性化”或“市值中性化”。
 
+> 旧版流程说明。研究卡、预留样本（Holdout）、预注册和结果揭示均为历史记录。当前可自行选择分析日期，发布时会锁定代码并关联匹配的成功报告。
+> 截图保留了当时的界面和研究结果。有关当前操作，请参阅[研究文档](/docs/help/research/document-cells)、[策略工作台](/docs/help/backtesting/workspace)与[因子研究](/docs/help/factors/what-factor-research)。
 
-> 历史案例：文中的研究卡、Holdout、预注册准入及揭示记录属于旧版本，不再是当前操作。当前可自行选择日期运行普通分析，发布只固定匹配的代码与成功报告。原有数值与截图仅用于解释研究方法。
-> 图中的历史中文界面保留原始研究数值与裁决，不代表当前导航。操作入口见[研究文档](/docs/help/research/document-cells)、[策略工作台](/docs/help/backtesting/workspace)与[因子研究](/docs/help/factors/what-factor-research)。
-
-> 学习路径 · 预计 75～105 分钟 · 建议先完成一次预设因子分析。
+> 学习路径 · 预计 75～105 分钟 · 建议先完成一次内置因子分析。
 
 这项练习回答一个此前学习路径没有回答的问题：**能否找到一个在冻结定义、去冗余和首次正式 Holdout 中都保持
 方向一致，因而值得进入下一轮研究的股票因子？**
@@ -120,8 +119,7 @@ Holdout。
 abd0b11b68739b08a71e9348012aff14764fe688310575b9f93e3ce0cf81acca
 ```
 
-当前教程的自动验收只读取这两份原始不可变报告，并核对后来预置菜单 `sales_yield` 的代码仍为相同哈希。再次打开
-或截图不是新的样本外检验，不能把同一保留段重复计为第二次成功。
+这两份历史报告使用的代码与后来内置的 `sales_yield` 版本哈希值相同。再次查看同一份报告没有增加新样本，不能作为第二次样本外检验。
 
 ![历史中文界面示例：销售收益率原始正式 Holdout 报告](/docs/images/help/zh/learning/sales-yield-holdout-result.png)
 
@@ -179,7 +177,7 @@ IC 正值比例分别为 70.00% 和 64.71%，方向一致。
 
 ## 继续阅读
 
-- [第一次运行预设因子分析](/help/factors/first-preset-analysis)
+- [第一次运行内置因子分析](/help/factors/first-preset-analysis)
 - [Rank IC、ICIR 和 IC 衰减](/help/factors/rank-ic-icir)
 - [中性化与暴露诊断](/help/factors/neutralization)
 - [换手、交易成本和容量](/help/factors/turnover-costs)

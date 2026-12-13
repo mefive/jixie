@@ -52,7 +52,7 @@ try {
   if (!factorId) {
     throw new Error(`custom factor id missing from ${page.url()}`);
   }
-  await page.getByText('自定义时间序列定义，创建后研究协议不可更改').waitFor();
+  await page.getByText('自定义时间序列信号创建后，研究方法不可更改').waitFor();
   await page.locator('.jx-factor-keyValue', { hasText: 'e2e_etf_trend' }).waitFor();
   await page.locator('.jx-factor-code .monaco-editor').waitFor({ timeout: 30_000 });
   await page.getByText('窗口：21 个交易日').waitFor();
@@ -64,7 +64,7 @@ try {
   await page.getByRole('button', { name: '运行分析' }).click();
   await page.waitForURL(/\/factors\?factor=[^&]+&report=/, { timeout: 30_000 });
 
-  await page.getByText('逐资产信号表现', { exact: true }).waitFor({ timeout: 180_000 });
+  await page.getByText('各资产的信号表现', { exact: true }).waitFor({ timeout: 180_000 });
   await page.getByText('国债 ETF', { exact: true }).waitFor();
   const resource = await api(`/api/app/factors/${factorId}`);
   if (
@@ -78,7 +78,7 @@ try {
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.getByTestId('time-series-report').waitFor();
   await page.getByTestId('workbench-toggle-code').click();
-  await page.getByText('自定义时间序列定义，创建后研究协议不可更改').waitFor();
+  await page.getByText('自定义时间序列信号创建后，研究方法不可更改').waitFor();
   await page.getByText('国债 ETF', { exact: true }).waitFor({ timeout: 30_000 });
   await page.locator('.jx-factor-code .monaco-editor').waitFor({ timeout: 30_000 });
   await page.getByRole('tab', { name: '因子库' }).click();

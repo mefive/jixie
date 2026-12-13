@@ -20,7 +20,7 @@ try {
   await page.locator('.jx-strategy-code .monaco-editor').waitFor({ timeout: 30_000 });
 
   await page.getByRole('button', { name: '参数扫描' }).first().click();
-  const dialog = page.getByRole('dialog', { name: '扫描实验' });
+  const dialog = page.getByRole('dialog', { name: '参数扫描' });
   await dialog.waitFor();
   const dimensions = page.locator('.jx-parameterScan-dimension');
   await dimensions.first().locator('.ant-input').fill('2, 3');
@@ -32,7 +32,7 @@ try {
     { locator: dialog.locator('.ant-segmented'), number: 1 },
     { locator: dimensions.first(), number: 2 },
     { locator: dimensions.nth(1), number: 3 },
-    { locator: page.getByRole('checkbox', { name: '同时运行样本内 / 样本外' }), number: 4 },
+    { locator: page.getByRole('checkbox', { name: '分别回测样本内和样本外区间' }), number: 4 },
     { locator: page.getByRole('button', { name: '开始扫描' }), number: 5 },
   ]);
 
@@ -63,7 +63,7 @@ try {
   ]);
 
   await page.getByRole('button', { name: '参数扫描' }).first().click();
-  const sizingDialog = page.getByRole('dialog', { name: '扫描实验' });
+  const sizingDialog = page.getByRole('dialog', { name: '参数扫描' });
   await sizingDialog.waitFor();
   await sizingDialog.getByText('仓位方案对比', { exact: true }).click();
   const sizingDimension = sizingDialog.locator('.jx-parameterScan-dimension');
@@ -89,7 +89,7 @@ try {
   ]);
 
   await page.getByRole('button', { name: '参数扫描' }).first().click();
-  const capacityDialog = page.getByRole('dialog', { name: '扫描实验' });
+  const capacityDialog = page.getByRole('dialog', { name: '参数扫描' });
   await capacityDialog.waitFor();
   await capacityDialog.getByText('容量测算', { exact: true }).click();
   const capacityDimension = capacityDialog.locator('.jx-parameterScan-dimension');

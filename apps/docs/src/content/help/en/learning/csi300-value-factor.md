@@ -2,7 +2,6 @@
 
 > Current functionality: this article preserves original research evidence and values. Industry data and industry neutralization are retired. Industry diagnostics below are historical evidence and cannot be rerun using the old steps. New exercises can use None or Size and must record their own new results.
 
-
 > Historical case: research cards, Holdout admission, preregistration and reveal records below describe the retired workflow. Current analyses use user-selected dates; publication fixes matching source and a successful report. Original values and captures illustrate research methods only.
 > Historical Chinese UI figures preserve the original research values and conclusions. For current controls, see [Research documents](/docs/help/research/document-cells), [Strategy](/docs/help/backtesting/workspace), and [Factor Research](/docs/help/factors/what-factor-research).
 
@@ -15,7 +14,7 @@ higher earnings yield tend to rank higher by next-month return, and does that re
 The earnings-yield preset has key `ep` and is the reciprocal of positive `PE_TTM`. It converts “which stocks are relatively cheaper
 at the same time” into a sortable value. It does not create positions or prove that cheap stocks will rise.
 
-## The fixed case has been run for real
+## Historical results
 
 The first real run corrected a date that made the original tutorial impossible to execute. The local CSI 300 point-in-time membership
 history begins with a 2016-01-29 snapshot, and the system correctly refuses to backfill 2015 with today’s constituents. The fixed

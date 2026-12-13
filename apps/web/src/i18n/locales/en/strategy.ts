@@ -85,13 +85,13 @@ export const enStrategy: typeof zhStrategy = {
   // Metrics (Sharpe / Calmar stay untranslated)
   metricAnnReturn: 'Net annualized return',
   metricTotalReturn: 'Net cumulative return',
-  metricExcessReturn: 'Excess return',
+  metricExcessReturn: 'Cumulative excess return',
   metricInfoRatio: 'Info ratio',
   metricMaxDrawdown: 'Max drawdown',
   metricWinRate: 'Win rate',
   metricProfitFactor: 'Profit factor',
-  metricTurnover: 'Turnover',
-  metricFinalValue: 'Final equity',
+  metricTurnover: 'Annualized one-way turnover',
+  metricFinalValue: 'Ending equity (CNY)',
   metricTrades: 'Trades',
   metricFees: 'Explicit fees (CNY)',
   metricSlippage: 'Slippage loss (CNY)',
@@ -104,9 +104,9 @@ export const enStrategy: typeof zhStrategy = {
     time_series: 'Time series',
     panel: 'Cross-asset panel',
   },
-  panelExecutionTitle: 'Strategy backtest · actual long-only ETF execution',
+  panelExecutionTitle: 'Long-only ETF backtest',
   panelExecutionDescription:
-    "The results below come from the strategy's actual holdings, cash, fees, and fill constraints; they are not the factor report's equal-weight benchmark or long-short diagnostic return.",
+    'Returns reflect simulated holdings, cash, fees and execution constraints. The factor report uses separate equal-weight and long-short portfolios.',
   allocation: {
     cashAccountScope: 'Scope: stock / ETF cash account, including uninvested cash.',
     legacyScope: 'Historical report: preserves the portfolio scope used when generated.',
@@ -229,7 +229,7 @@ export const enStrategy: typeof zhStrategy = {
   scanFullSample: 'Full sample',
   scanMetricSharpe: 'Sharpe',
   scanMetricVolatility: 'Annual volatility',
-  scanMetricUnderwater: 'Longest underwater days',
+  scanMetricUnderwater: 'Longest drawdown (trading days)',
   scanMetricSlippageDrag: 'Annual slippage drag',
   scanCapital: 'Initial capital',
   scanCapacityBaseline: 'Small-capital baseline',
@@ -238,7 +238,7 @@ export const enStrategy: typeof zhStrategy = {
   scanNotReached: 'Not reached',
   scanSubmitFailed: 'Failed to submit the parameter scan',
   scanLoadFailed: 'Failed to load the parameter-scan report',
-  scanInterrupted: 'Parameter scan interrupted (service restarted); please retry',
+  scanInterrupted: 'Parameter scan interrupted. Run the scan again.',
   scanFailed: 'Parameter scan failed',
   scanStatus: {
     running: 'Running',
@@ -284,7 +284,7 @@ export const enStrategy: typeof zhStrategy = {
   // Standalone trade-detail page
   tpTitle: 'Trade detail',
   tpMissingId: 'Missing strategy id',
-  tpNotFound: 'Strategy not found or access denied',
+  tpNotFound: 'Could not load the strategy. Check the link and access permissions and try again.',
   tpLoading: 'Loading…',
   tpNoTrades: 'This strategy has no trades yet',
   tpLoadingDetail: 'Loading trade detail…',
@@ -305,6 +305,6 @@ export const enStrategy: typeof zhStrategy = {
   storeSaveFailedNoBacktest: 'Failed to save the strategy, cannot run the backtest',
   storeSaveFailed: 'Failed to save the strategy',
   storeSubmitFailed: 'Failed to submit the backtest',
-  storeBacktestInterrupted: 'Backtest interrupted (service restarted), please retry',
+  storeBacktestInterrupted: 'Backtest interrupted. Run the backtest again.',
   storeBacktestFailed: 'Backtest failed',
 };

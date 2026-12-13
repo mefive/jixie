@@ -178,12 +178,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'learning/trusted-cross-market-research',
     group: 'learningPaths',
     title: {
-      zh: '可信跨市场研究：收益、汇率与相关性',
+      zh: '跨市场收益、汇率与相关性',
       en: 'Trustworthy cross-market research: returns, FX, and correlation',
     },
     summary: {
-      zh: '用中港美价格指数完成一份可复现练习，区分本币与人民币收益，并检查相关性的不确定性。',
-      en: 'Complete a reproducible study with China, Hong Kong, and US price indices, separating local and CNY returns and testing correlation uncertainty.',
+      zh: '阅读中港美市场的历史案例，比较本币与人民币收益，了解相关性估计的不确定性。',
+      en: 'Read a historical case comparing local and CNY returns and the uncertainty of cross-market correlations.',
     },
     content: {
       zh: trustedCrossMarketResearchZh,
@@ -198,7 +198,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       en: 'CSI 300 trend strategy: parameters, costs, and out-of-sample evidence',
     },
     summary: {
-      zh: '用沪深 300 ETF 写出可执行趋势规则，固定主参数与样本切分，并用成本、成交和样本外证据审查结果。',
+      zh: '用沪深 300 ETF 编写趋势策略，事先确定参数和样本区间，再检查成本、成交和样本外表现。',
       en: 'Turn a CSI 300 ETF trend rule into executable code, freeze its primary parameter and sample split, then audit costs, trades, and out-of-sample evidence.',
     },
     content: {
@@ -214,8 +214,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
       en: 'CSI 300 value factor: ranking, IC, portfolios, and holdout',
     },
     summary: {
-      zh: '用盈利收益率预设冻结沪深 300 横截面研究，结合 Rank IC、十组收益、中性化与一次正式保留段揭示裁决证据。',
-      en: 'Freeze a CSI 300 cross-sectional study with the earnings-yield preset, then adjudicate Rank IC, deciles, neutralization, and one formal holdout reveal.',
+      zh: '阅读盈利收益率因子的历史报告，比较沪深 300 成分股的 Rank IC、分组收益率和市值中性化结果。',
+      en: 'Compare Rank IC, decile returns and size neutralization in historical CSI 300 earnings-yield reports.',
     },
     content: {
       zh: csi300ValueFactorZh,
@@ -230,8 +230,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
       en: 'Stock-bond allocation and risk attribution: contributions, correlation, and stress scenarios',
     },
     summary: {
-      zh: '用不含黄金或商品的股债 Panel Factor 运行四组真实对照，拆分资产配置、择时和成本，并核对完整风险归因。',
-      en: 'Run four real controls around a stock-bond Panel Factor with no gold or commodity ETF, separate allocation, timing, and costs, and audit complete risk attribution.',
+      zh: '对比股债配置案例中的四组回测，分析资产配置、择时和交易成本对收益和风险的影响。',
+      en: 'Compare four historical backtests to separate allocation, timing and cost effects.',
     },
     content: {
       zh: stockBondAllocationRiskZh,
@@ -246,8 +246,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
       en: 'Commodity carry: term structure, proxy error, and holdout evidence',
     },
     summary: {
-      zh: '用真实月合约 Carry 同时冻结 Panel 与时间序列检验，揭示两份正式 Holdout，并在排序、收益和单品种证据冲突时保留失败裁决。',
-      en: 'Freeze Panel and time-series tests on actual-contract carry, reveal both formal holdouts, and retain the failed verdict when rankings, returns, and product-level evidence conflict.',
+      zh: '阅读商品横截面和时间序列研究的历史报告，了解排名、收益率和单品种检验结果为何不一致。',
+      en: 'Compare historical commodity rankings, returns and individual time-series tests and examine conflicting results.',
     },
     content: {
       zh: commodityCarryHoldoutZh,
@@ -258,12 +258,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'learning/sales-yield-positive',
     group: 'learningPaths',
     title: {
-      zh: '销售收益率：从正面 Holdout 到因子准入',
+      zh: '销售收益率因子的筛选与检验',
       en: 'Sales yield: from a positive holdout to Factor admission',
     },
     summary: {
-      zh: '读取销售收益率候选的原始探索、去冗余和正式 Holdout，核对代码哈希与温和正收益，并在准入研究菜单时保留组合限制。',
-      en: 'Read the original sales-yield exploration, redundancy, and formal holdout evidence, reconcile its code hash and modest positive return, and retain portfolio limits when admitting it to research.',
+      zh: '查看销售收益率的历史分析，核对因子定义、重复性、交易成本和样本敏感性。',
+      en: 'Review the historical sales-yield study for redundancy, costs and sensitivity to the sample.',
     },
     content: {
       zh: salesYieldPositiveZh,
@@ -326,8 +326,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
       en: 'Complete your first quantitative study',
     },
     summary: {
-      zh: '在响应式文档中完成假设、Python、图表、Agent 协作、快照与正式验证交接。',
-      en: 'Complete hypotheses, Python, charts, Agent review, snapshots, and formal-validation handoff in one reactive document.',
+      zh: '记录假设，编写并运行 Python 代码，查看图表，审阅研究助手的修改建议。',
+      en: 'Record a hypothesis, run Python, inspect charts and review suggested changes.',
     },
     content: {
       zh: firstResearchZh,
@@ -514,11 +514,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'research/embedded-analysis',
     group: 'research',
     title: {
-      zh: '在 Factor、Strategy 对话中检查数据',
+      zh: '在因子和策略对话中检查数据',
       en: 'Inspect data in Factor and Strategy conversations',
     },
     summary: {
-      zh: '查看可追溯的 Python、表格与图表，保留版本，并继续到 Research。',
+      zh: '查看代码和结果，修改后重新运行，或将代码和参数复制到研究文档。',
       en: 'Inspect current Python and outputs, edit and rerun, or copy into Research.',
     },
     content: { zh: embeddedAnalysisZh, en: embeddedAnalysisEn },
@@ -527,11 +527,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'research/document-cells',
     group: 'research',
     title: {
-      zh: '建立研究文档和 Cell',
+      zh: '新建研究文档和单元',
       en: 'Build a research document with Cells',
     },
     summary: {
-      zh: '从研究问题建立文档，编辑 Markdown／Python Cell，并理解自动保存和依赖。',
+      zh: '编辑 Markdown 和 Python 单元，了解自动保存和单元之间的依赖关系。',
       en: 'Create a document from a research question, edit Markdown/Python Cells, and understand autosave and dependencies.',
     },
     content: { zh: researchDocumentCellsZh, en: researchDocumentCellsEn },
@@ -541,7 +541,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     group: 'research',
     title: { zh: '使用研究数据目录', en: 'Use the research data catalog' },
     summary: {
-      zh: '搜索对象和字段，插入准确调用，并区分时间序列、截面和 Panel。',
+      zh: '查找证券和字段，插入读取数据的代码，区分时间序列、横截面和面板数据。',
       en: 'Search instruments and fields, insert accurate calls, and distinguish series, cross-sections, and Panels.',
     },
     content: { zh: researchDataCatalogZh, en: researchDataCatalogEn },
@@ -571,7 +571,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     group: 'research',
     title: { zh: '运行、停止和重置研究', en: 'Run, stop, and reset research' },
     summary: {
-      zh: '选择单 Cell、受影响分支或干净全文运行，并正确中断和重置。',
+      zh: '运行单个单元、受影响的单元或整份文档，了解如何停止运行和重置环境。',
       en: 'Choose a Cell, affected branch, or clean full run, and interrupt or reset safely.',
     },
     content: { zh: researchRunControlZh, en: researchRunControlEn },
@@ -579,19 +579,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: 'research/agent-collaboration',
     group: 'research',
-    title: { zh: '与 Research Agent 协作', en: 'Collaborate with Research Agent' },
+    title: { zh: '使用研究助手', en: 'Collaborate with Research Agent' },
     summary: {
-      zh: '审查可编辑 Cell 差异，接受或撤销变更，并显式运行提案。',
-      en: 'Review editable Cell diffs, accept or undo changes, and explicitly run proposals.',
+      zh: '查看单元修改前后的差异，决定是否接受建议，再运行受影响的单元。',
+      en: 'Review differences, decide whether to accept changes, then run the affected cells.',
     },
     content: { zh: researchAgentCollaborationZh, en: researchAgentCollaborationEn },
   },
   {
     slug: 'research/clarifications',
     group: 'research',
-    title: { zh: '回答研究口径确认', en: 'Answer a research-definition clarification' },
+    title: { zh: '确认研究口径', en: 'Answer a research-definition clarification' },
     summary: {
-      zh: '比较可执行代理与原定义的差异，确认选择、保留缺口或填写具体口径。',
+      zh: '比较替代指标与原指标的差异，选择合适的口径或保留数据缺口。',
       en: 'Compare executable proxies with the original definition, confirm a choice, keep the gap, or provide a precise requirement.',
     },
     content: { zh: researchClarificationsZh, en: researchClarificationsEn },
@@ -601,7 +601,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     group: 'research',
     title: { zh: '使用 Python 研究运行环境', en: 'Use the Research Python runtime' },
     summary: {
-      zh: '了解固定统计包、导入限制、图表选择和缺失能力的处理方式。',
+      zh: '查看可用的统计分析包、导入限制和图表类型，了解缺少所需功能时的处理方式。',
       en: 'Understand the fixed statistical packages, import limits, chart choices, and capability gaps.',
     },
     content: { zh: researchPythonRuntimeZh, en: researchPythonRuntimeEn },
@@ -610,11 +610,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'research/handoff',
     group: 'research',
     title: {
-      zh: '在 Factor 或 Strategy 中继续验证',
+      zh: '继续验证因子或策略',
       en: 'Continue validation in Factor or Strategy',
     },
     summary: {
-      zh: '手动创建并审查因子或策略草稿，明确发起正式分析或回测。',
+      zh: '根据研究结果手动创建草稿，核对代码后运行因子分析或策略回测。',
       en: 'Create and review drafts manually, then explicitly start factor analysis or a strategy backtest.',
     },
     content: { zh: researchHandoffZh, en: researchHandoffEn },
@@ -623,11 +623,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'research/universe',
     group: 'research',
     title: {
-      zh: '阅读和重跑 Universe 结果',
+      zh: '查看和重新筛选股票池',
       en: 'Read and rerun a Universe result',
     },
     summary: {
-      zh: '理解时点、资格阶段、指标单位、数据版本和确定性重跑。',
+      zh: '查看筛选时点、各步样本数、指标单位和数据版本，使用相同条件重新筛选。',
       en: 'Understand as-of dates, eligibility stages, units, data revision, and deterministic reruns.',
     },
     content: {
@@ -655,11 +655,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'stock-detail/read-chart',
     group: 'stockDetail',
     title: {
-      zh: '查看对象详情和 K 线',
+      zh: '查看证券详情和 K 线',
       en: 'Read object detail and candlesticks',
     },
     summary: {
-      zh: '从研究结果打开对象详情，认识 K 线、时间范围和最新数据日期。',
+      zh: '从研究结果打开证券详情，查看 K 线、时间范围和最新数据日期。',
       en: 'Open object detail from Research and read candlesticks, time range, and the latest date.',
     },
     content: {
@@ -877,8 +877,8 @@ export const HELP_ARTICLES: HelpArticle[] = [
       en: 'Read multi-asset allocation attribution',
     },
     summary: {
-      zh: '按资产类别和标的核对收益、风险、成本、漂移、相关性和利率环境。',
-      en: 'Review return, risk, costs, drift, correlation, and rate regimes by class and asset.',
+      zh: '按资产类别和标的核对收益、风险、交易成本、权重偏离和相关性。',
+      en: 'Review return, risk, costs, drift and correlation by class and asset.',
     },
     content: {
       zh: allocationAttributionZh,
@@ -969,12 +969,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'factors/first-preset-analysis',
     group: 'factorResearch',
     title: {
-      zh: '第一次运行预设因子分析',
-      en: 'Run your first preset factor analysis',
+      zh: '第一次运行内置因子分析',
+      en: 'Run your first built-in factor analysis',
     },
     summary: {
-      zh: '选择盈利收益率，使用纯探索研究卡，运行分析并确认任务完成。',
-      en: 'Select earnings yield, use an exploratory research card, and complete the analysis.',
+      zh: '选择内置的盈利收益率因子，核对分析设置，运行分析并查看报告。',
+      en: 'Select the built-in earnings yield factor, review the settings, run the analysis and inspect the report.',
     },
     content: {
       zh: firstPresetAnalysisZh,
@@ -1017,11 +1017,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'factors/evaluation-scope',
     group: 'factorResearch',
     title: {
-      zh: '设置 Factor 研究范围',
+      zh: '设置因子研究范围',
       en: 'Set the Factor evaluation scope',
     },
     summary: {
-      zh: '设置正式股票池，理解全局排序和市值、流动性诊断切片。',
+      zh: '设置股票池，了解全局排序以及按市值和流动性分组的检验方法。',
       en: 'Set the formal universe and inspect global ranking with size and liquidity diagnostic slices.',
     },
     content: {
@@ -1049,11 +1049,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'factors/panel-research',
     group: 'factorResearch',
     title: {
-      zh: '运行跨资产 Panel 研究',
+      zh: '研究跨资产面板因子',
       en: 'Run cross-asset Panel research',
     },
     summary: {
-      zh: '比较共同月末的 ETF 排名、类别证据、成本后多空和上市覆盖。',
+      zh: '比较月末 ETF 排名、类别间差异、费后多空收益率和样本覆盖情况。',
       en: 'Compare month-end ETF ranks, class evidence, net long-short, and listing coverage.',
     },
     content: {
@@ -1129,11 +1129,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'factors/report-history',
     group: 'factorResearch',
     title: {
-      zh: '保留报告和结果已过期',
+      zh: '查看分析记录和更新结果',
       en: 'Retained reports and outdated results',
     },
     summary: {
-      zh: '读取本人的报告，恢复当时参数，处理过期提示并理解版本发布。',
+      zh: '查看保留的报告，恢复分析设置，了解何时需要重新分析。',
       en: 'Read owned reports, restore settings, handle outdated results and publish fixed versions.',
     },
     content: {
@@ -1145,11 +1145,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'factors/copy-preset-factor',
     group: 'factorResearch',
     title: {
-      zh: '复制预设因子',
+      zh: '复制内置因子',
       en: 'Copy a preset factor',
     },
     summary: {
-      zh: '把只读预设因子复制成独立的可编辑副本，并确认复制后的页面状态。',
+      zh: '把只读内置因子复制成独立的可编辑副本，并确认复制后的页面状态。',
       en: 'Copy a read-only preset into an independent editable custom factor.',
     },
     content: {
@@ -1165,7 +1165,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       en: 'Create and edit a custom factor',
     },
     summary: {
-      zh: '通过 Agent 或直接编辑编写因子代码，处理缺失值，并运行真实分析。',
+      zh: '借助因子助手或直接编写代码，处理缺失值并运行分析。',
       en: 'Write factor code with the Agent or editor, handle missing values, and run an analysis.',
     },
     content: {
@@ -1176,9 +1176,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
   {
     slug: 'factors/python-factor',
     group: 'factorResearch',
-    title: { zh: '使用 Python 编写 Factor', en: 'Write a Factor in Python' },
+    title: { zh: '使用 Python 编写因子', en: 'Write a Factor in Python' },
     summary: {
-      zh: '使用 py-v1 编写截面、时间序列和 Panel Factor，并完成分析与发布检查。',
+      zh: '使用 Python 编写横截面因子、时间序列信号和跨资产面板因子，了解分析和发布条件。',
       en: 'Use py-v1 for cross-sectional, time-series, and Panel Factors, then complete analysis and publication checks.',
     },
     content: { zh: pythonFactorZh, en: pythonFactorEn },
@@ -1197,12 +1197,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'factors/agent-explore-analysis',
     group: 'factorResearch',
     title: {
-      zh: '让因子 Agent 运行探索分析',
+      zh: '让因子助手运行探索性分析',
       en: 'Ask the factor Agent to run exploratory analysis',
     },
     summary: {
-      zh: '在对话中冻结候选和研究卡，生成探索报告，并保留正式保留段边界。',
-      en: 'Freeze a candidate and research card in chat while preserving holdout boundaries.',
+      zh: '在对话中指定因子代码和分析参数，查看报告并核对实际使用的代码。',
+      en: 'Specify code and settings in chat, then inspect the report and the code used.',
     },
     content: {
       zh: agentExploreAnalysisZh,
@@ -1213,11 +1213,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'factors/strategy-key',
     group: 'factorResearch',
     title: {
-      zh: '设置 Factor key',
+      zh: '设置因子标识',
       en: 'Set a Factor key',
     },
     summary: {
-      zh: '按命名规则填写并锁定不可修改的策略标识，区分显示名称和代码引用。',
+      zh: '了解因子标识的命名规则，以及策略如何通过标识引用因子。',
       en: 'Enter and lock a stable strategy key, distinct from the factor display name.',
     },
     content: {
@@ -1229,12 +1229,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'factors/publish-factor',
     group: 'factorResearch',
     title: {
-      zh: '发布 Factor 并用于策略',
+      zh: '发布因子并在策略中引用',
       en: 'Publish a Factor and use it in a strategy',
     },
     summary: {
-      zh: '选择批准报告，锁定 Factor，进入策略工作台，并保留不可变血缘。',
-      en: 'Approve a report, lock the Factor, continue to Strategy, and preserve lineage.',
+      zh: '选择与当前代码匹配的报告，发布因子后通过因子标识在策略中引用。',
+      en: 'Publish a factor with a matching report and use its key in a strategy.',
     },
     content: {
       zh: publishFactorZh,
@@ -1249,7 +1249,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
       en: 'Use a custom factor in a strategy',
     },
     summary: {
-      zh: '在策略中声明和读取自定义因子，核对实现，并运行真实回测。',
+      zh: '在策略中声明和读取自定义因子，核对实现，并运行回测。',
       en: 'Declare and read a custom factor in strategy code, inspect it, and run a backtest.',
     },
     content: {

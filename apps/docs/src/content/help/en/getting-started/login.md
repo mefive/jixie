@@ -37,7 +37,7 @@ If the invitation code is invalid or expired, the page displays an error and doe
 
 ![Chinese UI: Verification-code field, sign-in button, and restart link](/docs/images/help/zh/getting-started/login-03-code.png)
 
-After a successful sign-in, your email and the Log out action appear in the upper-right corner.
+After signing in, open the account menu in the upper-right corner to see your email or log out.
 
 ## Common problems
 

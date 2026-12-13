@@ -141,7 +141,7 @@ try {
   await currentUpstreamCell.locator('[data-save-status="saved"]').waitFor({ timeout: 15_000 });
   await historicalDependency.getByText('已更新', { exact: true }).waitFor();
   await historicalDependency.click();
-  const updatedSnapshot = page.getByRole('dialog', { name: '发送时的单元上下文' });
+  const updatedSnapshot = page.getByRole('dialog', { name: '发送消息时的单元内容' });
   await updatedSnapshot.waitFor();
   await updatedSnapshot.getByText('当前单元已更新', { exact: true }).waitFor();
   await updatedSnapshot.getByText(upstreamSource, { exact: true }).waitFor();
@@ -158,7 +158,7 @@ try {
   const historicalDownstream = page.getByTestId(`research-message-context-${downstreamCell.id}`);
   await historicalDownstream.getByText('已删除', { exact: true }).waitFor();
   await historicalDownstream.click();
-  const deletedSnapshot = page.getByRole('dialog', { name: '发送时的单元上下文' });
+  const deletedSnapshot = page.getByRole('dialog', { name: '发送消息时的单元内容' });
   await deletedSnapshot.waitFor();
   await deletedSnapshot.getByText('当前单元已删除', { exact: true }).waitFor();
   await deletedSnapshot.getByText(downstreamSource, { exact: true }).waitFor();

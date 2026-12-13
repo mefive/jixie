@@ -57,14 +57,14 @@ try {
   await page.getByTestId('research-open-data-catalog').click();
   const drawer = page.getByRole('dialog', { name: '数据目录' });
   await drawer.waitFor();
-  await drawer.getByText('Factor 报告', { exact: true }).click();
+  await drawer.getByText('因子分析报告', { exact: true }).click();
   await drawer.getByText('results.factor_report', { exact: true }).waitFor({ timeout: 15_000 });
   if (await drawer.getByText('results.factor_weather', { exact: true }).count()) {
     throw new Error('Retired weather SDK methods must not appear in the catalog.');
   }
 
   const reportSearch = drawer.getByRole('textbox', {
-    name: '搜索 Factor 名称、Key 或报告 ID',
+    name: '搜索因子名称、因子标识或报告 ID',
   });
   await reportSearch.fill('价值质量');
   const firstReport = page.getByTestId(`research-data-catalog-report-${firstReportId}`);

@@ -14,56 +14,56 @@ const FACTOR_DOCS: Record<string, Record<Locale, string>> = {
   circMv: { zh: '流通市值(万元)', en: 'Float market cap (10k yuan)' },
   turnoverRate: { zh: '换手率 %', en: 'Turnover rate %' },
   roe: {
-    zh: '净资产收益率 %(最近一份 annDate ≤ 当日的报告,PIT;未披露则 null)',
+    zh: '净资产收益率（%），取截至当日已公告的最新报告，未披露时返回 null。',
     en: 'Return on equity % (latest report with annDate ≤ today, point-in-time; null if none published)',
   },
   roa: {
-    zh: '总资产收益率 %(最近一份 annDate ≤ 当日的报告,PIT;未披露则 null)',
+    zh: '总资产收益率（%），取截至当日已公告的最新报告，未披露时返回 null。',
     en: 'Return on assets % (latest report with annDate ≤ today, point-in-time; null if none published)',
   },
   grossprofitMargin: {
-    zh: '毛利率 %(as-of,PIT;未披露则 null)',
+    zh: '当时可得的毛利率（%），未披露时返回 null。',
     en: 'Gross profit margin % (as-of, point-in-time; null if none published)',
   },
   debtToAssets: {
-    zh: '资产负债率 %(as-of,PIT;未披露则 null)',
+    zh: '当时可得的资产负债率（%），未披露时返回 null。',
     en: 'Debt-to-assets ratio % (as-of, point-in-time; null if none published)',
   },
   historyClose: {
-    zh: '后复权收盘价窗口,[最旧 … 当天] 共 n 个;历史不足返回 []。需在 defineFactor 声明 window ≥ n。',
+    zh: '截至当日的 n 个后复权收盘价，按日期升序排列。历史不足时返回 []。须在 defineFactor 中声明 window ≥ n。',
     en: 'Adjusted (hfq) close window, [oldest … today] of n values; returns [] if history is insufficient. Declare window ≥ n in defineFactor.',
   },
   historyDate: {
-    zh: '窗口对应的交易日(YYYYMMDD),与收盘价逐位对齐 — 可用于停牌间隙检查。',
+    zh: '窗口内的交易日（YYYYMMDD），与收盘价一一对应，可用于检查交易日期是否连续。',
     en: 'Trade dates (YYYYMMDD) for the window, aligned position-by-position with the closes — usable for suspension-gap checks.',
   },
   historyAmount: {
-    zh: '成交额历史(千元),与收盘价逐位对齐;源数据缺失时为 null。',
+    zh: '历史成交额（千元），与收盘价一一对应。数据缺失时返回 null。',
     en: 'Daily turnover amount history (thousand yuan), aligned with closes; null when unavailable.',
   },
   historyRoe: {
-    zh: 'Point-in-time ROE(%)历史:每日取「公告日 ≤ 当日」的最新报告(阶梯序列,公告日跳变);首份报告前为 null。',
+    zh: '历史净资产收益率（%）。每天取截至当日已公告的最新报告值，首份报告公告前返回 null。',
     en: 'Point-in-time ROE (%) history: each day carries the latest report announced on/before it (a step series jumping on announcement days); null before the first report.',
   },
   historyGrossProfitMargin: {
-    zh: 'Point-in-time 毛利率(%)历史:每日取「公告日 ≤ 当日」的最新报告(阶梯序列,公告日跳变);首份报告前为 null。',
+    zh: '历史毛利率（%）。每天取截至当日已公告的最新报告值，首份报告公告前返回 null。',
     en: 'Point-in-time gross profit margin (%) history: each day carries the latest report announced on/before it; null before the first report.',
   },
   historyMarketClose: {
-    zh: '中证全指(000985.CSI)收盘价历史,与个股历史日期逐位对齐;基准当日缺失时为 null,绝不前填。',
+    zh: '中证全指（000985.CSI）的历史收盘价，按日期与个股数据对齐。当日缺失时返回 null，不沿用此前的数值。',
     en: 'CSI All Share (000985.CSI) close history aligned with the stock-history dates; null when the benchmark has no exact-date close, never forward-filled.',
   },
-  name: { zh: '因子名(展示用)', en: 'Factor name (for display)' },
+  name: { zh: '因子显示名称', en: 'Factor name (for display)' },
   window: {
-    zh: '所需历史长度(交易日数,含当天)。声明后 compute 里才能用 ctx.history。',
+    zh: '所需历史交易日数，含当日。声明后才能在 compute 中使用 ctx.history。',
     en: 'Required history length (trading days, including today). Declaring it enables ctx.history inside compute.',
   },
   compute: {
-    zh: '逐股算因子值:返回数字,或 null 剔除该股。方向由分析的 IC 符号揭示 —— 别预先取负。',
+    zh: '逐只计算因子值。返回数值，或返回 null 排除该股票。保留原始得分方向，再根据 IC 的正负判断相关方向。',
     en: "Compute the factor value per stock: return a number, or null to drop the stock. Direction is revealed by the IC sign in analysis — don't pre-negate.",
   },
   defineFactor: {
-    zh: '定义一个因子。写法:export default defineFactor({ name, window?, compute(bar, ctx) { … } })',
+    zh: '使用 export default defineFactor({ name, window?, compute(bar, ctx) { … } }) 定义因子。',
     en: 'Define a factor. Usage: export default defineFactor({ name, window?, compute(bar, ctx) { … } })',
   },
 };

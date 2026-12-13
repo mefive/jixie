@@ -12,10 +12,10 @@ export const zhStock = {
   loadFailed: '行情加载失败：{{message}}',
   loadingLabel: '加载行情…',
   chart: {
-    candlestick: 'K线',
+    candlestick: 'K 线',
     price: '价格',
     pe: 'PE',
-    volume: '量',
-    priceAxis: '价',
+    volume: '成交量',
+    priceAxis: '价格',
   },
 };

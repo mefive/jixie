@@ -130,7 +130,7 @@ async function waitForEditorText(text) {
 
 async function assertNoAgentError() {
   const assistant = (await completedAssistantTurns().last().textContent()) ?? '';
-  if (assistant.includes('出错了:')) {
+  if (assistant.includes('操作失败：')) {
     throw new Error(`strategy agent failed: ${assistant}`);
   }
 }

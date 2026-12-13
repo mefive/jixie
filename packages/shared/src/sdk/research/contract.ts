@@ -1076,7 +1076,7 @@ export const RESEARCH_FINANCIAL_METRIC_COLUMNS_V1 = [
     name: 'name',
     wireType: 'string',
     pythonType: 'str',
-    descriptionZh: '截面日可得名称；单股读取缺少历史名称时退化为代码。',
+    descriptionZh: '截至当日可查到的证券名称。查询单只股票时，若缺少历史名称，则显示证券代码。',
     descriptionEn: 'Name available on the date, falling back to the code when unavailable.',
   },
   {
@@ -1522,7 +1522,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       qualifiedName: 'data.cross_section',
       namespace: 'data',
       name: 'cross_section',
-      descriptionZh: '读取一个请求日期上实际可得的 A 股 PIT 截面，返回固定列的 pandas DataFrame。',
+      descriptionZh: '读取指定日期当时可得的 A 股横截面数据，返回列名固定的 pandas DataFrame。',
       descriptionEn:
         'Load the actually available point-in-time China A-share cross-section for one requested date as a fixed-schema pandas DataFrame.',
       examples: [
@@ -1530,7 +1530,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       ],
       notesZh: [
         '指数股票池按请求日当时可得的历史成分解析，不用当前成分回填过去。',
-        '请求日无截面时返回此前最近可用数据日；实际 date 必须从结果列读取。',
+        '指定日期无数据时使用此前最近一个有数据的交易日。请查看结果中的 date 列，确认实际日期。',
       ],
       notesEn: [
         'Index universes resolve historical membership available on the requested date; current membership is never backfilled into the past.',
@@ -1543,7 +1543,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
           type: 'date',
           required: true,
           keywordOnly: true,
-          descriptionZh: '请求日期，格式为 YYYYMMDD；无截面时使用此前最近数据日并披露。',
+          descriptionZh: '查询日期（YYYYMMDD）。当日无横截面数据时返回此前最近的数据日期。',
           descriptionEn:
             'Requested date in YYYYMMDD; the latest prior data date is used and disclosed when necessary.',
         },
@@ -1556,7 +1556,8 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       qualifiedName: 'data.panel',
       namespace: 'data',
       name: 'panel',
-      descriptionZh: '按历史 PIT 股票池规则读取多个完整月末截面，返回 date × code 固定列长表。',
+      descriptionZh:
+        '按各月末当时可得的股票池读取完整月份的横截面数据，返回按 date 和 code 排列的长表。',
       descriptionEn:
         'Load complete month-end point-in-time equity cross-sections as a fixed-schema date-by-code long DataFrame.',
       examples: [
@@ -1597,7 +1598,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
           keywordOnly: true,
           defaultValue: 'month_end',
           values: RESEARCH_PANEL_FREQUENCIES_V1,
-          descriptionZh: '截面频率；首版只允许完整月末。',
+          descriptionZh: '横截面频率。目前仅支持已结束月份的月末数据。',
           descriptionEn: 'Cross-section frequency; V1 supports completed month ends only.',
         },
         minimumListedDaysParameter,
@@ -1609,7 +1610,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       qualifiedName: 'results.factor_report',
       namespace: 'results',
       name: 'factor_report',
-      descriptionZh: '按报告 ID 读取当前用户已完成且可见的不可变 FactorReport 结果。',
+      descriptionZh: '按报告 ID 读取本人已完成且仍可查看的因子分析报告。',
       descriptionEn:
         'Load one completed, visible, immutable FactorReport result owned by the current user.',
       examples: [
@@ -1620,7 +1621,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
         '返回顶层字段包括 report_id、factor、analysis_kind、research_spec、lineage 与 report。',
         'report 与 research_spec 的字段使用 snake_case；原报告快照不会被修改或重新运行。',
         '仅可读取当前研究文档所属用户已完成的报告。',
-        '每个因子保留最近分析及发布绑定报告；旧的普通报告会被清理，失效 ID 明确报错。',
+        '每个因子保留最近一次分析和发布时关联的报告。旧的普通报告清理后，使用原 ID 会报错。',
       ],
       notesEn: [
         'Top-level keys include report_id, factor, analysis_kind, research_spec, lineage, and report.',
@@ -1635,7 +1636,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
           required: true,
           keywordOnly: false,
           maximumLength: 512,
-          descriptionZh: 'Factor 当前报告或保留报告链接中的稳定报告 ID。',
+          descriptionZh: '因子分析报告链接中的报告 ID。',
           descriptionEn: 'The stable report ID from a current or retained Factor report link.',
         },
       ],
@@ -1645,7 +1646,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       qualifiedName: 'results.backtest_report',
       namespace: 'results',
       name: 'backtest_report',
-      descriptionZh: '按报告 ID 读取当前用户已完成的保留的 BacktestReport 结果。',
+      descriptionZh: '按报告 ID 读取本人已完成且仍保留的回测报告。',
       descriptionEn: 'Load one completed retained BacktestReport result owned by the current user.',
       examples: [
         'report = results.backtest_report("01K5EXAMPLEBACKTESTREPORT")',
@@ -1690,7 +1691,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       qualifiedName: 'results.strategy_scan_report',
       namespace: 'results',
       name: 'strategy_scan_report',
-      descriptionZh: '按报告 ID 读取当前用户已完成的保留的策略参数扫描结果。',
+      descriptionZh: '按报告 ID 读取本人已完成且仍保留的参数扫描结果。',
       descriptionEn:
         'Load one completed retained strategy parameter-scan result owned by the current user.',
       examples: ['scan = results.strategy_scan_report("01K5EXAMPLESCANREPORT")'],
@@ -1769,7 +1770,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       qualifiedName: 'data.equity_financial_metrics',
       namespace: 'data',
       name: 'equity_financial_metrics',
-      descriptionZh: '按一个历史估值日计算单只股票所有已知报告期的标准化财务指标。',
+      descriptionZh: '以指定日期为准，计算单只股票在当时已知的各报告期的标准化财务指标。',
       descriptionEn:
         'Calculate governed financial metrics for every reporting period known for one equity on a historical as-of date.',
       examples: ['data.equity_financial_metrics("000858.SZ", as_of="20240429")'],
@@ -1806,7 +1807,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       qualifiedName: 'data.equity_financial_cross_section',
       namespace: 'data',
       name: 'equity_financial_cross_section',
-      descriptionZh: '批量计算一个历史 A 股截面上每只股票的最新可用财务指标。',
+      descriptionZh: '按指定的历史日期，为当日股票池中的每只股票计算当时可得的最新财务指标。',
       descriptionEn:
         'Batch-calculate the latest available financial metrics for every equity in one historical China A-share cross-section.',
       examples: [
@@ -1879,7 +1880,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
           keywordOnly: true,
           defaultValue: 'month_end',
           values: RESEARCH_PANEL_FREQUENCIES_V1,
-          descriptionZh: '截面频率；V1 只支持完整月末。',
+          descriptionZh: '横截面频率。目前仅支持已结束月份的月末数据。',
           descriptionEn: 'Cross-section frequency; V1 supports completed month ends only.',
         },
         financialMetricSelectionParameter,
@@ -2036,17 +2037,18 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
       qualifiedName: 'data.equity_financial_values',
       namespace: 'data',
       name: 'equity_financial_values',
-      descriptionZh: '按同一历史可用日批量读取自选财报科目，并选择原报表、年度、单季度或TTM口径。',
+      descriptionZh:
+        '以同一历史日期为准，批量读取指定财报科目。可选择原报表、年度、单季度或滚动十二个月（TTM）口径。',
       descriptionEn:
         'Read selected financial fields for a bounded stock list at one historical as-of date, with reported, annual, quarterly, or TTM values.',
       examples: [
         'data.equity_financial_values(["000858.SZ", "600519.SH"], as_of="20260506", fields=["income.revenue", "balance_sheet.totalAssets"], report_start="20230101", report_end="20251231", period="annual")',
       ],
       notesZh: [
-        '最多100只股票、16个科目、20年报告期及100000行；股票列表由用户选择，不自动构成历史股票池。',
-        'annual只选12月年报；quarterly对累计流量做季度差分，ttm复用连续季度内核；缺数不填零。',
-        '资产负债表及现金期初/期末余额始终保留原报表时点，不做差分、求和或自动平均，period_basis为point_in_time。',
-        '所有输入版本都须在as_of当时可得；这是固定时点的报告期序列，不是各历史月末当时可得的面板。',
+        '最多查询 100 只股票、16 个科目和 20 年的报告期，最多返回 100,000 行。自选股票列表不代表历史股票池。',
+        'annual 仅选择 12 月年报。quarterly 对累计流量做季度差分，ttm 根据连续季度计算。缺失值不补零。',
+        '资产负债表和现金期初、期末余额保留报表时点值，不做差分、求和或自动平均。此时 period_basis 为 point_in_time。',
+        '所有输入数据均须在 as_of 当时可得。返回的是该时点已知的各报告期数据，不能代表各历史月末当时可得的数据。',
         '返回状态、原因、公式、来源版本及可得日；金融企业数据未接入与工业模型不适用是两回事。',
       ],
       notesEn: [
@@ -2064,7 +2066,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
           keywordOnly: false,
           maximumItems: 100,
           maximumLength: 80,
-          descriptionZh: '一只或最多100只A股代码。',
+          descriptionZh: '可传入 1～100 只 A 股的证券代码。',
           descriptionEn: 'One or at most 100 A-share identifiers.',
         },
         {
@@ -2090,7 +2092,7 @@ export const RESEARCH_SDK_CONTRACT_V1 = {
           keywordOnly: true,
           defaultValue: 'reported',
           values: RESEARCH_FINANCIAL_PERIODS_V1,
-          descriptionZh: '流量计算口径；annual同时仅选择12月年报。',
+          descriptionZh: '流量科目的计算口径。选择 annual 时，仅使用 12 月年报。',
           descriptionEn: 'Flow basis; annual also selects only December annual reports.',
         },
       ],

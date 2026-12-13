@@ -131,7 +131,7 @@ try {
     assert.equal(original.cells[0].source, '## 原始研究问题');
     assert.equal(original.activeCellChangeReview, undefined);
     assert.equal(await page.getByRole('dialog').count(), 0);
-    await card.getByRole('button', { name: '审查变更', exact: true }).click();
+    await card.getByRole('button', { name: '查看修改', exact: true }).click();
     await page.getByRole('dialog').locator('.monaco-diff-editor').waitFor();
     assert.equal((await readDocument()).cells[0].source, original.cells[0].source);
     await page.screenshot({
@@ -142,7 +142,7 @@ try {
     await page.reload();
     await card.waitFor();
     assert.equal((await readDocument()).cells[0].source, original.cells[0].source);
-    await card.getByRole('button', { name: '审查变更', exact: true }).click();
+    await card.getByRole('button', { name: '查看修改', exact: true }).click();
     await page.getByTestId('research-cell-change-accept-proposal').click();
     await card.getByText('已接受', { exact: true }).waitFor();
     const accepted = await readDocument();

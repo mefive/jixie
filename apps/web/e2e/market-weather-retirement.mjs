@@ -101,22 +101,24 @@ try {
     fullPage: true,
   });
   await page.getByText('中', { exact: true }).last().click();
-  await page.getByRole('heading', { name: '沪深300历史估值' }).waitFor();
+  await page.getByRole('heading', { name: '沪深 300 历史估值' }).waitFor();
   await page.locator('.jx-valuation-indexSelect').click();
   const dropdown = page.locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden)');
   const changed = page.waitForResponse((response) =>
     response.url().includes('/api/app/market/index-valuations/000905.SH'),
   );
-  await dropdown.getByText('中证500 · 000905.SH', { exact: true }).click();
+  await dropdown.getByText('中证 500 · 000905.SH', { exact: true }).click();
   assert.equal((await changed).status(), 200);
   await dropdown.waitFor({ state: 'hidden' });
-  await page.getByRole('heading', { name: '中证500历史估值' }).waitFor();
+  await page.getByRole('heading', { name: '中证 500 历史估值' }).waitFor();
   await page
-    .locator('.jx-valuation-chartControls .ant-segmented-item', { hasText: '市净率 PB' })
+    .locator('.jx-valuation-chartControls .ant-segmented-item', { hasText: '市净率（PB）' })
     .click();
   await page.locator('.jx-valuation-chartCard canvas').waitFor();
   await page
-    .locator('.jx-valuation-chartControls .ant-segmented-item-selected', { hasText: '市净率 PB' })
+    .locator('.jx-valuation-chartControls .ant-segmented-item-selected', {
+      hasText: '市净率（PB）',
+    })
     .waitFor();
   await page.waitForTimeout(400);
   await page.screenshot({

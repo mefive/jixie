@@ -148,7 +148,7 @@ For confirmed security-code successions, financial indicators prefer the success
 
 Historical ETF shares, size and NAV methods are retired. Latest size serves administrator download selection and is not a historical research series.
 
-Synchronization alternates recent windows with historical gaps. Completed history outside the recent revision horizon is no longer rechecked automatically; an administrator can use an older `sync --to` target to check nearby history. Missing history still backfills. The target, maximum observed date, or zero pending windows do not prove complete historical coverage.
+Historical gaps continue to be filled. Neither the target date, latest observation nor pending issue count proves complete coverage. Check the instruments, dates and fields needed for the study.
 
 Dividend `observed_at` is stored on the current business row. Same-value fetches and historical code succession preserve it; actual value corrections update it. `date` is the later of the economic ex-date and the first SSE session after capture. Missing capture time or a following calendar session is not replaced by announcement dates or treated as pre-capture knowledge. After a market revision, the next Research execution rebuilds its Python session; documents and saved outputs remain unchanged.
 

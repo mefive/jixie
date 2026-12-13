@@ -43,10 +43,10 @@ Annualized return is not a forecast. Annualizing a short period can produce an e
 - **Maximum drawdown**: the largest decline from a prior account-value peak.
 - **Sharpe**: return relative to volatility; it does not replace checking drawdown and sample size.
 - **Information ratio**: excess return relative to tracking variation.
-- **Calmar**: annualized return relative to maximum drawdown.
-- **Win rate**: the share of completed trades that were profitable.
-- **Profit factor**: the relationship between gross profits and gross losses.
-- **Annual turnover**: an approximate annualized portfolio turnover multiple.
+- **Calmar**: annualized return divided by the absolute value of maximum drawdown.
+- **Win rate**: share of sales with nonnegative realized P&L at average cost, including break-even sales. A displayed 0% with no sales has no underlying sample.
+- **Profit factor**: total realized gains divided by absolute total realized losses. The display shows 99+ for values at least 99 or for gains without losses, and 0 if both totals are zero.
+- **Annualized one-way turnover**: half the total traded value divided by average account equity, annualized using 252 trading days.
 
 A strong value in one metric does not make a strategy reliable. Always consider the period, observations, drawdown, costs, and trade records.
 
@@ -61,7 +61,7 @@ Low costs may mean few trades or unrealistically low assumptions. Check the cost
 
 Each strategy retains its latest submitted backtest and active jobs. Resubmission removes older results, Jobs and logs, even when the new run fails. Scans retain their own latest submission independently.
 
-Select **Analyze result in Research** to create a document reading the retained result, or reference the current report in the conversation and ask the Agent to analyze its metrics, NAV or trades. These calculations neither rerun the strategy nor expose old strategy source. Python references fail explicitly after the report is removed.
+Select **Reference in research** to create a document reading the retained result, or reference the current report in the conversation and ask the Agent to analyze its metrics, NAV or trades. These calculations neither rerun the strategy nor expose old strategy source. Python references fail explicitly after the report is removed.
 
 The editor and run settings always describe the current draft. Rerun after changing code or settings. Current code is never substituted into a previous result. Published Factor version references remain available.
 
@@ -71,7 +71,7 @@ After changing code, dates, capital, or costs, **Run backtest** becomes availabl
 
 When comparing results, record every setting rather than only the return.
 
-Strategies using factors show their frozen Factor IDs and code hashes. Every new backtest provides cash-account allocation attribution for stock / ETF returns, risk, and costs. Class correlation and rate-regime diagnostics require classifications and sufficient data.
+Strategies using factors show their frozen Factor IDs and code hashes. Every new backtest provides cash-account allocation attribution for stock / ETF returns, risk, and costs. Class correlations require classifications and sufficient observations.
 
 ## Related articles
 

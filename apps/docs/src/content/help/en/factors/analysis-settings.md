@@ -7,7 +7,7 @@ You can keep the defaults for your first run. When comparing reports, record and
 ## Open analysis settings
 
 1. Select a factor in **Factor Research**.
-2. Select **More settings** in the upper-right.
+2. Select **Analysis settings** in the upper-right.
 3. Wait for the **Analysis settings** panel.
 
 The numbered areas are:
@@ -78,7 +78,7 @@ Do not set all costs to zero and treat the gross result as achievable.
 
 ## Finish the settings
 
-1. Select **Run analysis** at the bottom of the panel, or close the panel and use the action at the top.
+1. Select **Run analysis** or, if a report is open, **Run again**.
 2. Confirm the dates and parameters, submit directly, and wait for the completed report.
 3. Wait for the new report.
 4. Recheck frequency, dates, and neutralization at the top.

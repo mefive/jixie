@@ -10,6 +10,7 @@ import {
 } from '@jixie/shared';
 import * as monaco from 'monaco-editor';
 import { useLayoutEffect, useRef } from 'react';
+import i18n from '@src/i18n';
 import { localeStore } from '@src/i18n/locale-store';
 import { searchResearchDataCatalog } from '@src/api/research';
 import {
@@ -598,7 +599,7 @@ function localizedAssetType(assetType: ResearchAssetTypeV1): string {
   if (localeStore.locale !== 'zh') {
     return assetType;
   }
-  return { stock: '股票', etf: 'ETF', index: '指数' }[assetType];
+  return i18n.t(`research:dataCatalog.assetType.${assetType}`);
 }
 
 function isResearchPythonModel(model: monaco.editor.ITextModel): boolean {

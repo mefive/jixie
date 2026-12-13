@@ -57,7 +57,7 @@ export const enCommon: typeof zhCommon = {
       updated: 'Data updated',
       uninitialized: 'No data updates yet',
     },
-    run: 'Run',
+    run: 'Ingestion run ID',
     target: 'Target date',
     execution: 'Ingestion outcome',
     finishedAt: 'Finished at',

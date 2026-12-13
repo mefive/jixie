@@ -256,13 +256,13 @@ try {
   scenario = 'review';
   await page.getByText('数据 · 1 项待复核', { exact: true }).waitFor({ timeout: 15000 });
   await page.getByRole('button', { name: '查看数据更新与问题处理进度' }).click();
-  await page.getByText('待复核 1 项，覆盖证据尚不足。', { exact: true }).waitFor();
+  await page.getByText('有 1 项缺少核验依据，待复核。', { exact: true }).waitFor();
   await page.getByText('待处理错误 0 · 待处理警告 0 · 已修复 8 · 确认保留 3').first().waitFor();
   await page.locator('.ant-drawer-close').click();
   scenario = 'archived';
   await page.getByText('数据已更新', { exact: true }).waitFor({ timeout: 15000 });
   await page.getByRole('button', { name: '查看数据更新与问题处理进度' }).click();
-  await page.getByText('后续采集已覆盖 20 条历史诊断。', { exact: true }).waitFor();
+  await page.getByText('后续采集已覆盖 20 条历史问题记录。', { exact: true }).waitFor();
   await page.screenshot({ path: `${output}/covered-history-zh.png`, animations: 'disabled' });
   const desktopDividend = issueTable.getByRole('row').filter({ hasText: '业务键冲突' }).first();
   await desktopDividend.getByText('确认保留', { exact: true }).waitFor();
@@ -284,7 +284,7 @@ try {
   await page.getByText('副本待接收', { exact: true }).waitFor({ timeout: 15000 });
   await page.getByRole('button', { name: '查看数据更新与问题处理进度' }).click();
   await page
-    .getByText('工作副本 reviewed-candidate，目标日期 20190120。问题修复使用 CLI。', {
+    .getByText('工作副本 reviewed-candidate，目标日期 20190120。请使用命令行工具修复数据问题。', {
       exact: true,
     })
     .waitFor();

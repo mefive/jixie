@@ -75,7 +75,7 @@ try {
           derive: 'Edit code',
           parameters: 'Parameters (JSON object)',
           run: 'Save and run',
-          continue: 'Continue in Research',
+          continue: 'Create research document',
           frozen: 'This version succeeded',
           strategy:
             'Using the saved backtest, plot account equity and calculate the change between the first and last value. Do not run another backtest.',
@@ -86,7 +86,7 @@ try {
           derive: '修改代码',
           parameters: '参数（JSON 对象）',
           run: '保存并运行',
-          continue: '继续到 Research',
+          continue: '新建研究文档',
           frozen: '此版本已成功运行',
           strategy: '用这份已保存回测画出账户净值，并计算首尾变化，不用重新回测。',
         };
@@ -218,7 +218,7 @@ try {
         .getByRole('button', { name: english ? 'Reference data' : '引用数据', exact: true })
         .click();
       const catalog = page.locator('.jx-researchDataCatalog');
-      await catalog.getByText(english ? 'Factor reports' : 'Factor 报告', { exact: true }).click();
+      await catalog.getByText(english ? 'Factor reports' : '因子分析报告', { exact: true }).click();
       await catalog
         .getByTestId(`research-data-catalog-report-${ready.sessions[locale].reportIds[1]}`)
         .click();
@@ -276,7 +276,7 @@ try {
       assert.equal(await retired.count(), 3);
       const retiredDescription = english
         ? 'Legacy chat charts have been retired. Use Research for a new analysis.'
-        : '旧聊天图表已停用。请在 Research 中重新分析。';
+        : '旧版对话图表已停用，请在研究工作台中重新分析。';
       for (const index of [0, 1, 2]) {
         assert.ok((await retired.nth(index).innerText()).includes(retiredDescription));
         assert.equal(await retired.nth(index).locator('canvas').count(), 0);

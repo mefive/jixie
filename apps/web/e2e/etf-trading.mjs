@@ -24,11 +24,11 @@ try {
   }
 
   await page.goto(`${BASE}/strategy`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: '主要ETF轮动' }).waitFor({ timeout: 10_000 });
+  await page.getByRole('button', { name: '主要 ETF 轮动' }).waitFor({ timeout: 10_000 });
   await page.screenshot({ path: `${SHOTS}etf-1-strategy-entry.png` });
 
   await page.goto(`${BASE}/research`, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: '你想研究什么？' }).waitFor({ timeout: 10_000 });
+  await page.getByRole('heading', { name: '新建研究', exact: true }).waitFor({ timeout: 10_000 });
   await page.screenshot({ path: `${SHOTS}etf-2-research-entry.png` });
 
   strategyId = await page.evaluate(async () => {

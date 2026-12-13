@@ -269,7 +269,7 @@ Keep momentum code, data, dates, and capital unchanged. Set only the backtest re
 }
 ```
 
-This is an automated-acceptance diagnostic, not a deployable trading assumption. The actual zero-cost run made 147 trades and
+The zero-cost scenario is for comparison only. Actual trading incurs costs. The actual zero-cost run made 147 trades and
 reported exactly zero fees and slippage. Its 12.41% total return still trailed the static stock-bond control's 36.35%, so costs cannot
 explain the entire costed shortfall. Trade counts need not match the costed run: costs change affordable share quantities and the
 subsequent cash path.

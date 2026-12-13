@@ -164,13 +164,13 @@ The numbered areas are:
 
 1. The IC-decay section.
 2. Mean Rank IC at each forward horizon.
-3. The page's holding-period interpretation based on the peak.
+3. The horizon with the largest absolute mean Rank IC and a comparison of the shortest and longest horizons.
 
 ![Historical Chinese UI example: Rank IC at several forward horizons](/docs/images/help/zh/factors/factor-ic-decay-01.png)
 
-- A high short horizon followed by a decline indicates a faster relationship.
-- A value that rises at longer horizons indicates a slower historical relationship.
-- No clear pattern means that the holding-period conclusion is unstable.
+- A larger absolute mean Rank IC at short horizons indicates a stronger short-term rank association in this sample.
+- Check intermediate points before interpreting a difference between the endpoints.
+- The endpoint comparison alone does not establish a monotonic trend.
 
 IC decay describes time scale. Do not mechanically choose the highest point after testing many horizons.
 

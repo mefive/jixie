@@ -93,7 +93,7 @@ try {
   }
   await sdkHeader.getByRole('link', { name: '使用帮助', exact: true }).click();
   await page.waitForURL('**/docs/help');
-  await page.getByRole('heading', { level: 1, name: '从学习路径开始，也可以按页面查找' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: '学习指南与操作手册' }).waitFor();
   if ((await page.evaluate(() => window.__publicDocsSpaMarker)) !== 'same-document') {
     throw new Error('SDK to help navigation performed a full-page reload');
   }
@@ -136,13 +136,11 @@ try {
 
   const [openedHelp] = await Promise.all([context.waitForEvent('page'), helpEntry.click()]);
   await openedHelp.waitForURL('**/docs/help');
-  await openedHelp
-    .getByRole('heading', { level: 1, name: '从学习路径开始，也可以按页面查找' })
-    .waitFor();
+  await openedHelp.getByRole('heading', { level: 1, name: '学习指南与操作手册' }).waitFor();
   await openedHelp.close();
 
   await page.goto(`${BASE}/docs/help`, { waitUntil: 'domcontentloaded' });
-  await page.getByRole('heading', { level: 1, name: '从学习路径开始，也可以按页面查找' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: '学习指南与操作手册' }).waitFor();
   if (
     (await page.locator('.jx-help-homeChoice').count()) !== 2 ||
     (await page.locator('.jx-help-homePath').count()) !== 6 ||
@@ -155,17 +153,15 @@ try {
   }
   await page.screenshot({ path: `${SHOTS}17a-help-learning-home.png`, fullPage: true });
 
-  await page.getByRole('link', { name: '开始描述性研究', exact: true }).click();
-  await page
-    .getByRole('heading', { level: 1, name: '可信跨市场研究：收益、汇率与相关性' })
-    .waitFor();
+  await page.getByRole('link', { name: '阅读跨市场研究案例', exact: true }).click();
+  await page.getByRole('heading', { level: 1, name: '跨市场收益、汇率与相关性' }).waitFor();
   if (
     (await page.locator('.jx-help-codeBlock').count()) < 6 ||
     (await page.locator('.jx-help-figure').count()) < 3 ||
     (await page.getByText('0.6865', { exact: true }).count()) !== 1 ||
     (await page.getByRole('heading', { level: 2, name: '完成检查' }).count()) !== 1 ||
     (await page.locator('.jx-help-nav .jx-help-navLink--active').textContent()) !==
-      '可信跨市场研究：收益、汇率与相关性'
+      '跨市场收益、汇率与相关性'
   ) {
     throw new Error(
       'trusted cross-market learning path is missing code, completion, or navigation',
@@ -319,7 +315,7 @@ try {
   await page
     .getByRole('heading', {
       level: 1,
-      name: '销售收益率：从正面 Holdout 到因子准入',
+      name: '销售收益率因子的筛选与检验',
     })
     .waitFor();
   if (
@@ -336,7 +332,7 @@ try {
       .count()) < 1 ||
     (await page.getByRole('heading', { level: 2, name: '完成检查' }).count()) !== 1 ||
     (await page.locator('.jx-help-nav .jx-help-navLink--active').textContent()) !==
-      '销售收益率：从正面 Holdout 到因子准入'
+      '销售收益率因子的筛选与检验'
   ) {
     throw new Error(
       'sales-yield learning path is missing positive evidence, limitations, lineage, completion, or navigation',
@@ -484,7 +480,7 @@ try {
   await page.goto(`${BASE}/docs/help/research/document-cells`, {
     waitUntil: 'domcontentloaded',
   });
-  await page.getByRole('heading', { level: 1, name: '建立研究文档和 Cell' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: '新建研究文档和单元' }).waitFor();
   if ((await page.locator('.jx-help-figure').count()) !== 2) {
     throw new Error('research Cell guide did not render both E2E screenshots');
   }
@@ -492,7 +488,7 @@ try {
   await page.goto(`${BASE}/docs/help/research/clarifications`, {
     waitUntil: 'domcontentloaded',
   });
-  await page.getByRole('heading', { level: 1, name: '回答研究口径确认' }).waitFor();
+  await page.getByRole('heading', { level: 1, name: '确认研究口径' }).waitFor();
   if ((await page.locator('.jx-help-figure').count()) !== 2) {
     throw new Error('research clarification guide did not render both E2E screenshots');
   }
@@ -610,7 +606,7 @@ try {
     path: `${SHOTS}11e-help-strategy-revision-guide.png`,
   });
 
-  await page.getByRole('heading', { level: 2, name: 'Agent 与回测的分工' }).waitFor();
+  await page.getByRole('heading', { level: 2, name: '助手与回测的分工' }).waitFor();
   if ((await page.locator('a[href*="backtesting/agent-quick-backtest"]').count()) !== 0) {
     throw new Error('help still links to the retired Agent backtest article');
   }
@@ -662,8 +658,8 @@ try {
     throw new Error('factor research introduction does not render its screenshot');
   }
 
-  await page.getByRole('link', { name: '第一次运行预设因子分析', exact: true }).first().click();
-  await page.getByRole('heading', { level: 1, name: '第一次运行预设因子分析' }).waitFor();
+  await page.getByRole('link', { name: '第一次运行内置因子分析', exact: true }).first().click();
+  await page.getByRole('heading', { level: 1, name: '第一次运行内置因子分析' }).waitFor();
   if ((await page.locator('.jx-help-figure').count()) !== 2) {
     throw new Error(
       'first preset factor article does not render its workspace and progress screenshots',
@@ -740,8 +736,8 @@ try {
   }
   await page.screenshot({ path: `${SHOTS}industry-retirement-size-help-zh.png`, fullPage: true });
 
-  await page.getByRole('link', { name: '保留报告和结果已过期', exact: true }).first().click();
-  await page.getByRole('heading', { level: 1, name: '保留报告和结果已过期' }).waitFor();
+  await page.getByRole('link', { name: '查看分析记录和更新结果', exact: true }).first().click();
+  await page.getByRole('heading', { level: 1, name: '查看分析记录和更新结果' }).waitFor();
   const reportHistoryImages = await page
     .locator('.jx-help-figure img')
     .evaluateAll((images) => images.map((image) => new URL(image.src).pathname));
@@ -761,8 +757,8 @@ try {
   }
   await page.screenshot({ path: `${SHOTS}12c-help-factor-report-history.png` });
 
-  await page.getByRole('link', { name: '复制预设因子', exact: true }).first().click();
-  await page.getByRole('heading', { level: 1, name: '复制预设因子' }).waitFor();
+  await page.getByRole('link', { name: '复制内置因子', exact: true }).first().click();
+  await page.getByRole('heading', { level: 1, name: '复制内置因子' }).waitFor();
   if ((await page.locator('.jx-help-figure').count()) !== 2) {
     throw new Error('preset factor copy article does not render both screenshots');
   }
@@ -776,12 +772,12 @@ try {
     throw new Error('custom factor formula did not render with KaTeX');
   }
 
-  await page.getByRole('link', { name: '让因子 Agent 运行探索分析', exact: true }).first().click();
-  await page.getByRole('heading', { level: 1, name: '让因子 Agent 运行分析' }).waitFor();
+  await page.getByRole('link', { name: '让因子助手运行探索性分析', exact: true }).first().click();
+  await page.getByRole('heading', { level: 1, name: '让因子助手运行分析' }).waitFor();
   await page.getByRole('heading', { level: 2, name: '核对结果' }).waitFor();
 
-  await page.getByRole('link', { name: '设置 Factor key', exact: true }).first().click();
-  await page.getByRole('heading', { level: 1, name: '设置 Factor key' }).waitFor();
+  await page.getByRole('link', { name: '设置因子标识', exact: true }).first().click();
+  await page.getByRole('heading', { level: 1, name: '设置因子标识' }).waitFor();
 
   await page.getByRole('link', { name: '在策略中使用自定义因子', exact: true }).first().click();
   await page.getByRole('heading', { level: 1, name: '在策略中使用自定义因子' }).waitFor();
@@ -937,7 +933,7 @@ async function checkCurrentWorkflow(slug, locale) {
     },
     'research/records': {
       heading: { zh: '搜索、归档和恢复', en: 'Search, archive, and restore' },
-      text: { zh: '没有完整运行历史抽屉', en: 'the run-history drawer are retired' },
+      text: { zh: '系统不会保存每次运行的完整快照', en: 'the run-history drawer are retired' },
       link: 'research/run-control',
     },
     'research/data-catalog': {

@@ -2,7 +2,6 @@
 
 > Current functionality: this article preserves original research evidence and values. Industry data and industry neutralization are retired. Industry diagnostics below are historical evidence and cannot be rerun using the old steps. New exercises can use None or Size and must record their own new results.
 
-
 > Historical case: research cards, Holdout admission, preregistration and reveal records below describe the retired workflow. Current analyses use user-selected dates; publication fixes matching source and a successful report. Original values and captures illustrate research methods only.
 > Historical Chinese UI figures preserve the original research values and conclusions. For current controls, see [Research documents](/docs/help/research/document-cells), [Strategy](/docs/help/backtesting/workspace), and [Factor Research](/docs/help/factors/what-factor-research).
 
@@ -126,9 +125,7 @@ code and protocol. Its SHA-256 was:
 abd0b11b68739b08a71e9348012aff14764fe688310575b9f93e3ce0cf81acca
 ```
 
-The automated acceptance for this tutorial only reads the two original immutable reports and confirms that the later `sales_yield`
-preset still has the same code hash. Reopening or capturing those reports is not a new out-of-sample test and must not be counted as a
-second success.
+The two historical reports and the later `sales_yield` preset share the same code hash. Reviewing the same reports again does not constitute a second out-of-sample test.
 
 ![Historical Chinese UI example: Original formal sales-yield holdout report](/docs/images/help/zh/learning/sales-yield-holdout-result.png)
 

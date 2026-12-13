@@ -8,9 +8,9 @@ The top navigation contains these entries:
 
 | Page | What to use it for |
 | --- | --- |
-| Strategy | Write or generate a strategy, set backtest parameters, run it, and inspect the result |
-| Research | Use platform data, charts, and the Agent in Markdown/Python documents, then retain immutable snapshots |
+| Research | Read data, run code, inspect charts and consult the assistant in a research document |
 | Factors | Review grouped factor performance, returns, and saved research reports |
+| Strategy | Write or generate a strategy, set backtest parameters, run it, and inspect the result |
 | Valuation | Review index valuation levels and their historical positions |
 | Help | Read product instructions and introductory quantitative-trading material |
 
@@ -40,7 +40,7 @@ The Help Center uses the same language setting. The article title, navigation, a
 The signed-in email address appears in the upper-right corner. To sign out:
 
 1. Make sure you have saved any content you are editing.
-2. Select “Log out” to the right of the email address.
+2. Open the account menu in the upper-right corner and select “Log out”.
 3. You will return to the sign-in page.
 
 > If you have unsaved strategy changes in Strategy, save them before leaving the page.
@@ -72,11 +72,9 @@ Administrators and signed-in users in the development environment can select **A
 
 ## System maintenance
 
-While publishing a release or validating new market data, the product may temporarily show **System maintenance**. The page displays the current stage, completion progress, and latest available data date.
+While the system checks and publishes market data, the maintenance screen shows the current stage. A connection failure may instead display a service availability notice.
 
-- Do not repeatedly refresh, sign out, or resubmit jobs.
-- The original page returns automatically after maintenance completes.
-- “The system will retry at the next scheduled time” means that the current data batch was not published safely; wait for the retry.
-- If it does not recover for an extended period, record the stage and available-through date before reporting the issue.
+- The page returns automatically when service resumes. Avoid resubmitting tasks.
+- If the issue persists, report the message, time and stage shown on the screen.
 
 The maintenance page never asks for a password, verification code, or brokerage information.

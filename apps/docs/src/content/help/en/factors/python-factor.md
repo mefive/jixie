@@ -78,7 +78,7 @@ Scores must have comparable scale and direction across assets. Raw price levels 
 3. After validating the code, choose dates and parameters and run an analysis. Publication requires a successful report matching the current source; it fixes a version without a profitability or significance threshold.
 4. Select **Run analysis**, then inspect logs and the full report.
 5. Rerun after source changes; an old report still describes old code.
-6. Publish only from an approved report matching the current name, key, source, research kind, and protocol.
+6. Select a completed report matching the current factor source, analysis type, language and runtime before publishing.
 
 A published Factor freezes its definition. Copy it into a new draft for further experiments.
 

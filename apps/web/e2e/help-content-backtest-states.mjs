@@ -115,7 +115,7 @@ async function captureReconnectAndDirtyGuard() {
   await page.keyboard.press('Escape');
   await page.locator('.jx-strategy-runPanel').waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: '新建' }).click();
-  const dialog = page.getByRole('dialog', { name: '有改动尚未运行' });
+  const dialog = page.getByRole('dialog', { name: '放弃尚未回测的修改？' });
   await dialog.waitFor();
   await page.waitForTimeout(400);
   await annotatedScreenshot(page, `${OUTPUT}edit-rerun-01.png`, [

@@ -122,7 +122,7 @@ async function captureCosts() {
   await popover.waitFor({ state: 'hidden' });
 
   const costTitle = page.locator('.jx-factor-sectionTitle', {
-    hasText: '多空净值 · 费前 vs 费后',
+    hasText: '多空组合费前与费后净值',
   });
   await costTitle.evaluate((element) => element.scrollIntoView({ block: 'start' }));
   await page.waitForTimeout(300);

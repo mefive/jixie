@@ -332,14 +332,14 @@ try {
     await page.waitForURL('**report=report-b');
     const details = page.getByTestId('factor-question-context').first();
     await details.locator('summary').first().click();
-    await details.getByText('本轮使用的报告与当前页面选择不同，回答仍保留原来的来源。').waitFor();
+    await details.getByText('这次回答引用的报告与当前选择的报告不同。').waitFor();
     await details.locator('summary').first().click();
     const second = await ask('这份较新的报告有什么不同？');
     assert.equal(requests.at(-1).reportId, 'report-b');
     await finish(second);
     await waitForAnswer(second);
     assert.deepEqual(conversationFor('ep').messages[0].contextSnapshot, original);
-    await page.getByRole('radio', { name: '只问定义', exact: true }).check();
+    await page.getByRole('radio', { name: '仅询问因子定义', exact: true }).check();
     const definition = await ask('先不看报告，解释一下盈利收益率的计算公式。');
     assert.equal(requests.at(-1).reportId, undefined);
     await finish(definition);
@@ -398,8 +398,8 @@ try {
   await scenario('connection-lost', async () => {
     disconnectNext = true;
     const turnId = await ask('为什么 IC 为正也不能直接说明能够盈利？');
-    await page.getByText('连接已断开，回答可能仍在后台运行。请重新连接查看结果。').waitFor();
-    await page.getByRole('button', { name: '刷新记录 / 重新连接' }).click();
+    await page.getByText('连接已断开，助手可能仍在生成回答。请重新连接查看结果。').waitFor();
+    await page.getByRole('button', { name: '刷新记录并重新连接' }).click();
     await until(() => subscriptions.get(turnId)?.length >= 1);
     await finish(turnId);
     await waitForAnswer(turnId);

@@ -1,6 +1,6 @@
 # Factor evaluation scope
 
-Choose the formal research universe and diagnostic slices in **More settings**. Current universes are all A shares, CSI 300, CSI 500 and CSI 1000. Index universes use constituents available on each historical date, never today's membership across the whole history.
+Choose the formal research universe and diagnostic slices in **Analysis settings**. Current universes are all A shares, CSI 300, CSI 500 and CSI 1000. Index universes use constituents available on each historical date, never today's membership across the whole history.
 
 All eligible stocks are ranked globally. Industry data, within-industry ranking, industry filters and industry diagnostics have been removed; old parameters are rejected explicitly.
 

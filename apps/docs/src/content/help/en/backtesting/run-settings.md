@@ -5,7 +5,7 @@ Run parameters determine the historical dates, capital, and simulated execution 
 ## Open the run parameters
 
 1. Open a strategy.
-2. Select **Edit run parameters** in the upper-right area.
+2. Select **Backtest settings** in the upper-right area.
 3. Check every field before selecting **Run backtest**.
 
 The numbered controls are:
@@ -45,7 +45,7 @@ Base slippage simulates the difference between a calculation price and an execut
 
 - `1 bp` is `0.01%`.
 - A larger value normally makes simulated execution less favorable.
-- Setting slippage to zero creates a more optimistic result; it does not mean live trading has no spread.
+- Market impact can still affect simulated fills when base slippage is zero.
 
 ## Impact coefficient
 

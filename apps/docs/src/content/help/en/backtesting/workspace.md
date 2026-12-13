@@ -50,7 +50,7 @@ The editor and top run settings belong to the current strategy draft. Results sh
 
 Each strategy retains its latest submitted backtest and scan separately, plus active jobs. Resubmission removes older results and logs, including when the new run fails. Old report links become unavailable. There is no history selector or report comparison.
 
-Select **Analyze result in Research** to create a document reading the retained result. Python and the Agent can analyze metrics, NAV, trades and published Factor version references. Calculations referencing an old report fail after resubmission.
+Select **Reference in research** to create a document reading the retained result. Python and the Agent can analyze metrics, NAV, trades and published Factor version references. Calculations referencing an old report fail after resubmission.
 
 See [Read backtest results](/docs/help/backtesting/results-overview).
 
@@ -62,7 +62,7 @@ See [Read backtest results](/docs/help/backtesting/results-overview).
 
 The Agent can write and explain a strategy. You still start a complete backtest explicitly with **Run backtest**. After opening a completed report, select **Use selected report**, or use **Reference data** for additional sources, then ask your question.
 
-Calculations appear as embedded analysis cards. Open **Code, sources and history** to inspect actual inputs and Python, or recover runs from **Analysis history** and **Continue in Research**. These calculations read existing data; they do not execute the strategy again. See [Embedded analysis](/docs/help/research/embedded-analysis).
+Calculations appear as embedded analysis cards. Open **Code and results** to inspect actual inputs and Python, or recover runs from **Analysis history** and **Create research document**. These calculations read existing data; they do not execute the strategy again. See [Embedded analysis](/docs/help/research/embedded-analysis).
 
 ## Common problems
 

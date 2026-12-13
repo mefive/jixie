@@ -10,7 +10,7 @@ $$
 
 ## 在当前产品中怎样做
 
-在[研究工作台](/research)中写清问题与方法，用[数据目录](/docs/help/research/data-catalog)取数，在 Python Cell 中显式完成对齐、统计和图表；也可在 Factor／Strategy 对话中使用[嵌入式分析](/docs/help/research/embedded-analysis)。下文解释可选择的方法，不表示平台会自动执行所有检验或生成固定报告页签。以本次实际运行的代码、输入和输出为准。
+在[研究工作台](/research)中写清问题与方法，用[数据目录](/docs/help/research/data-catalog)取数，在 Python 单元中显式完成对齐、统计和图表；也可在因子／策略对话中使用[嵌入式分析](/docs/help/research/embedded-analysis)。下文解释可选择的方法，不表示平台会自动执行所有检验或生成固定报告页签。以本次实际运行的代码、输入和输出为准。
 
 ## 为什么建议预先指定一个核心变量
 

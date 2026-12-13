@@ -15,7 +15,7 @@ export const enComponents: typeof zhComponents = {
   },
   // Agent turn stream (transient status lines)
   streamConnectionFailed: 'Stream connection failed',
-  queryingTool: 'Querying {{name}}…',
+  queryingTool: 'Calling {{name}}…',
   repairingCode: 'Code failed to compile, repairing (attempt {{round}})…',
   writingCode: 'Writing code…',
   thinking: 'Thinking…',
@@ -41,8 +41,8 @@ export const enComponents: typeof zhComponents = {
   cancel: 'Cancel',
 
   // Tool trace / DB query counts
-  queriedDb: 'Queried DB {{count}} times:',
-  queriedDbDone: 'Queried DB {{count}} times:',
+  queriedDb: 'Tool calls ({{count}}):',
+  queriedDbDone: 'Completed tool calls ({{count}}):',
   traceRows: ' → {{rows}} rows',
   traceFailed: ' → failed',
   traceShow: 'Show execution trace',

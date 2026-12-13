@@ -44,7 +44,7 @@ async function login() {
 
 async function captureEtfEntry() {
   await page.goto(`${BASE}/strategy?new=1`, { waitUntil: 'domcontentloaded' });
-  const example = page.getByRole('button', { name: '主要ETF轮动' });
+  const example = page.getByRole('button', { name: '主要 ETF 轮动' });
   await example.waitFor({ timeout: 20_000 });
   await annotatedScreenshot(page, `${OUTPUT}etf-entry-01.png`, [
     { locator: page.getByRole('heading', { name: '新建策略' }), number: 1 },

@@ -68,11 +68,11 @@ async function capturePresetCopyFlow() {
     { locator: library, number: 1 },
     { locator: page.locator('.jx-factor-libItem--active'), number: 2 },
     { locator: page.locator('.jx-factor-presetNote'), number: 3 },
-    { locator: page.getByRole('button', { name: '复制为自定义' }), number: 4 },
+    { locator: page.getByRole('button', { name: '复制为自定义因子' }), number: 4 },
     { locator: page.locator('.jx-factor-code'), number: 5 },
   ]);
 
-  await page.getByRole('button', { name: '复制为自定义' }).click();
+  await page.getByRole('button', { name: '复制为自定义因子' }).click();
   await page.waitForFunction(() => !document.querySelector('.jx-factor-presetBar'), null, {
     timeout: 20_000,
   });

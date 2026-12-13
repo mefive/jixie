@@ -1,17 +1,17 @@
 # 在策略中使用自定义因子
 
-> 标为“历史中文界面示例”的图保留当时的结果或状态，数值未重新计算。当前操作请以本文步骤和当前界面图为准。
+> 标有“历史中文界面示例”的截图保留了当时的数据和界面。操作步骤以正文为准。
 
-自定义因子完成分析并选择批准报告发布后，可以在回测策略中读取因子值、给股票排序并选择持仓。
+发布自定义因子时，需要关联与当前代码匹配的分析报告。发布后，可以在回测策略中读取因子值、给股票排序并选择持仓。
 
-同一策略可以声明多个独立的已发布因子 key，各自使用固定版本。
+同一策略可以声明多个独立的已发布因子标识，各自使用固定版本。
 
 ## 开始前
 
 确认以下条件：
 
 - 自定义因子已经成功运行分析。
-- Factor 已发布，页面显示不可变的 key。
+- 因子已发布，页面显示固定的因子标识。
 - 已经知道因子值越高或越低分别代表什么。
 - 策略工作台中已经有一段可以编辑的策略。
 
@@ -74,7 +74,7 @@ export default defineStrategy({
 
 ![历史中文界面示例：在策略声明和选股逻辑中引用自定义因子](/docs/images/help/zh/factors/factor-strategy-reference-01.png)
 
-key 必须在两处完全一致。编辑器输入 `ctx.factor(` 时会建议当前可用的已发布 Factor，并插入原始 key。
+标识必须在两处完全一致。编辑器输入 `ctx.factor(` 时会建议当前可用的已发布因子，并插入原始标识。
 
 ## 在编辑器中核对因子
 
@@ -121,7 +121,7 @@ key 必须在两处完全一致。编辑器输入 `ctx.factor(` 时会建议当�
 
 ### 提示找不到因子
 
-检查 Factor 是否已经发布，并使用页面显示的原始 key。不要使用中文显示名称代替 key。
+检查因子是否已经发布，并使用页面显示的原始标识。不要使用中文显示名称代替标识。
 
 ### 声明了 `factors`，但策略仍然不能读取
 
@@ -137,12 +137,12 @@ key 必须在两处完全一致。编辑器输入 `ctx.factor(` 时会建议当�
 
 ### 发布后怎样修改因子代码
 
-已发布 Factor 不能修改。使用“复制”创建独立草稿，重新分析和发布，再在策略中明确替换为新 key。
+已发布因子不能修改。使用“复制”创建独立草稿，重新分析和发布，再在策略中明确替换为新标识。
 
 ## 相关内容
 
-- [设置 Factor key](/docs/help/factors/strategy-key)
+- [设置因子标识](/docs/help/factors/strategy-key)
 - [设置回测参数](/docs/help/backtesting/run-settings)
 - [查看回测结果概览](/docs/help/backtesting/results-overview)
-- [发布 Factor 并用于策略](/docs/help/factors/publish-factor)
-- [运行跨资产 Panel 研究](/docs/help/factors/panel-research)
+- [发布因子并用于策略](/docs/help/factors/publish-factor)
+- [运行跨资产面板研究](/docs/help/factors/panel-research)

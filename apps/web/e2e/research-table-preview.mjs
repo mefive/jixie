@@ -79,7 +79,7 @@ try {
   const table = page.getByTestId('research-table-output');
   await table.getByText('200 / 260 行', { exact: true }).waitFor();
   await table.getByText('8 列', { exact: true }).waitFor();
-  await table.getByText('超长单元格已截断', { exact: true }).waitFor();
+  await table.getByText('过长的单元格内容已截断', { exact: true }).waitFor();
   await table.getByText('预览第 1–50 行，共 200 行', { exact: true }).waitFor();
 
   const renderedRows = await table.locator('.ant-table-tbody .ant-table-row').count();

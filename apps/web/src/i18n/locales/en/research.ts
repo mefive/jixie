@@ -220,8 +220,8 @@ export const enResearch: typeof zhResearch = {
         clean_document: 'Clean full-document run',
       },
       executedCells: '{{executed}} / {{planned}} cells',
-      codeChanges: '{{count}} code changes',
-      outputChanges: '{{count}} output changes',
+      codeChanges: 'Cells with source changes: {{count}}',
+      outputChanges: 'Cells with output changes: {{count}}',
       upstreamCellFailed: 'An upstream cell failed, so dependent cells were skipped.',
       documentChangedDuringRun:
         'Document content changed during execution, so this attempt stopped.',
@@ -243,8 +243,7 @@ export const enResearch: typeof zhResearch = {
   dataCatalog: {
     title: 'Data catalog',
     open: 'Open data catalog',
-    intro:
-      'Search platform data and immutable research results, then generate a reproducible call.',
+    intro: 'Find data or reports and generate Python code to read them.',
     view: {
       instruments: 'Market data',
       datasets: 'Datasets',
@@ -353,13 +352,13 @@ export const enResearch: typeof zhResearch = {
     rerun: 'Rerun',
     runFailed: 'Universe run failed',
     entity: 'Object',
-    eligibility: 'Listed ≥ {{days}} days · suspensions excluded · risk warnings {{risk}}',
+    eligibility: 'Listed ≥ {{days}} days · daily quote available · risk warnings {{risk}}',
     riskWarning: { include: 'included', exclude: 'excluded' },
     summary: '{{date}} · {{total}} matches · {{shown}} shown · data revision {{revision}}',
     stage: {
       source: 'Source',
       listed: 'Listing status',
-      not_suspended: 'Tradable',
+      not_suspended: 'Daily quote available',
       risk_warning: 'Risk warning',
       predicates: 'Predicates',
     },

@@ -14,7 +14,7 @@ In the image, **1** is the fill summary, **2** contains filters, and **3** is th
 
 ![Historical Chinese UI example: Trades tab, fill summary, filters, and Open in page](/docs/images/help/zh/backtesting/trades-01.png)
 
-Workbench trade details follow the selected historical report. **Open in page** is available only for the latest report, keeping the standalone trade page tied to the latest result.
+The standalone page shows trades for the latest backtest. Resubmitting the strategy invalidates the previous report link.
 
 ## Use the full Trades page
 

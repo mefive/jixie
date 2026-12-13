@@ -14,6 +14,6 @@ export const enLogin: typeof zhLogin = {
   codeSentTo: 'Code sent to {{email}}',
   codeLabel: '6-digit code',
   login: 'Log in',
-  restart: 'Start over',
+  restart: 'Back to email entry',
   requestFailed: 'Request failed',
 };

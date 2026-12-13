@@ -141,7 +141,7 @@ try {
       ...[
         ['market', '市场数据', 'Market data'],
         ['datasets', '数据集', 'Datasets'],
-        ['factor-reports', 'Factor 报告', 'Factor reports'],
+        ['factor-reports', '因子分析报告', 'Factor reports'],
         ['backtests', '回测报告', 'Backtests'],
       ].map(([name, chinese, english]) => ({
         name: `research/catalog-${name}`,

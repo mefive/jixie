@@ -20,7 +20,7 @@ outputs stale; expensive calculations do not rerun silently in the background.
 
 Open **Data catalog** to select an instrument, dates, frequency, and fields and insert an SDK call without memorizing method names. For company research, start with [Analyze financial data](/docs/help/research/financial-data). Then write the analysis in ordinary Cells.
 
-If you already created an [embedded analysis](/docs/help/research/embedded-analysis) in a Factor or Strategy conversation, select **Continue in Research** when its task ends. The copy contains current code and parameters and fetches current data when run.
+If you already created an [embedded analysis](/docs/help/research/embedded-analysis) in a Factor or Strategy conversation, select **Create research document** when its task ends. The copy contains current code and parameters and fetches current data when run.
 
 Manage studies in the **Current** and **Archived** lists, with search over titles or recent content. See [Research documents and run history](/docs/help/research/records) for archive, restore, and permanent deletion.
 

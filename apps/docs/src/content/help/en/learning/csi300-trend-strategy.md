@@ -12,12 +12,11 @@ sample split?**
 The goal is not to discover the moving average with the highest historical return. It is to express an intuition as an unambiguous
 rule, then actively look for weaknesses with a tradable baseline, nearby parameters, costs, fills, and out-of-sample results.
 
-## The fixed case has been run for real
+## Historical results
 
 On 2026-08-25 we ran the buy-and-hold baseline, the primary 120-day rule, a 10 bp slippage stress, and the 20/60/120-day in-sample and
 out-of-sample scan exactly as specified below. Data were cut off at 2025-12-31; initial capital was CNY 1 million; base slippage was
-2 bp with impact coefficient 0.1; and the split date was 2020-12-31. The dedicated browser acceptance test asserts every backtest,
-cost change, scan cell, and persisted report rather than merely waiting for a page to appear.
+2 bp with impact coefficient 0.1; and the split date was 2020-12-31. The table summarizes the results.
 
 | Full-sample version | Annualized return | Max drawdown | Sharpe | Annual turnover | Trades |
 | --- | ---: | ---: | ---: | ---: | ---: |

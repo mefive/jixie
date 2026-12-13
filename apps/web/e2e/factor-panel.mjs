@@ -162,8 +162,8 @@ try {
     { waitUntil: 'domcontentloaded' },
   );
   await page.getByTestId('panel-report').waitFor({ timeout: 30_000 });
-  await page.getByText('Panel 排序证据', { exact: true }).waitFor();
-  const durationCoverage = page.getByText('30年国债 ETF', { exact: true });
+  await page.getByText('跨资产排序结果', { exact: true }).waitFor();
+  const durationCoverage = page.getByText('30 年国债 ETF', { exact: true });
   await durationCoverage.waitFor();
   await page.locator('.jx-factor-code .monaco-editor').waitFor({ timeout: 30_000 });
   await page.screenshot({ path: `${SHOTS}factor-panel-report.png`, fullPage: true });
@@ -276,7 +276,7 @@ try {
 
   await page.goto(`${BASE}/strategy?id=${strategyId}`, { waitUntil: 'domcontentloaded' });
   await page.getByTestId('panel-strategy-execution-notice').waitFor({ timeout: 30_000 });
-  await page.getByText('策略回测 · ETF 多头真实执行', { exact: true }).waitFor();
+  await page.getByText('ETF 多头策略回测', { exact: true }).waitFor();
   const dependencyPanel = page.getByTestId('strategy-factor-dependencies');
   await dependencyPanel.getByText(factorKey, { exact: false }).waitFor();
   await dependencyPanel.getByText('跨资产面板', { exact: false }).waitFor();

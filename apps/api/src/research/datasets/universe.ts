@@ -72,7 +72,7 @@ export async function executeUniverseSpec(
     diagnostics.push({
       code: 'UNIVERSE_PREVIOUS_TRADING_DAY',
       severity: 'info',
-      messageZh: `请求日期 ${requestedAsOfDate} 没有截面，使用此前最近交易日 ${asOfDate}。`,
+      messageZh: `${requestedAsOfDate} 没有横截面数据，已使用此前最近交易日 ${asOfDate} 的数据。`,
       messageEn: `No snapshot exists on ${requestedAsOfDate}; the latest prior trading date ${asOfDate} was used.`,
     });
   }
@@ -126,7 +126,7 @@ export async function executeUniverseSpec(
     diagnostics.push({
       code: 'UNIVERSE_HISTORICAL_NAME_MISSING',
       severity: 'warning',
-      messageZh: `${missingHistoricalNames} 个候选缺少所选时点的历史名称；名称显示为代码，排除风险警示时这些对象不会进入结果。`,
+      messageZh: `有 ${missingHistoricalNames} 只股票缺少所选日期的名称，已用证券代码代替。选择排除风险警示股票时，这些股票也会被排除。`,
       messageEn: `${missingHistoricalNames} candidates lack a historical name at the selected date; their id is displayed, and they cannot pass risk-warning exclusion.`,
     });
   }

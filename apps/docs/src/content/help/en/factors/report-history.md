@@ -7,7 +7,7 @@ A new analysis replaces an older ordinary result, including when the new run fai
 ## Open a report
 
 1. Select a factor in the workbench.
-2. The latest analysis opens by default. When multiple reports remain, use **Retained reports** to switch; the **Publication report** tag identifies the version’s fixed report.
+2. The latest analysis opens by default. When multiple reports remain, use **Analysis history** to switch; the **Publication report** tag identifies the version’s fixed report.
 3. Check dates, frequency, analysis kind, source and data cutoff.
 4. Inspect results and logs. Save the page address to reopen a report while it remains retained.
 

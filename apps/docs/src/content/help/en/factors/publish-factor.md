@@ -15,7 +15,7 @@ Positive returns or statistical significance are not required. Publication recor
 
 1. Review the source, choose dates and parameters, and run an analysis.
 2. Read the report and confirm it represents the current code.
-3. Select **Publish version**, check the key and report, and confirm.
+3. Select **Publish**, check the key and report, and confirm.
 4. Reference that exact factor key in a strategy.
 
 Publication fixes the source and report in one action, with no separate sealing step.

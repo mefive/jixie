@@ -254,7 +254,7 @@ async function loadInstrumentSeries(
             {
               code: 'missing_adjustment_factor',
               severity: 'warning',
-              messageZh: `${missingAdjustments} 个价格点缺少复权因子并已排除。`,
+              messageZh: `已排除 ${missingAdjustments} 条缺少复权因子的价格记录。`,
               messageEn: `${missingAdjustments} price observations lacked adjustment factors and were excluded.`,
             },
           ],

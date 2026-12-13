@@ -2,7 +2,7 @@
 
 > Figures labeled “Historical Chinese UI example” preserve the original result or state; their values have not been recalculated. Follow the article steps and current captures for today’s controls.
 
-After a custom factor has completed an analysis and is published with an approved report, a backtest can read its values, rank stocks, and select holdings.
+After a custom factor has completed an analysis and is published with a matching completed report, a backtest can read its values, rank stocks, and select holdings.
 
 A strategy can declare several independently published factor keys, each referencing its own fixed version.
 

@@ -10,11 +10,11 @@ This exercise asks one limited question: **How strongly were the monthly CNY ret
 correlated from 2015 through 2025, and did that relationship vary over time?** The goal is falsifiable, reproducible evidence—not
 selecting the market with the highest historical return or prescribing portfolio weights.
 
-## The fixed case has been run for real
+## Historical results
 
-This page is not code alone. On 2026-08-25 we ran the complete case below in a new Research document. A dedicated browser acceptance
-test checked the immutable execution, output types, and key values. The common sample contains 132 complete months from 2015-01-31
-through 2025-12-31. The maximum reconstruction error for local return × FX return = CNY return was zero for both the Hang Seng and
+The study ran on 2026-08-25 with a common sample of 132 complete months from 2015-01-31 through 2025-12-31.
+
+Reconstructing CNY returns from local returns and FX changes gave zero maximum error for both the Hang Seng and
 S&P 500 series.
 
 ![Historical Chinese UI example: Common sample and FX-identity audit from the fixed run](/docs/images/help/zh/learning/cross-market-sample-audit.png)
@@ -35,8 +35,7 @@ The run supports “CSI 300 and Hang Seng CNY monthly returns were meaningfully 
 correlated, in this sample.” Both relationships involving the S&P 500 have bootstrap intervals that include zero, and their rolling
 correlations became negative. A low full-sample number therefore cannot be presented as a permanently stable diversification
 relationship. These screenshots document one frozen run; they do not promise identical numbers after data revisions or sample
-changes. The dedicated acceptance test continues to verify that the sample audit, identities, three intervals, and chart are genuinely
-produced.
+changes.
 
 ## What you will learn
 
@@ -324,7 +323,7 @@ and uncertainty intervals when it exists.
 - [ ] Output records common-sample dates, count, and FX identity errors.
 - [ ] The study reads full-sample, rolling, and block-bootstrap evidence together.
 - [ ] The conclusion separates price indices from ETFs and historical description from future judgment.
-- [ ] The full document runs in a clean environment and is promoted to an immutable research version.
+- [ ] The original environment, inputs and results have been checked against the archived example.
 
 Completing every item shows that you can retain an auditable cross-market study. It does not prove that a three-market allocation
 has positive returns after costs.

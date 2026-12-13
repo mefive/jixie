@@ -22,7 +22,7 @@ Capital affects whether the requested quantity can be bought, the importance of 
 
 Base slippage simulates the difference between a reference price and a fill price. Buys are generally estimated higher and sells lower.
 
-Setting slippage to zero is an idealized assumption, not evidence that live trading has no price difference.
+Zero base slippage is an idealized assumption. Backtests charge commission, plus transfer fees on stock trades and stamp duty on stock sales. Compare fee settings and instrument types across runs.
 
 ## Impact coefficient
 

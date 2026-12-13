@@ -83,7 +83,7 @@ try {
             second: '这份较新的报告与刚才那份相比，能看出什么变化？',
             firstAnswer: '仅凭均值不能证明稳定有效或能够盈利',
             secondAnswer: '仅凭两个区间不能断言因子衰减',
-            sourceChanged: '本轮使用的报告与当前页面选择不同，回答仍保留原来的来源。',
+            sourceChanged: '这次回答引用的报告与当前选择的报告不同。',
           }
         : {
             first: 'What does the mean Rank IC of 0.04 mean? Does it establish factor stability?',

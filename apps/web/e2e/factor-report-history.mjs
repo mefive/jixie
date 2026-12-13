@@ -40,22 +40,30 @@ try {
       },
       { path, body },
     );
-  const waitForReport = (id) =>
-    page.evaluate(async (reportId) => {
-      const deadline = Date.now() + 180_000;
-      while (Date.now() < deadline) {
-        const response = await fetch(`/api/app/factors/analysis-reports/${reportId}`);
-        const detail = await response.json();
-        if (detail.status === 'done') {
-          return detail;
-        }
-        if (!response.ok || ['error', 'stale'].includes(detail.status)) {
-          throw new Error(`report failed: ${JSON.stringify(detail)}`);
-        }
-        await new Promise((resolve) => setTimeout(resolve, 400));
+  // 沿用浏览器会话轮询，避免页面导航中断后台报告检查。
+  // Poll with the browser session so navigation cannot interrupt the report check.
+  const waitForReport = async (reportId) => {
+    const deadline = Date.now() + 180_000;
+    const url = `${BASE}/api/app/factors/analysis-reports/${reportId}`;
+
+    while (Date.now() < deadline) {
+      const response = await context.request.get(url);
+      const detail = await response.json();
+      await response.dispose();
+
+      if (!response.ok() || ['error', 'stale'].includes(detail.status)) {
+        throw new Error(`report failed: ${JSON.stringify(detail)}`);
       }
-      throw new Error(`report ${reportId} timed out`);
-    }, id);
+      if (detail.status === 'done') {
+        return detail;
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, 400));
+    }
+
+    throw new Error(`report ${reportId} timed out`);
+  };
+
   const copied = await api('ep/copy', {});
   if (copied.status !== 200) {
     throw new Error(`copy failed: ${JSON.stringify(copied)}`);
@@ -145,10 +153,13 @@ try {
   await page.screenshot({ path: `${SHOTS}7g-factor-history-button.png` });
   await page.locator('.jx-factor-historyTrigger').click();
   await page.locator('.jx-factor-historyModal').waitFor();
-  await page.locator('.jx-factor-historyModal').getByText('发布绑定', { exact: true }).waitFor();
+  await page
+    .locator('.jx-factor-historyModal')
+    .getByText('发布时关联的报告', { exact: true })
+    .waitFor();
   await page
     .locator('.jx-factor-publicationLineage')
-    .getByText(`发布绑定报告 ${bound.id.slice(-8)}`, { exact: true })
+    .getByText(`发布时关联的报告 ${bound.id.slice(-8)}`, { exact: true })
     .waitFor();
   const historyItems = page.locator('.jx-factor-historyItem');
   const optionCount = await historyItems.count();
@@ -187,6 +198,8 @@ try {
 
   // 打开保留报告会恢复参数，因此未保存参数需要确认。
   // Opening a retained report restores its settings and requires confirmation for edited settings.
+  await page.locator('.ant-select-dropdown:visible').waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: '关闭', exact: true }).focus();
   await page.keyboard.press('Escape');
   await page.locator('.jx-factor-paramPopover').waitFor({ state: 'hidden' });
   await page.locator('.jx-factor-historyTrigger').click();

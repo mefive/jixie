@@ -24,8 +24,8 @@ Use the Drawdown tab in the result overview to inspect when declines occurred.
 
 - **Sharpe** compares return with overall volatility.
 - **Information ratio** compares excess return with the volatility of excess return.
-- **Win rate** is the share of completed trades that were profitable.
-- **Profit/loss ratio** compares the average gain with the average loss.
+- **Win rate** is the share of sales with nonnegative realized P&L, including break-even sales.
+- **Profit factor** divides total realized gains by the absolute value of total realized losses.
 - **Turnover** indicates how frequently holdings were traded.
 
 These metrics are less informative when the period is short or the trade count is small.

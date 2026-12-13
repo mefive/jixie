@@ -11,11 +11,11 @@ export const enHelp: typeof zhHelp = {
     eyebrow: 'Jixie Learning Center',
     title: 'Follow a learning path or look up a product page',
     intro:
-      'Learning paths connect concepts, real examples, reproducible exercises, and completion checks. The page manual still documents every product workflow.',
-    guidedTitle: 'Practice along seven learning paths',
+      'Learn quantitative research methods through examples or look up a feature, metric or limitation.',
+    guidedTitle: 'Learn by topic',
     guidedDescription:
-      'Study research, strategies, factor analysis, multi-asset attribution and historical commodity evidence while retaining unfavorable results.',
-    guidedAction: 'Start with descriptive research',
+      'Explore strategies, factors and asset allocation. Some archived examples are for reading only.',
+    guidedAction: 'View the cross-market case study',
     manualTitle: 'Look up a product page',
     manualDescription:
       'When you already know which feature you need, go directly to its current controls, semantics, and limits.',
@@ -181,11 +181,11 @@ export const enHelp: typeof zhHelp = {
         },
       },
       positiveFactor: {
-        eyebrow: 'Path six · Positive admission',
+        eyebrow: 'Path six · Factor selection',
         title: 'Sales yield and Factor admission',
         description:
           'Read the original historical sales-yield reports and inspect source, redundancy, costs and sample sensitivity.',
-        start: 'Start positive Factor research',
+        start: 'Read the factor selection case study',
         stepsTitle: 'How the path progresses',
         steps: {
           definition: {
@@ -206,7 +206,7 @@ export const enHelp: typeof zhHelp = {
               'Read existing results without claiming that another inspection is a new sample.',
           },
           advance: {
-            title: 'Advance without skipping stages',
+            title: 'Assess whether further research is warranted',
             description:
               'Admit to research while retaining weighting and terminal-month sensitivity.',
           },
@@ -220,7 +220,7 @@ export const enHelp: typeof zhHelp = {
     manualGroups: {
       gettingStarted: 'Sign-in, navigation, and your first study.',
       basics: 'Market objects, return, risk, and research limits.',
-      research: 'Documents, financial data, Agent, embedded analysis, and snapshots.',
+      research: 'Research documents, financial data, the assistant and embedded analysis.',
       stockDetail: 'Prices, adjustments, valuation, and trading data.',
       backtesting: 'Strategy drafts, report history, comparisons, and portfolio risk.',
       factorResearch: 'Factor definitions, reports, robust inference, and publication.',

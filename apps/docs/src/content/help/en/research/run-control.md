@@ -15,15 +15,15 @@ If a dependency is missing or stale, run the upstream work first or use an affec
 
 ## Run the current Cell and affected downstream Cells
 
-Select the branch icon, **Run current Cell and affected downstream**. The system executes the current Cell and stale dependants in dependency order, without running independent Cells outside that branch.
+Select the branch icon, **Run this cell and affected downstream cells**. The system executes the current Cell and stale dependants in dependency order, without running independent Cells outside that branch.
 
 ![Historical Chinese UI example: Run a Cell and its affected downstream branch](/docs/images/help/zh/research/run-control-01.png)
 
 Use this after changing one data-loading or calculation step. Review which Cells will be included before running.
 
-## Clean full run
+## Reset and run all cells
 
-Select **Clean full run** at the top to:
+Select **Reset and run all cells** at the top to:
 
 1. start a clean Python environment;
 2. execute all runnable Cells in document and dependency order;

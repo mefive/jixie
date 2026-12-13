@@ -217,7 +217,7 @@ describe('authentication HTTP contract with an isolated database', () => {
     expect(await invalid.json()).toMatchObject({
       error: {
         code: 'VALIDATION_FAILED',
-        message: '入参不合法',
+        message: '请求参数有误，请检查后重试。',
         details: { issues: expect.any(Array) },
       },
     });

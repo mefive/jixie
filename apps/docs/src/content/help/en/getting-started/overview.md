@@ -8,9 +8,9 @@ current market, then complete one Markdown/Python study and one backtest.
 
 | Page | What you can do |
 | --- | --- |
-| Research | Use Markdown, Python, platform data, and the Agent for free-form studies, charts, immutable snapshots, and downstream handoff |
+| Research | Use Markdown, Python, platform data, and the Agent for exploratory studies, calculations and charts |
 | Strategy | Build in plain language, TypeScript, or Python and inspect returns, trades, allocation attribution, and portfolio risk |
-| Factors | Research stock cross-sections, ETF time series, cross-asset Panels, and macro regimes, then publish eligible Factors |
+| Factors | Research stock cross-sections, ETF time series, and cross-asset panels, then publish factors with matching reports |
 | Valuation | Review index PE, PB, turnover, and historical percentiles |
 
 The pages can be used together. For example, use Research to inspect an equity universe, then use Strategy to test a trading rule.
@@ -18,7 +18,7 @@ The pages can be used together. For example, use Research to inspect an equity u
 ## Choose a workflow for your question
 
 - **Open research or company financial analysis:** select data and confirm definitions in Research, then review and run Markdown/Python Cells. [Analyze financial data](/docs/help/research/financial-data) and write your own calculations in ordinary Python.
-- **Understand existing results:** reference a selected Factor or Strategy report in chat and use [embedded analysis](/docs/help/research/embedded-analysis) to inspect data. Continue in Research when the calculation needs to grow.
+- **Understand existing results:** reference a selected Factor or Strategy report in chat and use [embedded analysis](/docs/help/research/embedded-analysis) to inspect data. Choose **Create research document** to continue working on the analysis.
 - **Validate a signal or trading rule:** [hand off a research version](/docs/help/research/handoff) to a draft, then run a Factor report or strategy backtest. Exploratory output does not become formal validation automatically.
 
 The current focus is learning, research, and historical validation. Cross-market research data does not imply trading backtests for every market.
@@ -27,7 +27,7 @@ The current focus is learning, research, and historical validation. Cross-market
 
 1. [Sign in](/help/getting-started/login).
 2. Read [Page navigation](/help/getting-started/navigation).
-3. [Complete your first quantitative study](/help/getting-started/first-research) to learn documents, Python, and full-run snapshots.
+3. [Complete your first quantitative study](/help/getting-started/first-research) to learn documents, Python, and running all cells.
 4. Follow [Trustworthy cross-market research](/help/learning/trusted-cross-market-research) from a prior hypothesis to an auditable conclusion.
 5. [Run your first backtest](/help/getting-started/first-backtest).
 6. Follow [CSI 300 trend strategy](/help/learning/csi300-trend-strategy) to audit parameters, costs, and out-of-sample evidence.

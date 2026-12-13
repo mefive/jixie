@@ -18,9 +18,9 @@ Successful drafts remain editable. Select **Edit code**, then save and run. Reru
 
 Each calculation allows 16 SDK calls, 32 MiB of cumulative responses and 30 seconds of execution, excluding queue time. Limits, cancellation, missing data and calculation errors remain explicit. SDK responses and environment fingerprints are not retained for replay.
 
-## Continue in Research
+## Create a research document
 
-**Continue in Research** copies current code and parameters into an editable document; repeated clicks open the same copy. Successful, failed and cancelled analyses can be copied. Running the copy fetches current data. There is no retained/current input mode and no copy of old inputs or outputs.
+**Create research document** copies current code and parameters into an editable document; select **Open research document** to return to the same copy. Successful, failed and cancelled analyses can be copied. Running the copy fetches current data. There is no retained/current input mode and no copy of old inputs or outputs.
 
 Start formal factor analysis or strategy backtests explicitly in their workbenches. Embedded analysis does not automatically create or publish a Factor or Strategy.
 

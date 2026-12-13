@@ -42,7 +42,7 @@ try {
   await page.getByRole('button', { name: /国债10Y收益率20日下行 时间序列/ }).click();
   await page.getByText('输入：国债收益率 10Y', { exact: true }).waitFor();
   await page.getByText('窗口：21 个交易日', { exact: true }).waitFor();
-  await page.getByText('输出：逐资产分数', { exact: true }).waitFor();
+  await page.getByText('输出：各资产的得分', { exact: true }).waitFor();
 
   await page.getByRole('button', { name: '分析设置' }).click();
   await page.getByRole('textbox', { name: '开始日期' }).fill('2018-01-01');
@@ -57,12 +57,12 @@ try {
   await page.getByRole('button', { name: '运行分析' }).last().click();
   await page.waitForURL(/\/factors\?factor=cgb_yield_decline_20&report=/, { timeout: 30_000 });
 
-  await page.getByText('逐资产信号表现', { exact: true }).waitFor({ timeout: 180_000 });
+  await page.getByText('各资产的信号表现', { exact: true }).waitFor({ timeout: 180_000 });
   await page.getByText('国债曲线来源与可得时间', { exact: true }).waitFor();
   await page.getByText('来源：财政部-中国国债收益率曲线', { exact: false }).waitFor();
   await page.getByText('国债 ETF', { exact: true }).waitFor();
-  await page.getByText('10年国债 ETF', { exact: true }).waitFor();
-  await page.getByText('30年国债 ETF', { exact: true }).waitFor();
+  await page.getByText('10 年国债 ETF', { exact: true }).waitFor();
+  await page.getByText('30 年国债 ETF', { exact: true }).waitFor();
   await page.mouse.click(600, 500);
   await page.waitForTimeout(300);
   await page.screenshot({

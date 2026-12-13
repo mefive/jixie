@@ -1,7 +1,7 @@
 # 自主分析财报数据
 
-Research 提供数据和可复现的计算。你决定研究问题、选哪些字段、采用什么公式，以及如何解释结果。
-比较收入、资产或现金流不需要先建立估值模型，也不需要证明某个策略能盈利。分析方法与假设写在普通 Python 和 Markdown Cell 中。
+研究提供数据和可复现的计算。你决定研究问题、选哪些字段、采用什么公式，以及如何解释结果。
+比较收入、资产或现金流不需要先建立估值模型，也不需要证明某个策略能盈利。分析方法与假设写在普通 Python 和 Markdown 单元中。
 
 ## 从数据目录开始
 
@@ -9,9 +9,9 @@ Research 提供数据和可复现的计算。你决定研究问题、选哪些�
 2. 搜索“自选财报科目”，选择“自选财报科目与计算口径”。
 3. 输入股票代码；多只股票用逗号分隔。
 4. 选择财报科目、报告期范围、计算口径和历史可用日期。
-5. 检查代码预览，插入 Python Cell，运行后查看表格。代码和后续计算都可以修改。
+5. 检查代码预览，插入 Python 单元，运行后查看表格。代码和后续计算都可以修改。
 
-科目使用明确的 `表名.字段名`，例如 `income.revenue` 和 `balance_sheet.totalAssets`。[Research SDK参考](/docs/sdk?runtime=research#data.equity_financial_values)和编辑器补全提供全部可选项。
+科目使用明确的 `表名.字段名`，例如 `income.revenue` 和 `balance_sheet.totalAssets`。[研究 SDK参考](/docs/sdk?runtime=research#data.equity_financial_values)和编辑器补全提供全部可选项。
 
 ## 两种日期分别控制什么
 

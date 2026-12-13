@@ -7,7 +7,7 @@ Changing code, dates, capital, or costs does not recalculate the result automati
 ## Run after editing
 
 1. Open the strategy.
-2. Edit the code, or select **Edit run parameters** to change dates, capital, or costs.
+2. Edit the code, or select **Backtest settings** to change dates, capital, or costs.
 3. Check the dates and capital shown at the top.
 4. Select **Run backtest**.
 5. Wait until the results area and logs show that this run has completed.

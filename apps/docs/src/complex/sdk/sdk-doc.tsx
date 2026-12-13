@@ -67,14 +67,14 @@ export const Sdk = complex.component(() => {
           ))}
           <div className="jx-docs-navGroup">
             <div className="jx-docs-navGroupTitle">
-              {t('业务类型 TimeframeSeries', 'Type TimeframeSeries')}
+              {t('数据类型 TimeframeSeries', 'Type TimeframeSeries')}
             </div>
             <a className={navCls('TimeframeSeries', active)} href="#TimeframeSeries">
               TimeframeSeries
             </a>
           </div>
           <div className="jx-docs-navGroup">
-            <div className="jx-docs-navGroupTitle">{t('业务类型 OhlcBar', 'Type OhlcBar')}</div>
+            <div className="jx-docs-navGroupTitle">{t('数据类型 OhlcBar', 'Type OhlcBar')}</div>
             <a className={navCls('OhlcBar', active)} href="#OhlcBar">
               OhlcBar
             </a>
@@ -86,8 +86,8 @@ export const Sdk = complex.component(() => {
           <h1 className="jx-docs-title">{t('策略 SDK', 'Strategy SDK')}</h1>
           <p className="jx-docs-abstract">
             {t(
-              '用 TypeScript 写策略:一个 onBar(ctx),逐个交易日跑。ctx 永远绑定「今天」—— 没有 date 参数,也就没有未来函数。整手、涨跌停、T+1、复权、成本由引擎在下单背后强制。',
-              'Write strategies in TypeScript: one onBar(ctx), run each trading day. ctx is always bound to "today" — no date arg, so no look-ahead. Whole-手 lots, price limits, T+1, adjustment and costs are enforced by the engine.',
+              '使用 TypeScript 编写策略时，回测引擎会在每个交易日调用 onBar(ctx)。ctx 提供当前回测日可用的数据。编写策略时，仍需检查数据在当时是否已经公布，避免使用未来信息。',
+              'In TypeScript backtests the engine calls onBar(ctx) on each trading day. The context provides data as of the simulated date. Check when inputs became available to avoid look-ahead bias.',
             )}
           </p>
 
@@ -95,13 +95,13 @@ export const Sdk = complex.component(() => {
             <h2 className="jx-docs-h2">{t('概览', 'Overview')}</h2>
             <p className="jx-docs-p">
               {t(
-                '一个策略就是 export default defineStrategy({ onBar(ctx) {…} })。不要写任何 import —— defineStrategy 与 ctx 都是注入的。',
-                'A strategy is just export default defineStrategy({ onBar(ctx) {…} }). Do NOT write imports — defineStrategy and ctx are injected.',
+                '使用 export default defineStrategy({ onBar(ctx) {…} }) 定义策略。运行环境提供 defineStrategy 和 ctx，无需编写 import 语句。',
+                'Define a strategy with export default defineStrategy({ onBar(ctx) {…} }). The runtime supplies defineStrategy and ctx. No imports are needed.',
               )}
             </p>
             <pre className="jx-docs-code">{t(QUICKSTART.zh, QUICKSTART.en)}</pre>
 
-            <h3 className="jx-docs-h3">{t('引擎自动强制', 'Enforced by the engine')}</h3>
+            <h3 className="jx-docs-h3">{t('回测引擎的交易规则', 'Enforced by the engine')}</h3>
             <dl className="jx-docs-rules">
               {ENGINE_RULES.map((r) => (
                 <div className="jx-docs-rule" key={r.zh[0]}>
@@ -116,11 +116,11 @@ export const Sdk = complex.component(() => {
           </section>
 
           <section id="StrategyCtx" className="jx-docs-section">
-            <div className="jx-docs-eyebrow">{t('业务类型', 'Type')}</div>
+            <div className="jx-docs-eyebrow">{t('数据类型', 'Type')}</div>
             <h2 className="jx-docs-h2">StrategyCtx</h2>
             <p className="jx-docs-p">
               {t(
-                'onBar(ctx) 里 ctx 的类型 —— 策略每个 bar 看到、操作的入口。行情和指标直接使用 ctx；账户和订单通过 ctx.stock；ctx.portfolio.equity 为现金账户总权益。ctx 恒为「今天」,没有 date 参数。',
+                'StrategyCtx 是 onBar(ctx) 中 ctx 的类型。使用 ctx 读取当前回测日的行情和指标，通过 ctx.stock 查询账户和提交订单。ctx.portfolio.equity 表示现金账户总权益。',
                 'The type of ctx in onBar(ctx) — the entry through which a strategy reads data and places orders each bar. Read market data through ctx, use ctx.stock for accounts and orders, and ctx.portfolio.equity for cash-account equity; ctx is always bound to "today" (no date arg).',
               )}
             </p>
@@ -128,7 +128,7 @@ export const Sdk = complex.component(() => {
 
           <p className="jx-docs-p">
             {t(
-              'stock.equity 为现金账户权益，stock.availableCash 为可用现金；全部初始资金进入股票 / ETF 现金账户。同日增量累加、目标以后者为准，目标表与增量不可混用。closePosition 覆盖该标的此前普通指令，后续增量会报错，持续条件单单独处理。期货数据、交易及账户声明已退役，旧源码运行会报错；历史报告不变。',
+              '初始资金全部计入股票和 ETF 共用的现金账户。stock.equity 表示账户权益，stock.availableCash 表示可用现金。同一交易日内，增量订单会累加，目标仓位以最后一次设置为准。两种方式不能混用。closePosition 会覆盖该标的之前的普通订单，之后再提交增量订单会报错。长期有效的条件单单独处理。旧策略如引用已停用的期货数据、交易或账户接口，重新运行时会报错，历史报告不受影响。',
               'stock.equity is cash-account equity and stock.availableCash is its spendable cash. All initial capital belongs to this account. Deltas accumulate and later targets replace earlier targets; target books conflict with deltas. closePosition replaces earlier ordinary orders for its code and rejects later deltas. Persistent conditions remain separate. Futures data, trading and account declarations are retired; old source fails when rerun. Historical reports are unchanged.',
             )}
           </p>
@@ -158,7 +158,7 @@ export const Sdk = complex.component(() => {
           ))}
 
           <section className="jx-docs-section" id="TimeframeSeries">
-            <h2 className="jx-docs-h2">{t('业务类型 TimeframeSeries', 'Type TimeframeSeries')}</h2>
+            <h2 className="jx-docs-h2">{t('数据类型 TimeframeSeries', 'Type TimeframeSeries')}</h2>
             <p className="jx-docs-p">
               {t(
                 'ctx.weekly(code) / ctx.monthly(code) 返回的已完成周期序列。窗口从旧到新，指标数据不足时返回 null。',
@@ -178,11 +178,11 @@ export const Sdk = complex.component(() => {
 
           <section className="jx-docs-section" id="OhlcBar">
             <h2 className="jx-docs-h2">
-              {t('业务类型 OhlcBar(K 线字段)', 'Type OhlcBar (bar fields)')}
+              {t('数据类型 OhlcBar（K 线字段）', 'Type OhlcBar (bar fields)')}
             </h2>
             <p className="jx-docs-p">
               {t(
-                'ctx.bars() 返回的单元 —— 后复权 OHLC + 量额。',
+                'ctx.bars() 返回的每根 K 线包含后复权开盘价、最高价、最低价、收盘价，以及成交量和成交额。',
                 'The unit ctx.bars() returns — adjusted OHLC + volume/turnover.',
               )}
             </p>
@@ -296,31 +296,34 @@ function useScrollSpy(ids: string[]): string {
 
 const ENGINE_RULES: { zh: [string, string]; en: [string, string] }[] = [
   {
-    zh: ['整手', '买入按 100 股整手(真实股数);茅台 100 万只够买 5 手'],
-    en: ['Whole 手', 'Buys size in real 100-share lots; ￥1M of Maotai buys only 5 手'],
+    zh: ['整手', '买入数量以实际股数为准，按每手 100 股向下取整。'],
+    en: ['Lot size', 'Buy quantities are rounded down to lots of 100 unadjusted shares.'],
   },
   {
-    zh: ['涨跌停', '开在涨停板买不进、跌停板卖不出(当日作废,下个 bar 重判即自动重试)'],
+    zh: ['涨跌停', '开盘涨停时无法买入，开盘跌停时无法卖出。之后是否再次下单取决于策略规则。'],
     en: [
       'Price limits',
-      'Can’t buy at the up-limit open nor sell at the down-limit open (voided that day; re-tried next bar)',
+      'Ordinary buys cannot fill at the upper limit on the open, nor sells at the lower limit. Further orders depend on the strategy.',
     ],
   },
   {
-    zh: ['T+1 / 停牌', '当日买入次日才能卖;停牌当日不成交;下单次日开盘价成交'],
+    zh: [
+      'T+1 / 停牌',
+      '当日买入的股票从下一交易日起可卖出。停牌期间无法成交。普通订单在下一交易日开盘时尝试撮合。',
+    ],
     en: [
       'T+1 / suspension',
-      'Bought today, sellable next day; suspended = no fill; orders fill at next open',
+      'Stocks bought today can be sold from the next trading day. Suspended instruments cannot trade. Ordinary orders are evaluated at the next open.',
     ],
   },
   {
     zh: [
       '复权 / 成本',
-      '内部后复权算收益(含分红再投资);佣金万 2.5(最低 5 元)+ 印花税千 0.5(仅卖)+ 过户费',
+      '按后复权价格计算收益。默认佣金为成交额的 0.025%，每笔最低 5 元。股票交易另收双边过户费，卖出股票时收取 0.05% 的印花税。',
     ],
     en: [
       'Adjustment / costs',
-      'hfq prices for returns (dividends reinvested); commission 0.025% (min ￥5) + stamp duty 0.05% (sell) + transfer fee',
+      'Returns use adjusted prices. Default commission is 0.025% with a CNY 5 minimum per trade. Stocks also incur transfer fees on both sides and 0.05% stamp duty on sales.',
     ],
   },
 ];

@@ -527,7 +527,7 @@ async function searchDatasets(
           universe,
           nameZh: `${meta.nameZh}财务指标月末面板`,
           nameEn: `${meta.nameEn} financial month-end panel`,
-          descriptionZh: '逐月末批量计算当时股票池的最新可用财务指标，最多八个指标。',
+          descriptionZh: '按月末计算当时股票池中各只股票的最新可用财务指标，最多选择 8 项。',
           descriptionEn:
             'Batch-calculate up to eight latest-available metrics for each point-in-time month-end universe.',
           tags: [...meta.tags, '财务指标', 'PIT', 'panel', 'month-end'],

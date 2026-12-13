@@ -406,7 +406,7 @@ export const enFactor: typeof zhFactor = {
   diagnosticsObservations: 'Observations',
   diagnosticsIc: 'Rank IC',
   diagnosticsIcir: 'Annual ICIR',
-  diagnosticsPositive: 'Positive IC',
+  diagnosticsPositive: 'Share of periods with positive Rank IC',
   diagnosticsSliceLabel: '{{dimension}} · {{key}}',
   diagnosticsCap:
     'Diagnostic slices locate signal robustness; they do not change primary metrics or publication criteria.',
@@ -467,7 +467,7 @@ export const enFactor: typeof zhFactor = {
   decileCap:
     'Groups run from lowest (D1) to highest (D{{n}}) factor values. Returns cover the next {{per}}.',
   decileCapMktcap:
-    ' Market-cap weight shows whether large caps actually earn it (equal weight is easily amplified by small caps).',
+    'Market-cap weighting gives larger companies more influence on portfolio returns.',
 
   metricIcMean: 'Rank IC mean',
   metricIcMeanHint: 'sign = direction · magnitude = strength',
@@ -476,7 +476,7 @@ export const enFactor: typeof zhFactor = {
   metricIcPos: 'IC>0 rate',
   metricIcPosHint: 'share of {{per}}s with a consistent direction',
   metricLsAnn: 'Long-short D{{n}}−D1 ann.',
-  metricLsAnnHint: 'pure factor return',
+  metricLsAnnHint: 'Before trading costs',
   metricLsSharpe: 'Long-short Sharpe',
   metricLsMdd: 'Long-short max drawdown',
   metricTopTurnover: 'Top-decile {{per}} turnover',
@@ -492,15 +492,17 @@ export const enFactor: typeof zhFactor = {
   metricLsNetSharpe: 'Net Sharpe',
   metricLsNetMdd: 'Net max drawdown',
 
-  icDecayTitle: "IC decay · the factor's holding period",
-  icDecayCap: 'X-axis forward trading days, Y-axis Rank IC — {{hint}}',
-  decayPeak: '|IC| peaks at {{days}} days · {{trend}}',
-  decayTrendSlow: 'stronger further out (slow factor, hold long)',
-  decayTrendFast: 'stronger at the short end, then decays (fast factor, hold short)',
+  icDecayTitle: 'Rank IC by forward horizon',
+  icDecayCap:
+    'The horizontal axis shows the forward horizon in trading days. The vertical axis shows mean Rank IC. {{hint}} Consider turnover and costs and backtest the holding period separately.',
+  decayPeak:
+    'Mean Rank IC has its largest absolute value at {{days}} trading days among the horizons shown. {{trend}}',
+  decayTrendSlow: 'Its magnitude is greater at the longest horizon than at the shortest.',
+  decayTrendFast: 'Its magnitude is no greater at the longest horizon than at the shortest.',
 
   heatmapTitle: "Decile × forward horizon · each decile's return across holding periods",
   heatmapCap:
-    'Cell = average daily forward return (‱ bps of 10k, normalized by holding days, comparable across rows), red up / green down. See which horizon makes D1→D{{n}} most monotonic and whether the signal decays.',
+    'Each cell shows the average daily forward return in bp, normalized by the holding period. Compare D1 through D{{n}} across horizons.',
 
   kindPrice: 'Price',
   kindFundamental: 'Fundamental',

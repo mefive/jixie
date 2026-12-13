@@ -40,7 +40,7 @@ try {
     throw new Error(`Cell change semantic colors mismatch: ${JSON.stringify(colors)}`);
   }
 
-  await applyCard.getByRole('button', { name: '审查变更' }).click();
+  await applyCard.getByRole('button', { name: '查看修改' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.waitFor({ timeout: 30_000 });
   await dialog.locator('.monaco-diff-editor').waitFor({ timeout: 30_000 });
@@ -55,7 +55,7 @@ try {
     throw new Error('Executing a Cell must not increment the document content revision.');
   }
 
-  await applyCard.getByRole('button', { name: '审查变更' }).click();
+  await applyCard.getByRole('button', { name: '查看修改' }).click();
   await page.getByTestId('research-cell-change-accept-proposal').click();
   await applyCard.getByText('已接受', { exact: true }).waitFor({ timeout: 30_000 });
   await closeDiffWithEscape(dialog);
@@ -70,7 +70,7 @@ try {
     throw new Error('Applied proposal did not atomically update, create, and delete its Cells.');
   }
 
-  await applyCard.getByRole('button', { name: '运行提案影响的单元' }).click();
+  await applyCard.getByRole('button', { name: '运行受影响的单元' }).click();
   const attemptCard = applyCard.getByTestId('research-cell-change-attempt');
   await attemptCard.getByText('成功', { exact: true }).waitFor({ timeout: 30_000 });
   let attemptedDocument = await api(page, `/api/app/research/documents/${fixture.documentId}`);
@@ -85,10 +85,14 @@ try {
   ) {
     throw new Error(`Controlled Cell attempt was not audited: ${JSON.stringify(firstAttempt)}`);
   }
-  await applyCard.getByRole('button', { name: '重新运行提案影响的单元' }).click();
-  await attemptCard.getByText('尝试 2', { exact: true }).waitFor({ timeout: 30_000 });
-  await attemptCard.getByText('代码变化 0', { exact: true }).waitFor({ timeout: 30_000 });
-  await attemptCard.getByText('输出变化 0', { exact: true }).waitFor({ timeout: 30_000 });
+  await applyCard.getByRole('button', { name: '重新运行受影响的单元' }).click();
+  await attemptCard.getByText('第 2 次运行', { exact: true }).waitFor({ timeout: 30_000 });
+  await attemptCard
+    .getByText('代码有变化的单元：0 个', { exact: true })
+    .waitFor({ timeout: 30_000 });
+  await attemptCard
+    .getByText('输出有变化的单元：0 个', { exact: true })
+    .waitFor({ timeout: 30_000 });
   await applyCard.getByRole('button', { name: '让助手解释本次运行' }).waitFor();
   attemptedDocument = await api(page, `/api/app/research/documents/${fixture.documentId}`);
   const latestAttempt = attemptedDocument.cellChangeAttempts.find(
@@ -106,7 +110,7 @@ try {
   await page.screenshot({ path: `${SHOTS}research-cell-change-attempt.png` });
 
   const rejectCard = page.getByTestId(`research-cell-change-${fixture.rejectProposalId}`);
-  await rejectCard.getByRole('button', { name: '拒绝提案' }).click();
+  await rejectCard.getByRole('button', { name: '拒绝修改' }).click();
   await rejectCard.getByText('已拒绝', { exact: true }).waitFor({ timeout: 30_000 });
 
   await api(page, `/api/app/research/cells/${fixture.markdownCellId}`, {
@@ -117,7 +121,7 @@ try {
     }),
   });
   const conflictCard = page.getByTestId(`research-cell-change-${fixture.conflictProposalId}`);
-  await conflictCard.getByRole('button', { name: '审查变更' }).click();
+  await conflictCard.getByRole('button', { name: '查看修改' }).click();
   await page.getByTestId('research-cell-change-accept-proposal').click();
   await conflictCard.getByText('有冲突', { exact: true }).waitFor({ timeout: 30_000 });
   await closeDiffWithEscape(dialog);

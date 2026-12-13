@@ -40,7 +40,7 @@ async function captureLogin() {
         body: JSON.stringify({
           error: {
             code: 'VALIDATION_FAILED',
-            message: '新邮箱注册需要邀请码',
+            message: '首次注册需填写邀请码',
             details: { field: 'inviteCode' },
           },
         }),
@@ -83,7 +83,7 @@ async function captureLogin() {
   await annotatedScreenshot(page, `${OUTPUT}login-03-code.png`, [
     { locator: verificationCode, number: 1 },
     { locator: page.getByRole('button', { name: '登录', exact: true }), number: 2 },
-    { locator: page.getByRole('button', { name: /重新开始/ }), number: 3 },
+    { locator: page.getByRole('button', { name: /返回填写邮箱/ }), number: 3 },
   ]);
 
   await context.close();

@@ -42,11 +42,11 @@ Use Matplotlib when you need a custom figure not covered by native charts. Stati
 
 The current Matplotlib environment includes DejaVu Sans but no CJK font. Keep Matplotlib titles, axes, legends, and annotations in concise English. Markdown explanations and console text may still use Chinese. See [Use the Research Python runtime](/docs/help/research/python-runtime) for available statistical packages, import limits, and chart choices.
 
-## Outputs and snapshots
+## Saving and updating results
 
 - A single-Cell or affected-branch run updates exploratory output in the current document.
-- A successful clean full run preserves its output in an immutable execution.
-- Historical snapshot source and output are read-only and are not overwritten by later edits.
+- **Reset and run all cells** clears variables and updates the current output in document order.
+- The document does not archive a snapshot of every run. Reruns can reflect later data revisions.
 - A chart or table alone does not validate a method; review it with the source, input scope, and hypothesis.
 
 ## Common questions
