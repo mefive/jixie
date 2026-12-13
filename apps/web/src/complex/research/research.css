@@ -178,16 +178,18 @@
 
 .jx-research-workspace {
   @apply flex min-w-0 flex-1 flex-col overflow-hidden bg-card;
+  container-type: inline-size;
 }
 
 .jx-research-header {
-  @apply flex items-center gap-3 border-b border-line bg-card;
+  @apply flex flex-wrap items-center gap-2 border-b border-line bg-card;
   min-height: 56px;
   padding: 8px 16px;
 }
 
 .jx-research-titleBlock {
-  @apply flex min-w-0 flex-1 flex-col;
+  @apply flex flex-1 flex-col;
+  min-width: min(180px, 100%);
 }
 
 .jx-research-chatTitle {
@@ -214,12 +216,10 @@
 }
 
 .jx-research-toolbar {
-  @apply flex items-center gap-2;
+  @apply flex flex-wrap items-center gap-1;
 }
 
-.jx-research-sidebarActions .jx-control-button,
-.jx-research-toolbar .jx-control-button,
-.jx-research-cellActions .jx-control-button {
+.jx-research-sidebarActions .jx-control-button {
   width: var(--jx-controlHeight);
   height: var(--jx-controlHeight);
   padding: 0;
@@ -244,15 +244,13 @@
 }
 
 .jx-research-document {
-  @apply mx-auto flex w-full flex-col gap-8;
+  @apply mx-auto flex w-full flex-col gap-6;
   max-width: 1040px;
 }
 
 .jx-research-cell {
-  @apply overflow-hidden border border-line bg-card;
-  border-radius: var(--radius-lg);
-  box-shadow: none;
-  scroll-margin-block: 80px;
+  @apply relative min-w-0 rounded-lg border border-transparent bg-card;
+  scroll-margin-block: 16px;
   transition: border-color var(--jx-hover-duration);
 }
 
@@ -265,7 +263,7 @@
 }
 
 .jx-research-cell--stale {
-  @apply border-line;
+  @apply border-transparent;
 }
 
 .jx-research-cell--blocked {
@@ -285,9 +283,9 @@
 }
 
 .jx-research-cellHead {
-  @apply flex flex-wrap items-center justify-between gap-2 border-b border-line bg-card;
+  @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-t-lg;
   min-height: var(--jx-toolbar);
-  padding: 4px 8px 4px 16px;
+  padding: 4px 8px 4px 12px;
 }
 
 .jx-research-cellIdentity,
@@ -314,18 +312,7 @@
 }
 
 .jx-research-cellKind {
-  @apply flex items-center gap-2 font-semibold text-ink;
-  @apply text-xs;
-  letter-spacing: 0.035em;
-  text-transform: uppercase;
-}
-
-.jx-research-cellKind--markdown {
-  color: var(--color-secondary);
-}
-
-.jx-research-cellKind--python {
-  color: var(--color-ink);
+  @apply text-xs font-medium uppercase tracking-wide text-secondary;
 }
 
 .jx-research-cellOrdinal {
@@ -348,7 +335,7 @@
 }
 
 .jx-research-cellStatus--success {
-  @apply text-secondary;
+  @apply bg-transparent text-secondary;
 }
 
 .jx-research-cellStatus--stale {
@@ -396,7 +383,7 @@
 }
 
 .jx-research-cellBody {
-  @apply bg-card;
+  @apply min-w-0 rounded-b-lg bg-card;
 }
 
 .jx-research-markdownEditor {
@@ -407,9 +394,8 @@
 }
 
 .jx-research-markdownPreview {
-  @apply mx-auto w-full;
+  @apply mx-auto w-full px-3 py-2;
   max-width: 840px;
-  padding: 16px;
 }
 
 .jx-research-markdownPreview .jx-md > :first-child {
@@ -431,7 +417,7 @@
 }
 
 .jx-research-staleNotice {
-  @apply flex items-start gap-2 border-t border-line bg-stale px-4 py-3 text-sm text-ink;
+  @apply mx-3 my-2 flex flex-wrap items-center gap-2 rounded-md bg-stale px-4 py-2 text-sm text-ink;
 }
 
 .jx-research-blockedNotice {
@@ -463,9 +449,7 @@
 }
 
 .jx-research-cellDeps {
-  @apply flex flex-wrap gap-x-5 gap-y-1 border-t border-line bg-bg text-muted;
-  padding: 7px 13px;
-  @apply text-xs;
+  @apply flex flex-wrap gap-x-5 gap-y-1 border-t border-line px-3 py-2 text-xs text-muted;
 }
 
 .jx-research-cellDeps code {
@@ -486,17 +470,9 @@
 }
 
 .jx-research-agentHead {
-  @apply flex items-center gap-3 border-b border-line;
+  @apply flex items-center gap-3;
   min-height: 56px;
   padding: 8px 16px;
-}
-
-.jx-research-agentAvatar {
-  @apply flex items-center justify-center bg-chip text-ink;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border-radius: var(--radius-lg);
 }
 
 .jx-research-agentHead > div {
@@ -504,10 +480,10 @@
 }
 
 .jx-research-agentHead strong {
-  @apply text-sm;
+  @apply text-base font-semibold text-ink;
 }
 
-.jx-research-agentHead span:not(.jx-research-agentAvatar) {
+.jx-research-agentHead span {
   @apply truncate text-muted;
   @apply text-xs;
 }
@@ -518,12 +494,7 @@
 }
 
 .jx-research-agentEmpty {
-  @apply m-auto flex max-w-xs flex-col items-center text-center text-muted;
-}
-
-.jx-research-agentEmpty > svg {
-  @apply mb-3;
-  font-size: 22px;
+  @apply flex flex-col items-start gap-2 text-left text-sm text-secondary;
 }
 
 .jx-research-agentEmpty strong {
@@ -532,8 +503,7 @@
 }
 
 .jx-research-agentEmpty p {
-  @apply mt-2;
-  @apply text-xs;
+  @apply m-0 text-sm text-secondary;
 }
 
 .jx-research-agentMessage {
@@ -542,9 +512,9 @@
 }
 
 .jx-research-agentMessage--user {
-  @apply self-end rounded-xl bg-ink text-white;
-  max-width: 88%;
-  padding: 8px 11px;
+  @apply self-end rounded-lg border border-line bg-card text-ink;
+  max-width: 92%;
+  padding: 8px 12px;
   white-space: pre-wrap;
 }
 
@@ -553,9 +523,7 @@
 }
 
 .jx-research-agentComposer {
-  @apply flex flex-col rounded-lg border border-control bg-card;
-  margin: 8px 12px 12px;
-  padding: 4px 8px;
+  @apply m-3 flex flex-col gap-2 rounded-lg border border-control bg-card p-3;
   transition: border-color var(--jx-hover-duration);
 }
 
@@ -573,11 +541,11 @@
 }
 
 .jx-research-agentInputRow {
-  @apply flex items-end gap-2;
+  @apply flex flex-col items-stretch gap-2;
 }
 
 .jx-research-agentSend {
-  @apply mb-1 flex-none;
+  @apply self-end;
 }
 
 .jx-research-agentContext {
@@ -586,9 +554,8 @@
 }
 
 .jx-research-agentContextChip {
-  @apply flex items-center gap-1 rounded border border-line bg-card text-ink;
-  padding: 1px 2px;
-  @apply text-xs;
+  @apply flex min-w-0 items-center gap-1 rounded-md bg-chip text-xs text-ink;
+  padding: 2px 4px;
 }
 
 .jx-research-agentContextLink.jx-control-button {
@@ -744,5 +711,86 @@
 
   .jx-research-cellHead {
     padding-inline: 8px;
+  }
+}
+
+.jx-research-examples {
+  @apply mt-5 flex w-full flex-col items-start gap-2;
+  max-width: 720px;
+}
+
+.jx-research-examples h3 {
+  @apply m-0 text-sm font-medium text-muted;
+}
+
+.jx-research-example {
+  @apply cursor-pointer rounded-md py-1 text-left text-sm text-secondary hover:underline;
+}
+
+.jx-research-examples .jx-control-button {
+  @apply mt-3;
+}
+
+.jx-research-cell--python .jx-research-cellHead {
+  @apply bg-bg;
+}
+
+.jx-research-cell--prose {
+  @apply mx-auto w-full;
+  max-width: 840px;
+}
+
+.jx-research-cell--referenced .jx-research-cellHead {
+  @apply bg-hover;
+}
+
+.jx-research-cell:focus-within .jx-research-cellHead {
+  @apply border-b border-line bg-card;
+}
+
+.jx-research-cell--contextTarget:focus-within {
+  border-color: var(--color-ink);
+}
+
+.jx-research-saveIssue {
+  @apply mx-3 my-2 rounded-md bg-error-bg px-4 py-2 text-sm text-error;
+}
+
+.jx-research-staleNotice span {
+  flex: 1 1 170px;
+}
+
+@media (hover: hover) {
+  .jx-research-cell--prose:not(.jx-research-cell--referenced):not(:hover):not(:focus-within)
+    .jx-research-cellActions {
+    opacity: 0;
+  }
+
+  .jx-research-cellActions {
+    transition: opacity var(--jx-hover-duration);
+  }
+}
+
+@container (width < 650px) {
+  .jx-research-header {
+    padding: 8px;
+  }
+
+  .jx-research-toolbar {
+    @apply ml-auto;
+  }
+}
+
+@media (width < 960px) {
+  .jx-research-titleBlock {
+    min-width: 0;
+  }
+
+  .jx-research-toolbar {
+    @apply shrink-0;
+  }
+
+  .jx-research-landing {
+    @apply justify-start p-4;
   }
 }

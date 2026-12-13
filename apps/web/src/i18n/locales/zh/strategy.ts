@@ -1,5 +1,8 @@
 // Strategy workbench (/strategy): the code-first IDE, trade detail, strategy cards. zh is the source-of-truth shape.
 export const zhStrategy = {
+  assistant: '策略助手',
+  reportReady: '报告已生成',
+  moreMetrics: '其他指标与交易成本',
   // New-strategy hero + prompt block
   factorStarterPrompt:
     '请使用已发布因子“{{name}}”（唯一 key：{{key}}）设计一套策略。先说明选股范围、调仓周期、组合构建和风险控制，再生成可回测代码；在 factors 和 ctx.factor 中都直接使用该 key。',
@@ -8,14 +11,14 @@ export const zhStrategy = {
   factorPanelStarterPrompt:
     '请使用已发布的跨资产面板因子“{{name}}”（唯一 key：{{key}}）设计多资产 ETF 轮动策略。研究资产为 {{assets}}：把它们放入显式 watch 列表，在 factors 中声明该 key，用 ctx.factor(key, ETF) 在共同调仓日读取可比分数并过滤 null。使用 ctx.period 做月度调仓，按分数排序后选最强 2 只等权，不足 2 只时空仓；报告中的多空组合只是研究诊断，策略必须按 ETF 多头真实成交回测。',
   heroTitle: '新建策略',
-  heroHint: '用一句话描述你的策略，AI 写成代码，再自己调参',
-  newModalHint: '用一句话描述你的新策略，AI 写成代码，再自己调参',
+  heroHint: '描述选股条件和调仓规则，或直接编写策略代码。',
+  newModalHint: '输入策略思路，或直接编写代码。',
   recentVisits: '最近访问',
   sendPrompt: '发送',
   promptPlaceholder:
     '如「每月买入股息率最高的 20 只，等权」「沪深300 里 ROE 大于 15% 的 30 只，每月调仓」',
-  examplesLabel: '试试：',
-  writeCodeDirectly: '或直接写代码 →',
+  examplesLabel: '策略示例',
+  writeCodeDirectly: '直接编写代码',
   strategyLanguage: '策略语言',
   newButton: '新建',
 
@@ -39,22 +42,22 @@ export const zhStrategy = {
   // Agent panel
   agentUnsavedName: '新策略（未保存）',
   historyTab: '历史',
-  chatPlaceholder: '继续对话调整策略，如「加个 5% 止损」「改成周度调仓」— 回车发送',
-  chatEmpty: '跟 Agent 说你想要的策略，或让它改现有代码。改动会直接写进中间的编辑器。',
+  chatPlaceholder: '例如，改成每周调仓，只持有排名前十的股票。',
+  chatEmpty: '可以请策略助手解释回测结果或提出代码修改建议。查看差异后，你可以决定是否接受修改。',
   historyEmpty: '还没有策略，跑一次回测会自动保存。',
 
   // Run-config header
-  runStart: '起始',
-  runEnd: '结束',
-  runCapital: '资金',
+  runStart: '开始日期',
+  runEnd: '结束日期',
+  runCapital: '初始资金',
   runSlippageBps: '基础滑点',
   runImpactCoef: '冲击系数',
-  runSummary: '{{start}} — {{end}} · {{capital}} 万',
-  runParameters: '启动参数',
-  runEditParameters: '编辑启动参数',
+  runSummary: '{{start}} 至 {{end}} · 初始资金 {{capital}} 万元',
+  runParameters: '回测设置',
+  runEditParameters: '回测设置',
   unitWan: '万',
   runBacktest: '运行回测',
-  runDisabledHint: '改动策略后可重新运行',
+  runDisabledHint: '修改策略代码或回测设置后可重新运行。',
 
   // Code editor
   loadingEditor: '加载编辑器…',
@@ -68,14 +71,14 @@ export const zhStrategy = {
   pythonRuntimeHint: '股票 / ETF 回测预览',
 
   // Result overview
-  runningCalc: '回测计算中…… 实时日志见下方「日志」',
+  runningCalc: '正在回测',
   runFailed: '回测失败：{{error}}',
-  resultEmpty: '写好左侧策略后点「运行回测」查看净值与指标。',
+  resultEmpty: '编写策略并检查回测设置后，点击“运行回测”。',
   loadingChart: '加载图表…',
 
   // Metrics (Sharpe / Calmar stay untranslated)
-  metricAnnReturn: '年化收益',
-  metricTotalReturn: '累计收益',
+  metricAnnReturn: '费后年化收益率',
+  metricTotalReturn: '费后累计收益率',
   metricExcessReturn: '超额收益',
   metricInfoRatio: '信息比率',
   metricMaxDrawdown: '最大回撤',
@@ -89,7 +92,7 @@ export const zhStrategy = {
   metricStockSleeve: '股票账户权益',
   metricNetExposure: '净敞口',
   factorDependenciesTitle: '本次回测使用的因子',
-  factorDependenciesFrozen: '按 Factor ID 与代码 hash 冻结',
+  factorDependenciesFrozen: '回测使用的因子版本已固定',
   factorKind: {
     cross_sectional: '股票横截面',
     time_series: '时间序列',
@@ -165,22 +168,21 @@ export const zhStrategy = {
   drawdownTrough: '谷底',
   drawdownRecovery: '恢复',
   drawdownNotRecovered: '尚未恢复',
-  drawdownPeriod: '峰值 {{peak}} → 谷底 {{trough}} → {{recovery}}',
 
   // Log dock
   logStarting: '正在启动回测进程…',
   queuePosition: '任务排队中，当前第 {{position}} 位',
-  logEmpty: '运行策略后在此查看日志（系统进度 + 你的 console 输出）',
-  logTab: '日志',
+  logEmpty: '暂无运行日志。开始回测后可在这里查看进度和代码输出。',
+  logTab: '运行日志',
 
   // Result tabs
   tabOverview: '结果概览',
   tabTradeDetail: '交易明细（{{count}} 笔）',
   loadingTrades: '加载交易…',
   openInPage: '页面打开',
-  resultNeedsRerun: '代码或参数已修改；下方结果仍属于上次运行，请重新回测。',
+  resultNeedsRerun: '代码或设置已修改。当前显示的是上次的结果，请重新回测。',
   resultSettings: '本次结果：{{start}} — {{end}} · 初始资金 {{capital}}',
-  openResultResearch: '在 Research 中分析结果',
+  openResultResearch: '引用到研究文档',
   scanNeedsRerun: '代码或参数已修改，请重新扫描。',
   scanTab: '参数扫描',
   scanAction: '参数扫描',

@@ -37,18 +37,14 @@ import {
   faCheck,
   faCircleExclamation,
   faClockRotateLeft,
-  faCode,
   faCodeCompare,
   faCommentDots,
   faDatabase,
   faDiagramProject,
   faEye,
-  faFileLines,
-  faFlask,
   faGripVertical,
   faEllipsisVertical,
   faMagnifyingGlass,
-  faPaperPlane,
   faPaperclip,
   faPen,
   faPlay,
@@ -229,7 +225,7 @@ export const Research = complex.component(() => {
                 onToggleAgent={() => setAgentOpen((value) => !value)}
               />
             ) : (
-              <ResearchLanding onOpenHistory={openHistory} />
+              <ResearchLanding onOpenHistory={openHistory} onStart={() => setAgentOpen(true)} />
             )}
           </section>
         </Splitter.Panel>
@@ -292,9 +288,7 @@ const ResearchSidebar = complex.component(
       >
         <div className="jx-research-sidebarHead">
           <div className="jx-research-sidebarTitleRow">
-            <h1 className="jx-research-sidebarTitle">
-              <FontAwesomeIcon icon={faFlask} /> {t('title')}
-            </h1>
+            <h1 className="jx-research-sidebarTitle">{t('title')}</h1>
             <div className="jx-research-sidebarActions">
               <Tooltip title={t('workbench.newDocument')}>
                 <Button
@@ -566,66 +560,92 @@ function formatResearchDocumentDate(value: string, language: string): string {
  *
  * Provide the prompt entry point for editable research documents.
  */
-const ResearchLanding = complex.component(({ onOpenHistory }: { onOpenHistory: () => void }) => {
-  const store = complex.useStore();
-  const { t } = useTranslation('research');
-  const [prompt, setPrompt] = useState('');
-  const starting = store.documentMutationLoader.loading || store.sending;
-  const submit = () => {
-    const text = prompt.trim();
-    if (text && !starting) {
-      void store.createDocumentFromPrompt(text);
-    }
-  };
-  return (
-    <div className="jx-research-landing">
-      <Tooltip title={t('history')}>
-        <Button
-          type="text"
-          className="jx-research-mobileHistory"
-          size="small"
-          icon={<FontAwesomeIcon icon={faClockRotateLeft} />}
-          aria-label={t('history')}
-          onClick={onOpenHistory}
-        />
-      </Tooltip>
-      <div className="jx-research-landingIntro">
-        <h2>{t('heroTitle')}</h2>
-        <p>{t('heroHint')}</p>
+const ResearchLanding = complex.component(
+  ({ onOpenHistory, onStart }: { onOpenHistory: () => void; onStart: () => void }) => {
+    const store = complex.useStore();
+    const { t } = useTranslation('research');
+    const [prompt, setPrompt] = useState('');
+    const starting = store.documentMutationLoader.loading || store.sending;
+    const submit = () => {
+      const text = prompt.trim();
+      if (text && !starting) {
+        onStart();
+        void store.createDocumentFromPrompt(text);
+      }
+    };
+    return (
+      <div className="jx-research-landing">
+        <Tooltip title={t('history')}>
+          <Button
+            type="text"
+            className="jx-research-mobileHistory"
+            size="small"
+            icon={<FontAwesomeIcon icon={faClockRotateLeft} />}
+            aria-label={t('history')}
+            onClick={onOpenHistory}
+          />
+        </Tooltip>
+        <div className="jx-research-landingIntro">
+          <h2>{t('heroTitle')}</h2>
+          <p>{t('heroHint')}</p>
+        </div>
+        <div className="jx-research-startBox">
+          <ResearchPromptBox
+            className="jx-research-startInput"
+            value={prompt}
+            placeholder={t('composerPlaceholder')}
+            autoFocus
+            autoSize={{ minRows: 2, maxRows: 6 }}
+            disabled={starting}
+            onChange={setPrompt}
+            onSubmit={submit}
+          />
+          <Button
+            type="primary"
+            className="jx-research-startSend"
+            loading={starting}
+            disabled={!prompt.trim()}
+            onClick={submit}
+          >
+            {t('workbench.startResearch')}
+          </Button>
+        </div>
+        <section className="jx-research-examples">
+          <h3>{t('examplesLabel')}</h3>
+          {(['correlation', 'drawdown', 'turnover'] as const).map((key) => (
+            <button
+              key={key}
+              type="button"
+              disabled={starting}
+              className="jx-research-example"
+              onClick={(event) => {
+                setPrompt(t(`examples.${key}`));
+                event.currentTarget
+                  .closest('.jx-research-landing')
+                  ?.querySelector('textarea')
+                  ?.focus();
+              }}
+            >
+              {t(`examples.${key}`)}
+            </button>
+          ))}
+          <Button disabled={starting} onClick={() => void store.createBlankDocument()}>
+            {t('blankDocument')}
+          </Button>
+        </section>
+        {store.documentMutationLoader.error && (
+          <Alert
+            className="jx-research-landingAlert"
+            type="error"
+            showIcon
+            title={store.documentMutationLoader.errorObject?.message}
+          />
+        )}
       </div>
-      <div className="jx-research-startBox">
-        <ResearchPromptBox
-          className="jx-research-startInput"
-          value={prompt}
-          placeholder={t('composerPlaceholder')}
-          autoFocus
-          autoSize={{ minRows: 2, maxRows: 6 }}
-          disabled={starting}
-          onChange={setPrompt}
-          onSubmit={submit}
-        />
-        <Button
-          type="primary"
-          shape="circle"
-          className="jx-research-startSend"
-          loading={starting}
-          disabled={!prompt.trim()}
-          icon={<FontAwesomeIcon icon={faPaperPlane} />}
-          aria-label={t('workbench.startResearch')}
-          onClick={submit}
-        />
-      </div>
-      {store.documentMutationLoader.error && (
-        <Alert
-          className="jx-research-landingAlert"
-          type="error"
-          showIcon
-          title={store.documentMutationLoader.errorObject?.message}
-        />
-      )}
-    </div>
-  );
-}, 'ResearchLanding');
+    );
+  },
+  'ResearchLanding',
+);
 
 // —— Document workspace ——
 
@@ -681,6 +701,7 @@ const ResearchWorkspace = complex.component(
           key: 'reset_runtime',
           icon: <FontAwesomeIcon icon={faRotate} />,
           label: t('workbench.reset'),
+          title: t('workbench.resetHint'),
           disabled: store.hasActiveRun || store.hasOpenCellChangeReview,
         },
         {
@@ -758,7 +779,7 @@ const ResearchWorkspace = complex.component(
               </span>
             )}
             <span className="jx-research-runtimeMeta">
-              {t('workbench.runtime')} · {document.cells.length} {t('workbench.cells')}
+              {t('workbench.cellSummary', { count: document.cells.length })}
               {staleCount > 0 && ` · ${t('workbench.staleSummary', { count: staleCount })}`}
               {blockedCount > 0 && ` · ${t('workbench.blockedSummary', { count: blockedCount })}`}
             </span>
@@ -778,22 +799,33 @@ const ResearchWorkspace = complex.component(
               <Button
                 type="text"
                 size="small"
-                icon={<FontAwesomeIcon icon={faDatabase} />}
                 aria-label={t('dataCatalog.open')}
                 data-testid="research-open-data-catalog"
                 onClick={onOpenDataCatalog}
-              />
+              >
+                {t('dataCatalog.title')}
+              </Button>
             </Tooltip>
-            <Tooltip title={t('workbench.resetHint')}>
+            <Dropdown
+              trigger={['click']}
+              menu={{
+                items: [
+                  {
+                    key: 'reset',
+                    label: t('workbench.reset'),
+                    disabled: store.hasActiveRun || store.hasOpenCellChangeReview,
+                    onClick: () => void store.resetRuntime(),
+                  },
+                ],
+              }}
+            >
               <Button
                 type="text"
-                size="small"
-                disabled={store.hasActiveRun || store.hasOpenCellChangeReview}
-                icon={<FontAwesomeIcon icon={faRotate} />}
-                aria-label={t('workbench.reset')}
-                onClick={() => void store.resetRuntime()}
+                className="jx-research-more"
+                aria-label={t('workbench.moreActions')}
+                icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
               />
-            </Tooltip>
+            </Dropdown>
             <Tooltip
               title={
                 store.hasOpenCellChangeReview
@@ -802,29 +834,28 @@ const ResearchWorkspace = complex.component(
                     ? t('workbench.interruptRun')
                     : blockedCount > 0
                       ? t('workbench.blockedRunHint')
-                      : t('workbench.cleanRun')
+                      : t('workbench.cleanRunHint')
               }
             >
               <Button
-                type="text"
-                size="small"
-                className={classNames({
-                  'jx-research-interruptAction': store.hasActiveRun,
-                })}
+                type="primary"
+                danger={store.hasActiveRun}
+                className="jx-research-runAll"
                 data-testid={store.hasActiveRun ? 'research-interrupt' : 'research-run-all'}
                 disabled={
                   store.interrupting ||
                   store.hasOpenCellChangeReview ||
                   (!store.hasActiveRun && blockedCount > 0)
                 }
-                icon={<FontAwesomeIcon icon={store.hasActiveRun ? faStop : faBolt} />}
                 aria-label={
                   store.hasActiveRun ? t('workbench.interruptRun') : t('workbench.cleanRun')
                 }
                 onClick={() =>
                   void (store.hasActiveRun ? store.interruptRun() : store.runAll(true))
                 }
-              />
+              >
+                {t(store.hasActiveRun ? 'workbench.interruptRun' : 'workbench.cleanRun')}
+              </Button>
             </Tooltip>
             <Tooltip title={agentOpen ? t('workbench.hideAgent') : t('workbench.showAgent')}>
               <Button
@@ -874,7 +905,7 @@ const ResearchWorkspace = complex.component(
           <div className="jx-research-document" data-testid="research-document">
             {document.cells.map((cell, index) => (
               <ResearchCell
-                key={`${index}:${cell.kind}`}
+                key={cell.id}
                 cell={cell}
                 ordinal={index + 1}
                 highlighted={highlightedCellId === cell.id}
@@ -889,7 +920,9 @@ const ResearchWorkspace = complex.component(
                   disabled={store.hasActiveRun || store.hasOpenCellChangeReview}
                   icon={<FontAwesomeIcon icon={faPlus} />}
                   aria-label={t('workbench.addCell')}
-                />
+                >
+                  {t('workbench.addCell')}
+                </Button>
               </Dropdown>
             </Tooltip>
           </div>
@@ -979,7 +1012,14 @@ const ResearchCell = complex.component(
       <article
         className={classNames('jx-research-cell', `jx-research-cell--${cell.status}`, {
           'jx-research-cell--agentReview': changeReview,
+          'jx-research-cell--prose': cell.kind === 'markdown' && !markdownEditing && !changeReview,
+          'jx-research-cell--referenced': attachedToAgent,
           'jx-research-cell--contextTarget': highlighted,
+        })}
+        tabIndex={0}
+        aria-label={t('workbench.agentCellContext.label', {
+          ordinal,
+          kind: t(`workbench.cellKind.${cell.kind}`),
         })}
         data-testid={`research-cell-${cell.kind}`}
         data-cell-id={cell.id}
@@ -997,12 +1037,11 @@ const ResearchCell = complex.component(
                 <FontAwesomeIcon icon={faGripVertical} />
               </span>
             </Tooltip>
-            <span className={`jx-research-cellKind jx-research-cellKind--${cell.kind}`}>
-              <FontAwesomeIcon icon={cellIcon(cell.kind)} />
-              {t(`workbench.cellKind.${cell.kind}`)}
-            </span>
             <span className="jx-research-cellOrdinal">{ordinal.toString().padStart(2, '0')}</span>
-            <CellStatus status={cell.status} />
+            <span className="jx-research-cellKind">{t(`workbench.cellKind.${cell.kind}`)}</span>
+            {(cell.status !== 'idle' || cell.kind === 'python') && (
+              <CellStatus status={cell.status} />
+            )}
             <CellSaveState status={saveStatus} onRetry={() => void store.flushCellDraft(cell.id)} />
             {changeReview && (
               <span className="jx-research-cellReview" data-testid="research-cell-agent-review">
@@ -1032,8 +1071,11 @@ const ResearchCell = complex.component(
                     ? t('workbench.agentCellContext.detach')
                     : t('workbench.agentCellContext.attach')
                 }
+                aria-pressed={attachedToAgent}
                 onClick={toggleAgentContext}
-              />
+              >
+                {attachedToAgent ? t('workbench.referenced') : null}
+              </Button>
             </Tooltip>
             {cell.kind === 'markdown' && !changeReview && (
               <Tooltip title={markdownEditing ? t('workbench.preview') : t('workbench.edit')}>
@@ -1083,7 +1125,10 @@ const ResearchCell = complex.component(
                 onClick={() =>
                   void (cell.kind === 'python' && cellRunActive ? store.interruptRun() : run())
                 }
-              />
+              >
+                {cell.kind === 'python' &&
+                  t(cellRunActive ? 'workbench.interruptRun' : 'workbench.runCell')}
+              </Button>
             </Tooltip>
             {cell.kind === 'python' && (
               <Tooltip
@@ -1159,6 +1204,8 @@ const ResearchCell = complex.component(
                     : t('workbench.deleteCellConfirm')
                 }
                 cancelText={t('workbench.cancel')}
+                cancelButtonProps={{ autoFocus: true }}
+                okButtonProps={{ danger: true }}
                 onConfirm={() => store.deleteCell(cell.id)}
               >
                 <Button
@@ -1173,6 +1220,13 @@ const ResearchCell = complex.component(
             </Tooltip>
           </div>
         </header>
+        {(saveStatus === 'error' || saveStatus === 'conflict') && (
+          <div className="jx-research-saveIssue" role="alert">
+            {t(
+              saveStatus === 'conflict' ? 'workbench.saveConflictHint' : 'workbench.saveErrorHint',
+            )}
+          </div>
+        )}
         <div className="jx-research-cellBody">
           {changeReview && activeReview ? (
             <Suspense fallback={<div className="jx-research-editorPending" />}>
@@ -1231,6 +1285,13 @@ const ResearchCell = complex.component(
             <div className="jx-research-staleNotice">
               <FontAwesomeIcon icon={faTriangleExclamation} />
               <span>{t('workbench.staleNotice')}</span>
+              <Button
+                type="link"
+                disabled={store.hasOpenCellChangeReview || store.hasActiveRun}
+                onClick={run}
+              >
+                {t('workbench.recalculate')}
+              </Button>
             </div>
           )}
           {cell.status === 'blocked' && (
@@ -1373,9 +1434,6 @@ const ResearchAgentPanel = complex.component(
             data-testid="research-mobile-agent-close"
             onClick={onClose}
           />
-          <span className="jx-research-agentAvatar">
-            <FontAwesomeIcon icon={faCommentDots} />
-          </span>
           <div>
             <strong>{t('workbench.agentTitle')}</strong>
             <span>
@@ -1393,7 +1451,6 @@ const ResearchAgentPanel = complex.component(
         <div ref={messagesRef} className="jx-research-agentMessages">
           {store.chatMessages.length === 0 && !agentBusy && (
             <div className="jx-research-agentEmpty">
-              <FontAwesomeIcon icon={faFlask} />
               <strong>{t('workbench.agentEmptyTitle')}</strong>
               <p>{t('workbench.agentEmptyHint')}</p>
             </div>
@@ -1547,15 +1604,14 @@ const ResearchAgentPanel = complex.component(
               onSubmit={() => void store.send(store.prompt)}
             />
             <Button
-              type="primary"
-              shape="circle"
               className="jx-research-agentSend"
               loading={agentBusy}
               disabled={!canSubmit}
-              icon={<FontAwesomeIcon icon={faPaperPlane} />}
               aria-label={t('workbench.sendAgent')}
               onClick={() => void store.send(store.prompt)}
-            />
+            >
+              {t('workbench.sendAgent')}
+            </Button>
           </div>
         </div>
       </aside>
@@ -1690,15 +1746,6 @@ function ResearchPromptBox({
 }
 
 // —— Helpers ——
-
-function cellIcon(kind: ResearchCellKindV1) {
-  switch (kind) {
-    case 'markdown':
-      return faFileLines;
-    case 'python':
-      return faCode;
-  }
-}
 
 /**
  * 根据 Cell 状态选择可解释执行图标。

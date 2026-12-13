@@ -115,16 +115,17 @@ try {
   await page.locator('.jx-strategy-code .monaco-editor').waitFor({ timeout: 30_000 });
   const runAction = page.getByRole('button', { name: '运行回测' });
   const scanAction = page.getByRole('button', { name: '参数扫描' }).first();
-  const editAction = page.getByRole('button', { name: '编辑启动参数' });
+  const editAction = page.getByRole('button', { name: '回测设置' });
   for (const [label, action] of [
-    ['run', runAction],
-    ['scan', scanAction],
-    ['edit', editAction],
+    ['运行回测', runAction],
+    ['参数扫描', scanAction],
+    ['回测设置', editAction],
   ]) {
-    if ((await action.textContent()).trim()) {
-      throw new Error(`${label} action should be icon-only`);
+    if ((await action.innerText()).trim() !== label) {
+      throw new Error(`Visible action label does not match ${label}`);
     }
   }
+
   await scanAction.hover();
   await page.getByRole('tooltip').filter({ hasText: '参数扫描' }).waitFor();
   await scanAction.click();

@@ -107,7 +107,10 @@ try {
   await page.goto(`${BASE}/factors?factor=${factorId}&report=${bound.id}`, {
     waitUntil: 'domcontentloaded',
   });
+  await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
   await page.locator('.jx-factor-methodology').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
   if (await page.locator('.jx-factor-historyTrigger').count()) {
     throw new Error('one retained draft report should not show a report selector');
   }
@@ -134,8 +137,11 @@ try {
   await page.goto(`${BASE}/factors?factor=${factorId}&report=${firstReportId}`, {
     waitUntil: 'domcontentloaded',
   });
+  await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
   await page.locator('.jx-factor-methodology').waitFor();
   await page.screenshot({ path: `${SHOTS}7o-factor-methodology.png` });
+  await page.keyboard.press('Escape');
+  await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
   await page.screenshot({ path: `${SHOTS}7g-factor-history-button.png` });
   await page.locator('.jx-factor-historyTrigger').click();
   await page.locator('.jx-factor-historyModal').waitFor();
@@ -158,16 +164,19 @@ try {
     secondReportId,
   );
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
   await page.locator('.jx-factor-methodology').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
   await page.waitForFunction(
     (expected) => new URL(location.href).searchParams.get('report') === expected,
     secondReportId,
   );
 
-  await page.locator('.jx-factor-paramActions button').last().click();
+  await page.getByTestId('factor-settings').click();
   await page
     .locator('.jx-factor-paramPopover:visible .jx-factor-neutralSelect')
-    .filter({ hasText: /^无$/ })
+    .filter({ hasText: /^不中性化$/ })
     .click();
   await page
     .locator('.ant-select-dropdown:visible .ant-select-item-option', { hasText: '市值' })
@@ -178,7 +187,7 @@ try {
 
   // 打开保留报告会恢复参数，因此未保存参数需要确认。
   // Opening a retained report restores its settings and requires confirmation for edited settings.
-  await page.locator('.jx-factor-paramActions button').last().click();
+  await page.keyboard.press('Escape');
   await page.locator('.jx-factor-paramPopover').waitFor({ state: 'hidden' });
   await page.locator('.jx-factor-historyTrigger').click();
   await page.locator('.jx-factor-historyModal').waitFor();

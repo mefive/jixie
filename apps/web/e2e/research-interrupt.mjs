@@ -149,7 +149,7 @@ try {
   await page.getByText(initialDocument.title, { exact: true }).click();
   const document = page.getByTestId('research-document');
   await document.waitFor({ timeout: 30_000 });
-  await page.getByRole('button', { name: '隐藏 Agent' }).click();
+  await page.getByRole('button', { name: '收起研究助手' }).click();
 
   const activeCell = page.locator('[data-cell-id="cell-long-running"]');
   const downstreamCell = page.locator('[data-cell-id="cell-summary"]');
@@ -160,9 +160,9 @@ try {
   await page.screenshot({ path: `${SHOTS}research-interrupt-running.png` });
 
   await activeCell.getByRole('button', { name: '停止当前运行' }).click();
-  await page.getByText('运行已停止；未完成的 Cell 不会继续执行。', { exact: true }).waitFor();
-  await activeCell.getByText('待重跑', { exact: true }).waitFor();
-  await downstreamCell.getByText('待重跑', { exact: true }).waitFor();
+  await page.getByText('运行已停止，未完成的单元不会继续执行。', { exact: true }).waitFor();
+  await activeCell.getByText('需重新计算', { exact: true }).waitFor();
+  await downstreamCell.getByText('需重新计算', { exact: true }).waitFor();
   await activeCell
     .locator('.jx-research-valueOutput')
     .filter({ hasText: '上次成功输出：60 期月收益' })

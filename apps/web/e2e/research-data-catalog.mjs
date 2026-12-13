@@ -31,7 +31,7 @@ try {
   await page.goto(`${BASE}/research`, { waitUntil: 'domcontentloaded' });
   await page.getByText(title, { exact: true }).first().click();
   await page.getByTestId('research-document').waitFor({ timeout: 30_000 });
-  await page.getByRole('button', { name: '隐藏 Agent' }).click();
+  await page.getByRole('button', { name: '收起研究助手' }).click();
   await page.locator('.monaco-editor').first().waitFor({ timeout: 30_000 });
 
   await page.getByTestId('research-open-data-catalog').click();
@@ -164,7 +164,7 @@ try {
     throw new Error('A locally covered dataset must be insertable into Research.');
   }
   await insert.click();
-  await page.getByText('已插入当前 Python Cell', { exact: true }).waitFor({ timeout: 10_000 });
+  await page.getByText('已插入当前 Python 单元', { exact: true }).waitFor({ timeout: 10_000 });
 
   console.log(
     `[research-data-catalog-e2e] datasetMethods=21 coverage=retained ETF/index data financial=true inserted=true screenshots=9`,

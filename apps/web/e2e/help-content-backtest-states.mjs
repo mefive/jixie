@@ -107,18 +107,19 @@ async function captureReconnectAndDirtyGuard() {
   ]);
 
   await page.locator('.jx-strategy-metricValue').first().waitFor({ timeout: 180_000 });
-  const editRunParameters = page.getByRole('button', { name: '编辑启动参数' });
+  await page.getByTestId('workbench-toggle-code').click();
+  const editRunParameters = page.getByRole('button', { name: '回测设置' });
   await editRunParameters.click();
   const capital = page.locator('.jx-strategy-runPanel').getByRole('spinbutton', { name: /资金/ });
   await capital.fill('210');
-  await editRunParameters.click();
+  await page.keyboard.press('Escape');
   await page.locator('.jx-strategy-runPanel').waitFor({ state: 'hidden' });
   await page.getByRole('button', { name: '新建' }).click();
   const dialog = page.getByRole('dialog', { name: '有改动尚未运行' });
   await dialog.waitFor();
   await page.waitForTimeout(400);
   await annotatedScreenshot(page, `${OUTPUT}edit-rerun-01.png`, [
-    { locator: page.locator('.jx-strategy-runSummary'), number: 1 },
+    { locator: page.locator('.jx-workbench-summary'), number: 1 },
     { locator: runButton, number: 2 },
     { locator: dialog, number: 3 },
   ]);

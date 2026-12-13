@@ -127,10 +127,10 @@ try {
   await page.goto(`${BASE}/research`, { waitUntil: 'domcontentloaded' });
   await page.getByText(title, { exact: true }).first().click();
   await page.getByTestId('research-document').waitFor({ timeout: 30_000 });
-  await page.getByRole('button', { name: '隐藏 Agent' }).click();
-  await page.locator(`[data-cell-id="${crossSectionCellId}"]`).getByText('已运行').waitFor();
-  await page.locator(`[data-cell-id="${panelCellId}"]`).getByText('已运行').waitFor();
-  await page.locator(`[data-cell-id="${chartCellId}"]`).getByText('已运行').waitFor();
+  await page.getByRole('button', { name: '收起研究助手' }).click();
+  await page.locator(`[data-cell-id="${crossSectionCellId}"]`).getByText('已完成').waitFor();
+  await page.locator(`[data-cell-id="${panelCellId}"]`).getByText('已完成').waitFor();
+  await page.locator(`[data-cell-id="${chartCellId}"]`).getByText('已完成').waitFor();
   await page.getByTestId('research-interactive-chart').waitFor({ timeout: 30_000 });
   await page.screenshot({ path: `${SHOTS}research-equity-panel.png`, fullPage: true });
   const panelCellElement = page.locator(`[data-cell-id="${panelCellId}"]`);

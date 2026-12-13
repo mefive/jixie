@@ -44,7 +44,7 @@ try {
   await page.getByText('窗口：21 个交易日', { exact: true }).waitFor();
   await page.getByText('输出：逐资产分数', { exact: true }).waitFor();
 
-  await page.getByRole('button', { name: '更多设置' }).click();
+  await page.getByRole('button', { name: '分析设置' }).click();
   await page.getByRole('textbox', { name: '开始日期' }).fill('2018-01-01');
   await page.keyboard.press('Enter');
   await page.getByRole('textbox', { name: '结束日期' }).fill('2026-08-06');

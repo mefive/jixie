@@ -147,7 +147,7 @@ async function captureFirstTasks({ resultStrategyId }) {
       undefined,
       { timeout: 30_000 },
     );
-    const runButton = page.getByRole('button', { name: '运行回测' });
+    const runButton = page.getByRole('dialog').getByRole('button', { name: '运行回测' });
     await page.waitForFunction(
       () => {
         const button = document.querySelector('.jx-strategy-runBtn');
@@ -157,7 +157,7 @@ async function captureFirstTasks({ resultStrategyId }) {
       { timeout: 180_000 },
     );
 
-    await page.getByRole('button', { name: '编辑启动参数' }).click();
+    await page.getByRole('button', { name: '回测设置' }).click();
     const panel = page.locator('.jx-strategy-runPanel:visible');
     await panel.waitFor();
     const dateInputs = panel.locator('.ant-picker input');
@@ -165,7 +165,7 @@ async function captureFirstTasks({ resultStrategyId }) {
     await setDate(dateInputs.nth(1), '2024-03-31', page);
     const cashField = panel.locator('.jx-strategy-runPanelField', { hasText: '资金' });
     await cashField.locator('input').fill('100');
-    await panel.locator('.jx-strategy-runPanelTitle').click();
+    await page.getByRole('dialog').getByText('回测设置', { exact: true }).click();
     await page.waitForFunction(
       () =>
         Array.from(document.querySelectorAll('.ant-picker-dropdown')).every(
@@ -175,7 +175,7 @@ async function captureFirstTasks({ resultStrategyId }) {
       { timeout: 5_000 },
     );
     await annotatedScreenshot(page, `${OUTPUT}first-backtest-02-settings.png`, [
-      { locator: panel.locator('.jx-strategy-runPanelField', { hasText: '起始' }), number: 1 },
+      { locator: panel.locator('.jx-strategy-runPanelField', { hasText: '开始日期' }), number: 1 },
       { locator: panel.locator('.jx-strategy-runPanelField', { hasText: '结束' }), number: 2 },
       { locator: cashField, number: 3 },
       { locator: panel.locator('.jx-strategy-runPanelField', { hasText: '基础滑点' }), number: 4 },
@@ -206,7 +206,7 @@ async function captureBacktestResults(page) {
   );
   await page.waitForTimeout(1_000);
   await annotatedScreenshot(page, `${OUTPUT}first-backtest-03-metrics.png`, [
-    { locator: page.locator('.jx-strategy-metrics'), number: 1 },
+    { locator: page.locator('.jx-strategy-overview .jx-strategy-metrics'), number: 1 },
     { locator: page.getByRole('tab', { name: /交易明细/ }), number: 2, optional: true },
     { locator: page.locator('.jx-strategy-dock'), number: 3 },
   ]);

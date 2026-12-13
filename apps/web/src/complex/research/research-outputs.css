@@ -1,7 +1,8 @@
 @reference '../../styles/index.css';
 
 .jx-research-outputs {
-  @apply flex flex-col border-t border-line;
+  @apply flex min-w-0 flex-col gap-4 border-t border-line py-3;
+  container-type: inline-size;
 }
 
 .jx-research-textOutput,
@@ -24,11 +25,11 @@
 }
 
 .jx-research-tableOutput {
-  @apply overflow-hidden;
+  @apply min-w-0 overflow-hidden;
 }
 
 .jx-research-outputMeta {
-  @apply flex items-center gap-2 border-b border-line bg-bg text-muted;
+  @apply flex flex-wrap items-center gap-2 border-b border-line bg-bg text-muted;
   padding: 7px 13px;
   @apply text-xs;
 }
@@ -42,7 +43,7 @@
 }
 
 .jx-research-tableOutput .ant-table-wrapper {
-  @apply overflow-hidden;
+  @apply min-w-0 overflow-hidden;
 }
 
 .jx-research-tableOutput .ant-pagination {
@@ -54,7 +55,8 @@
 }
 
 .jx-research-chartOutput {
-  padding: 12px;
+  min-width: 0;
+  padding: 0 12px;
 }
 
 .jx-research-cellChart,
@@ -73,4 +75,19 @@
 
 .jx-research-imageOutput img {
   max-width: 100%;
+}
+
+.jx-research-outputPair {
+  @apply grid min-w-0 grid-cols-1 items-start gap-4;
+}
+
+@container (width >= 800px) {
+  .jx-research-outputPair {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    padding-right: 12px;
+  }
+
+  .jx-research-outputPair .jx-research-cellChart {
+    height: 260px;
+  }
 }

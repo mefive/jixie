@@ -34,17 +34,14 @@
 }
 
 .jx-topnav-user {
-  @apply flex items-center gap-3;
+  @apply flex items-center gap-2;
   flex: 0 0 auto;
 }
 
 .jx-topnav-email {
-  @apply truncate text-sm text-muted;
-  max-width: 200px;
-}
-
-.jx-topnav-version {
-  @apply shrink-0;
+  @apply block text-sm text-secondary;
+  max-width: 260px;
+  overflow-wrap: anywhere;
 }
 
 @media (width < 1280px) {
@@ -58,19 +55,12 @@
     min-width: 0;
   }
 
-  .jx-topnav-banner,
-  .jx-topnav-email,
-  .jx-topnav-logoutText {
+  .jx-topnav-banner {
     @apply hidden;
   }
 
   .jx-topnav-user {
     @apply gap-1;
-  }
-
-  .jx-topnav-versionLabel {
-    @apply block truncate;
-    max-width: 112px;
   }
 }
 
@@ -90,11 +80,7 @@
     padding-inline: 4px;
   }
 
-  .jx-topnav .jx-topnav-version {
-    @apply hidden;
-  }
-
-  .jx-dataHealth-trigger {
+  .jx-topnav .jx-dataHealth-trigger {
     max-width: var(--jx-touch);
   }
 

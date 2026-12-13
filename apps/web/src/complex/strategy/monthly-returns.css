@@ -1,8 +1,7 @@
 @reference '../../styles/index.css';
 
 .jx-mret {
-  @apply flex flex-col gap-2;
-  margin-top: 12px;
+  @apply flex flex-col gap-2 rounded-lg border border-line bg-card p-4;
 }
 
 .jx-mret-title {

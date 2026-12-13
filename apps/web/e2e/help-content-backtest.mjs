@@ -86,7 +86,9 @@ async function seedStrategy() {
 async function openStrategy() {
   await page.goto(`${BASE}/strategy?id=${strategyId}`, { waitUntil: 'domcontentloaded' });
   await page.locator('.jx-strategy-code .monaco-editor').waitFor({ timeout: 30_000 });
-  await page.getByText(STRATEGY_NAME, { exact: true }).waitFor({ timeout: 15_000 });
+  await page
+    .getByRole('heading', { name: STRATEGY_NAME, exact: true })
+    .waitFor({ timeout: 15_000 });
   await page.getByRole('button', { name: '运行回测' }).waitFor({ timeout: 15_000 });
 }
 
@@ -100,17 +102,17 @@ async function captureWorkspace() {
 }
 
 async function captureRunSettings() {
-  await page.getByRole('button', { name: '编辑启动参数' }).click();
+  await page.getByRole('button', { name: '回测设置' }).click();
   const panel = page.locator('.jx-strategy-runPanel');
   const fields = panel.locator('.jx-strategy-runPanelField');
   await panel.waitFor();
   await annotatedScreenshot(page, `${OUTPUT}run-settings-01.png`, [
     { locator: fields.nth(0), number: 1 },
-    { locator: fields.nth(3), number: 2 },
-    { locator: fields.nth(4), number: 3 },
-    { locator: fields.nth(1), number: 4 },
-    { locator: fields.nth(2), number: 5 },
-    { locator: page.getByRole('button', { name: '运行回测' }), number: 6 },
+    { locator: fields.nth(1), number: 2 },
+    { locator: fields.nth(2), number: 3 },
+    { locator: fields.nth(3), number: 4 },
+    { locator: fields.nth(4), number: 5 },
+    { locator: page.getByRole('dialog').getByRole('button', { name: '运行回测' }), number: 6 },
   ]);
   await page.keyboard.press('Escape');
 }
@@ -146,7 +148,7 @@ async function runAndCapture() {
   await tradesTab.waitFor();
 
   await annotatedScreenshot(page, `${OUTPUT}results-overview-01.png`, [
-    { locator: page.locator('.jx-strategy-metrics'), number: 1 },
+    { locator: page.locator('.jx-strategy-overview .jx-strategy-metrics'), number: 1 },
     { locator: page.locator('.jx-strategy-performance'), number: 2 },
     { locator: tradesTab, number: 3 },
     { locator: page.locator('.jx-strategy-dock'), number: 4 },

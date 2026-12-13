@@ -4,8 +4,9 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, Popover, Segmented } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFilter } from '@fortawesome/free-solid-svg-icons';
+import { faCircle, faDiamond, faFilter, faSquare } from '@fortawesome/free-solid-svg-icons';
 import { EChart, type ECOption } from '@src/components/echart';
+import { equityAmount, drawdownPercent, tradingDate } from './nav-labels';
 import { BENCHMARKS, type BenchmarkCode, type BenchmarkSeries } from './benchmarks';
 
 /**
@@ -33,12 +34,13 @@ export default function NavChart({ nav, benchmarks, benchmarksLoading }: Props) 
   const [view, setView] = useState<ChartView>('equity');
   const [selectedBenchmarks, setSelectedBenchmarks] = useState<BenchmarkCode[]>(['H00300.CSI']);
   const drawdown = useMemo(() => drawdownSeries(nav), [nav]);
+  const markers = useMemo(() => drawdownMarkers(drawdown, t), [drawdown, t]);
   const { option, gaps } = useMemo(
     () =>
       view === 'equity'
         ? equityOption(nav, benchmarks, selectedBenchmarks, t)
-        : { option: drawdownOption(drawdown.points, drawdown, t), gaps: [] },
-    [nav, view, drawdown, benchmarks, selectedBenchmarks, t],
+        : { option: drawdownOption(drawdown.points, markers, t), gaps: [] },
+    [nav, view, drawdown, markers, benchmarks, selectedBenchmarks, t],
   );
 
   return (
@@ -82,18 +84,24 @@ export default function NavChart({ nav, benchmarks, benchmarksLoading }: Props) 
               icon={<FontAwesomeIcon icon={faFilter} />}
               aria-label={t('benchmarkFilter')}
               title={t('benchmarkFilter')}
-            />
+            >
+              {t('benchmarkCompare')}
+            </Button>
           </Popover>
-        ) : drawdown.trough ? (
-          <span className="jx-strategy-performanceMeta">
-            {t('drawdownPeriod', {
-              peak: formatDate(drawdown.peak?.date),
-              trough: formatDate(drawdown.trough.date),
-              recovery: drawdown.recovery
-                ? formatDate(drawdown.recovery.date)
-                : t('drawdownNotRecovered'),
-            })}
-          </span>
+        ) : markers.length ? (
+          <div className="jx-strategy-performanceMeta">
+            {markers.map((marker) => (
+              <span key={marker.symbol}>
+                <FontAwesomeIcon
+                  icon={markerIcons[marker.symbol]}
+                  color={marker.itemStyle.color}
+                  aria-hidden="true"
+                />
+                {marker.name} {tradingDate(marker.coord[0])}
+              </span>
+            ))}
+            {!drawdown.recovery && <span>{t('drawdownNotRecovered')}</span>}
+          </div>
         ) : null}
       </div>
       <EChart option={option} className="jx-strategy-chart" />
@@ -154,31 +162,32 @@ function equityOption(
       itemHeight: 3,
       textStyle: { color: colors.muted, fontSize: 12 },
     },
-    grid: { left: 56, right: 16, top: 34, bottom: 28 },
+    grid: { left: 8, right: 16, top: 34, bottom: 8, outerBoundsMode: 'same' },
     tooltip: {
       trigger: 'axis',
       formatter: (params: any) => {
         const points = Array.isArray(params) ? params : [params];
         const rows = points.map((point: any) => {
-          const value = point.data == null ? '—' : Math.round(point.data).toLocaleString();
+          const value = point.data == null ? '—' : equityAmount(point.data);
 
           return `${point.marker}${point.seriesName} ${value}`;
         });
 
-        return `${formatDate(String(points[0]?.axisValue ?? ''))}<br/>${rows.join('<br/>')}`;
+        return `${tradingDate(String(points[0]?.axisValue ?? ''))}<br/>${rows.join('<br/>')}`;
       },
     },
     xAxis: {
       type: 'category',
       data: nav.map((point) => point.date),
-      axisLabel: { formatter: (date: string) => date.slice(0, 4), color: colors.muted },
+      axisLabel: { formatter: tradingDate, hideOverlap: true, color: colors.muted },
       axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'value',
       scale: true,
+      minInterval: 0.01,
       axisLabel: {
-        formatter: (value: number) => (value / 10000).toFixed(0) + t('unitWan'),
+        formatter: equityAmount,
         color: colors.muted,
       },
       splitLine: { lineStyle: { color: colors.line } },
@@ -214,8 +223,8 @@ function missingRanges(nav: Props['nav'], data: (number | null)[] | null) {
     }
 
     if (start !== -1) {
-      const first = formatDate(nav[start].date);
-      const last = formatDate(nav[index - 1].date);
+      const first = tradingDate(nav[start].date);
+      const last = tradingDate(nav[index - 1].date);
       ranges.push(first === last ? first : `${first} – ${last}`);
       start = -1;
     }
@@ -246,6 +255,42 @@ function rebaseBenchmark(
   });
 }
 
+// 图例和图中标记共用形状与颜色。名称和日期放在画布外，避免峰值处的文字被裁切。
+// Share marker shapes and colors with the legend. Keep labels outside the canvas to avoid clipping.
+const markerIcons = { circle: faCircle, diamond: faDiamond, rect: faSquare };
+
+function drawdownMarkers(period: DrawdownSeries, t: (key: string) => string): DrawdownMarker[] {
+  if (!period.peak || !period.trough) {
+    return [];
+  }
+
+  const markers: DrawdownMarker[] = [
+    {
+      name: t('drawdownPeak'),
+      coord: [period.peak.date, period.peak.drawdown],
+      symbol: 'circle',
+      itemStyle: { color: colors.muted },
+    },
+    {
+      name: t('drawdownTrough'),
+      coord: [period.trough.date, period.trough.drawdown],
+      symbol: 'diamond',
+      itemStyle: { color: colors.down },
+    },
+  ];
+
+  if (period.recovery) {
+    markers.push({
+      name: t('drawdownRecovery'),
+      coord: [period.recovery.date, period.recovery.drawdown],
+      symbol: 'rect',
+      itemStyle: { color: colors.ink },
+    });
+  }
+
+  return markers;
+}
+
 /**
  * 构造水下曲线及回撤标注，保持负回撤口径。
  *
@@ -253,60 +298,33 @@ function rebaseBenchmark(
  */
 function drawdownOption(
   points: DrawdownPoint[],
-  period: DrawdownSeries,
+  markers: DrawdownMarker[],
   t: (key: string) => string,
 ): ECOption {
-  const markers: DrawdownMarker[] = [];
-  if (period.peak && period.trough) {
-    markers.push(
-      {
-        name: t('drawdownPeak'),
-        coord: [period.peak.date, period.peak.drawdown],
-        symbolSize: 46,
-        itemStyle: { color: colors.muted },
-        label: { formatter: t('drawdownPeak'), color: colors.card, fontSize: 12 },
-      },
-      {
-        name: t('drawdownTrough'),
-        coord: [period.trough.date, period.trough.drawdown],
-        symbolSize: 46,
-        itemStyle: { color: colors.down },
-        label: { formatter: t('drawdownTrough'), color: colors.card, fontSize: 12 },
-      },
-    );
-  }
-  if (period.recovery) {
-    markers.push({
-      name: t('drawdownRecovery'),
-      coord: [period.recovery.date, period.recovery.drawdown],
-      symbolSize: 46,
-      itemStyle: { color: colors.ink },
-      label: { formatter: t('drawdownRecovery'), color: colors.card, fontSize: 12 },
-    });
-  }
-
   return {
-    grid: { left: 56, right: 16, top: 16, bottom: 28 },
+    grid: { left: 8, right: 16, top: 16, bottom: 8, outerBoundsMode: 'same' },
     tooltip: {
       trigger: 'axis',
       formatter: (params: any) => {
         const point = Array.isArray(params) ? params[0] : params;
-        return `${formatDate(String(point.axisValue))}<br/>${t('chartDrawdown')} ${Number(
-          point.data,
-        ).toFixed(2)}%`;
+        const date = tradingDate(String(point.axisValue));
+        const drawdown = drawdownPercent(point.data);
+
+        return `${date}<br/>${t('chartDrawdown')} ${drawdown}`;
       },
     },
     xAxis: {
       type: 'category',
       data: points.map((point) => point.date),
-      axisLabel: { formatter: (date: string) => date.slice(0, 4), color: colors.muted },
+      axisLabel: { formatter: tradingDate, hideOverlap: true, color: colors.muted },
       axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'value',
       max: 0,
+      minInterval: 0.01,
       axisLabel: {
-        formatter: (value: number) => `${value.toFixed(0)}%`,
+        formatter: drawdownPercent,
         color: colors.muted,
       },
       splitLine: { lineStyle: { color: colors.line } },
@@ -318,7 +336,12 @@ function drawdownOption(
         showSymbol: false,
         lineStyle: seriesStyles[0],
         areaStyle: { color: colors.ink, opacity: 0.1 },
-        markPoint: { data: markers },
+        markPoint: {
+          data: markers,
+          symbolSize: 10,
+          label: { show: false },
+          silent: true,
+        },
       },
     ],
   };
@@ -355,9 +378,8 @@ interface DrawdownSeries {
 interface DrawdownMarker {
   name: string;
   coord: [string, number];
-  symbolSize: number;
+  symbol: keyof typeof markerIcons;
   itemStyle: { color: string };
-  label: { formatter: string; color: string; fontSize: number };
 }
 
 /**
@@ -404,11 +426,4 @@ function drawdownSeries(nav: Props['nav']): DrawdownSeries {
   const recovery = points.slice(troughIndex + 1).find((point) => point.value >= peak.value);
 
   return { points, peak, trough, recovery };
-}
-
-function formatDate(date?: string): string {
-  if (!date) {
-    return '—';
-  }
-  return `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`;
 }

@@ -1,8 +1,8 @@
-import { Workbench } from '@src/components/workbench';
+import { Workbench, ReportHeader } from '@src/components/workbench';
 import type { ResearchDataReferenceV1 } from '@jixie/shared';
 import { EmbeddedAnalysisToolbar } from '@src/components/embedded-analysis/embedded-analysis-toolbar';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import type {
   AllocationAnalysis,
   AllocationCorrelationAnalysis,
@@ -20,7 +20,7 @@ import {
   Input,
   InputNumber,
   Modal,
-  Popover,
+  Drawer,
   Segmented,
   Select,
   Splitter,
@@ -32,7 +32,7 @@ import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import {
   faPaperPlane,
-  faPen,
+  faCheck,
   faPlay,
   faPlus,
   faFlask,
@@ -208,7 +208,10 @@ export const Strategy = complex.component(() => {
               </Splitter.Panel>
             </Splitter>
           }
-          report={<ResultTabs />}
+          hasReport={!!store.result && !store.running}
+          initialPanel="editor"
+          identity={store.savedId ?? ''}
+          report={(controls) => <ResultTabs controls={controls} />}
         />
       )}
 
@@ -439,9 +442,6 @@ function NewStrategyModal({
   );
 }
 
-// —— Agent panel (left column) —— a chat that iterates on the strategy, over a sticky run-config; plus a
-// History tab to switch strategies. The agent edits the code in the middle editor; the user can still hand-edit.
-
 /**
  * 展示策略 Agent 会话与运行状态。
  *
@@ -469,7 +469,7 @@ const AgentPanel = complex.component(
             </Button>
           }
           items={[
-            { key: 'agent', label: 'Agent', children: <AgentChat /> },
+            { key: 'agent', label: t('assistant'), children: <AgentChat /> },
             {
               key: 'history',
               label: t('historyTab'),
@@ -482,10 +482,6 @@ const AgentPanel = complex.component(
   },
   'AgentPanel',
 );
-
-// Agent tab: the strategy name over a scrollable chat log + a Cursor-style composer (a bordered box, no
-// button — Enter sends; the box stays multi-row rather than collapsing to one line). The run-config
-// (date/capital + Run-backtest) lives atop the results column, next to the output it produces.
 
 /**
  * 呈现策略对话历史、流式响应和输入控制。
@@ -535,52 +531,119 @@ const AgentChat = complex.component(() => {
           variant="borderless"
           autoSize={{ minRows: 3, maxRows: 10 }}
         />
+        <Button
+          className="jx-strategy-send"
+          disabled={!store.nlText.trim() || store.sending}
+          onClick={() => void store.sendAgent(store.nlText, includeReport, references)}
+        >
+          {t('sendPrompt')}
+        </Button>
       </div>
     </div>
   );
 }, 'AgentChat');
 
-// Run bar atop the results column: a compact read-only summary + primary Run action. The edit trigger
-// opens the less-frequent start/end/capital controls without making the result header look like a form.
-
 /**
- * 编辑回测日期、资本与交易成本，保持策略源码独立。
+ * 报告始终显示当次回测的区间与本金，设置抽屉保留尚未运行的改动。
  *
- * Edit backtest dates, capital and trading costs alongside strategy source.
+ * Show the report's own dates and capital while the drawer retains draft settings.
  */
-const RunConfig = complex.component(() => {
-  const store = complex.useStore();
-  const { t } = useTranslation('strategy');
-  return (
-    <div className="jx-strategy-runConfig">
-      <span className="jx-strategy-runSummary">
-        {t('runSummary', {
-          start: formatYmd(store.start),
-          end: formatYmd(store.end),
-          capital: (store.initialCash / 10000).toLocaleString(),
-        })}
-      </span>
-      <Tooltip
-        title={store.dirty ? t('runBacktest') : `${t('runBacktest')} · ${t('runDisabledHint')}`}
-      >
+const RunConfig = complex.component(
+  ({ controls, onRun }: { controls: ReactNode; onRun: () => void }) => {
+    const store = complex.useStore();
+    const { t } = useTranslation('strategy');
+    const [open, setOpen] = useState(false);
+    const [logs, setLogs] = useState(false);
+    const result = store.result;
+    const settings = result ?? store;
+    const summary = t('runSummary', {
+      start: formatYmd(settings.start),
+      end: formatYmd(settings.end),
+      capital: (settings.initialCash / 10000).toLocaleString(),
+    });
+    const run = () => {
+      setOpen(false);
+      onRun();
+
+      return store.run();
+    };
+
+    const action = (
+      <Tooltip title={store.dirty ? undefined : t('runDisabledHint')}>
         <LoaderButton
           type="primary"
-          size="small"
           className="jx-strategy-runBtn"
           icon={<FontAwesomeIcon icon={faPlay} />}
           loading={store.running}
           disabled={!store.dirty}
-          aria-label={t('runBacktest')}
-          action={() => store.run()}
-        />
+          action={run}
+        >
+          {t('runBacktest')}
+        </LoaderButton>
       </Tooltip>
-      {store.language === 'typescript' && <ParameterScanButton />}
-      <Popover
-        placement="bottomRight"
-        trigger="click"
-        content={
+    );
+
+    return (
+      <div className="jx-strategy-runConfig">
+        <ReportHeader
+          title={store.name || t('agentUnsavedName')}
+          status={
+            store.running
+              ? t('runningCalc')
+              : result &&
+                !store.error && (
+                  <>
+                    <FontAwesomeIcon icon={faCheck} /> {t('reportReady')}
+                  </>
+                )
+          }
+          actions={
+            <>
+              {controls}
+              <Button className="jx-strategy-runEditBtn" onClick={() => setOpen(true)}>
+                {t('runEditParameters')}
+              </Button>
+              {action}
+            </>
+          }
+          summary={summary}
+          onSettings={() => setOpen(true)}
+          extra={
+            <>
+              <button type="button" className="jx-workbench-link" onClick={() => setLogs(true)}>
+                {t('logTab')}
+              </button>
+              {store.language === 'typescript' && <ParameterScanButton />}
+              {store.activeBacktestReportId && result && (
+                <Button
+                  type="link"
+                  size="small"
+                  data-testid="backtest-report-open-research"
+                  disabled={store.running}
+                  icon={<FontAwesomeIcon icon={faFlask} />}
+                  href={`/research?backtestReport=${encodeURIComponent(store.activeBacktestReportId)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {t('openResultResearch')}
+                </Button>
+              )}
+            </>
+          }
+        />
+        <Drawer
+          size={440}
+          title={t('runParameters')}
+          open={open}
+          onClose={() => setOpen(false)}
+          footer={
+            <div className="jx-strategy-drawerActions">
+              {!store.dirty && <span>{t('runDisabledHint')}</span>}
+              {action}
+            </div>
+          }
+        >
           <div className="jx-strategy-runPanel">
-            <div className="jx-strategy-runPanelTitle">{t('runParameters')}</div>
             <label className="jx-strategy-runPanelField">
               <span className="jx-strategy-runLabel">{t('runStart')}</span>
               <DatePicker
@@ -590,31 +653,6 @@ const RunConfig = complex.component(() => {
                 format="YYYY-MM-DD"
                 allowClear={false}
                 onChange={(date) => store.setField('start', date ? date.format('YYYYMMDD') : '')}
-              />
-            </label>
-            <label className="jx-strategy-runPanelField">
-              <span className="jx-strategy-runLabel">{t('runSlippageBps')}</span>
-              <InputNumber
-                size="small"
-                className="jx-strategy-runPanelControl"
-                value={store.cost.slippageBps}
-                min={0}
-                max={10_000}
-                step={1}
-                addonAfter="bp"
-                onChange={(value) => store.setCostField('slippageBps', value ?? 0)}
-              />
-            </label>
-            <label className="jx-strategy-runPanelField">
-              <span className="jx-strategy-runLabel">{t('runImpactCoef')}</span>
-              <InputNumber
-                size="small"
-                className="jx-strategy-runPanelControl"
-                value={store.cost.impactCoef}
-                min={0}
-                max={10}
-                step={0.05}
-                onChange={(value) => store.setCostField('impactCoef', value ?? 0)}
               />
             </label>
             <label className="jx-strategy-runPanelField">
@@ -642,22 +680,41 @@ const RunConfig = complex.component(() => {
                 onChange={(value) => store.setField('initialCash', (value ?? 0) * 10000)}
               />
             </label>
+            <label className="jx-strategy-runPanelField">
+              <span className="jx-strategy-runLabel">{t('runSlippageBps')}</span>
+              <InputNumber
+                size="small"
+                className="jx-strategy-runPanelControl"
+                value={store.cost.slippageBps}
+                min={0}
+                max={10_000}
+                step={1}
+                addonAfter="bp"
+                onChange={(value) => store.setCostField('slippageBps', value ?? 0)}
+              />
+            </label>
+            <label className="jx-strategy-runPanelField">
+              <span className="jx-strategy-runLabel">{t('runImpactCoef')}</span>
+              <InputNumber
+                size="small"
+                className="jx-strategy-runPanelControl"
+                value={store.cost.impactCoef}
+                min={0}
+                max={10}
+                step={0.05}
+                onChange={(value) => store.setCostField('impactCoef', value ?? 0)}
+              />
+            </label>
           </div>
-        }
-      >
-        <Tooltip title={t('runEditParameters')}>
-          <Button
-            type="text"
-            size="small"
-            className="jx-strategy-runEditBtn"
-            icon={<FontAwesomeIcon icon={faPen} />}
-            aria-label={t('runEditParameters')}
-          />
-        </Tooltip>
-      </Popover>
-    </div>
-  );
-}, 'RunConfig');
+        </Drawer>
+        <Drawer size={460} open={logs} title={t('logTab')} onClose={() => setLogs(false)}>
+          <LogDock />
+        </Drawer>
+      </div>
+    );
+  },
+  'RunConfig',
+);
 
 // Chat bubbles, auto-scrolled to the latest; a thinking row while an Agent turn is in flight.
 // `quiet` suppresses the empty-state hint while the initial strategy is still loading — the real
@@ -882,10 +939,6 @@ const StrategyCode = complex.component(() => {
   );
 }, 'StrategyCode');
 
-// Results overview — metrics + equity curve + monthly returns. Logs and Trade-detail live in the dock below (ResultDock), so this
-// panel no longer swaps to a log view while running; it shows a running placeholder and lets the log
-// stream in the dock.
-
 /**
  * 组织最近回测的绩效、净值、交易和风险结果。
  *
@@ -897,10 +950,9 @@ const ResultPanel = complex.component(() => {
 
   if (store.running) {
     return (
-      <div className="jx-strategy-placeholder">
-        <FontAwesomeIcon icon={faSpinner} spin />
-        {t('runningCalc')}
-      </div>
+      <section className="jx-strategy-running">
+        <LogDock />
+      </section>
     );
   }
   if (store.error) {
@@ -922,22 +974,16 @@ const ResultPanel = complex.component(() => {
   const optPct = (v?: number) => (v == null ? '—' : pct(v));
   const optNum = (v?: number) => (v == null ? '—' : v.toFixed(2));
   const metrics: Metric[] = [
-    {
-      label: t('metricAnnReturn'),
-      ...returnMetric(r.annReturn),
-    },
     { label: t('metricTotalReturn'), ...returnMetric(r.totalReturn) },
-    {
-      label: t('metricExcessReturn'),
-      ...returnMetric(r.excessReturn),
-    },
-    { label: 'Sharpe', value: r.sharpe.toFixed(2) },
-    { label: t('metricInfoRatio'), value: optNum(r.informationRatio) },
+    { label: t('metricAnnReturn'), ...returnMetric(r.annReturn) },
     {
       label: t('metricMaxDrawdown'),
       value: pct(r.maxDrawdown),
       tone: r.maxDrawdown === 0 ? undefined : 'down',
     },
+    { label: 'Sharpe', value: r.sharpe.toFixed(2) },
+    { label: t('metricExcessReturn'), ...returnMetric(r.excessReturn) },
+    { label: t('metricInfoRatio'), value: optNum(r.informationRatio) },
     { label: 'Calmar', value: optNum(r.calmar) },
     { label: t('metricWinRate'), value: optPct(r.winRate) },
     {
@@ -965,14 +1011,7 @@ const ResultPanel = complex.component(() => {
 
   return (
     <>
-      {store.dirty ? <Alert type="warning" showIcon title={t('resultNeedsRerun')} /> : null}
-      <div className="jx-strategy-resultSettings">
-        {t('resultSettings', {
-          start: formatYmd(r.start),
-          end: formatYmd(r.end),
-          capital: r.initialCash.toLocaleString(),
-        })}
-      </div>
+      {store.dirty ? <Alert type="info" showIcon title={t('resultNeedsRerun')} /> : null}
       {hasPanelFactor ? (
         <Alert
           className="jx-strategy-panelExecutionNotice"
@@ -983,6 +1022,20 @@ const ResultPanel = complex.component(() => {
           description={t('panelExecutionDescription')}
         />
       ) : null}
+      <section className="jx-strategy-overview">
+        <PerformanceMetrics metrics={metrics.slice(0, 4)} />
+        <Suspense fallback={<div className="jx-strategy-placeholder">{t('loadingChart')}</div>}>
+          <NavChart
+            nav={r.nav}
+            benchmarks={store.benchmarkLoader.result ?? {}}
+            benchmarksLoading={store.benchmarkLoader.loading}
+          />
+        </Suspense>
+      </section>
+      <details className="jx-strategy-moreMetrics">
+        <summary>{t('moreMetrics')}</summary>
+        <PerformanceMetrics metrics={metrics.slice(4)} />
+      </details>
       {r.factorDependencies?.length ? (
         <div className="jx-strategy-factorDependencies" data-testid="strategy-factor-dependencies">
           <div className="jx-strategy-factorDependenciesHead">
@@ -1010,33 +1063,31 @@ const ResultPanel = complex.component(() => {
           </div>
         </div>
       ) : null}
-      <div className="jx-strategy-metrics">
-        {metrics.map((m) => (
-          <div className="jx-strategy-metric" key={m.label}>
-            <div className="jx-strategy-metricLabel">{m.label}</div>
-            <div
-              className={classNames('jx-strategy-metricValue', {
-                'jx-strategy-metricValue--up': m.tone === 'up',
-                'jx-strategy-metricValue--down': m.tone === 'down',
-              })}
-            >
-              {m.value}
-            </div>
-          </div>
-        ))}
-      </div>
       {r.allocationAnalysis ? <AllocationAnalysisPanel analysis={r.allocationAnalysis} /> : null}
-      <Suspense fallback={<div className="jx-strategy-placeholder">{t('loadingChart')}</div>}>
-        <NavChart
-          nav={r.nav}
-          benchmarks={store.benchmarkLoader.result ?? {}}
-          benchmarksLoading={store.benchmarkLoader.loading}
-        />
-      </Suspense>
       {r.monthly?.length ? <MonthlyReturns monthly={r.monthly} /> : null}
     </>
   );
 }, 'ResultPanel');
+
+function PerformanceMetrics({ metrics }: { metrics: Metric[] }) {
+  return (
+    <div className="jx-strategy-metrics">
+      {metrics.map((metric) => (
+        <div className="jx-strategy-metric" key={metric.label}>
+          <div className="jx-strategy-metricLabel">{metric.label}</div>
+          <div
+            className={classNames('jx-strategy-metricValue', {
+              'jx-strategy-metricValue--up': metric.tone === 'up',
+              'jx-strategy-metricValue--down': metric.tone === 'down',
+            })}
+          >
+            {metric.value}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 /**
  * 展示配置资产贡献、调仓与费用，解释组合收益来源。
@@ -1370,7 +1421,7 @@ const LogDock = complex.component(() => {
  *
  * Switch the latest backtest results among performance, NAV, execution and risk views.
  */
-const ResultTabs = complex.component(() => {
+const ResultTabs = complex.component(({ controls }: { controls: ReactNode }) => {
   const store = complex.useStore();
   const { t } = useTranslation('strategy');
   const [active, setActive] = useState('overview');
@@ -1417,45 +1468,28 @@ const ResultTabs = complex.component(() => {
 
   return (
     <div className="jx-strategy-resultTabs">
-      <RunConfig />
-      {store.activeBacktestReportId && store.result ? (
-        <div className="jx-strategy-currentResult">
-          <Button
-            type="text"
-            size="small"
-            data-testid="backtest-report-open-research"
-            disabled={store.running}
-            icon={<FontAwesomeIcon icon={faFlask} />}
-            onClick={() =>
-              window.open(
-                `/research?backtestReport=${encodeURIComponent(store.activeBacktestReportId!)}`,
-                '_blank',
-              )
-            }
-          >
-            {t('openResultResearch')}
-          </Button>
-        </div>
-      ) : null}
-      <Tabs
-        className="jx-strategy-resultTabsInner"
-        size="small"
-        activeKey={activeKey}
-        onChange={setActive}
-        items={items}
-        tabBarExtraContent={
-          hasTrades && store.savedId ? (
-            <Button
-              size="small"
-              type="text"
-              icon={<FontAwesomeIcon icon={faUpRightFromSquare} />}
-              onClick={() => window.open(`/trades?id=${store.savedId}`, '_blank')}
-            >
-              {t('openInPage')}
-            </Button>
-          ) : null
-        }
-      />
+      <div className="jx-strategy-reportContent">
+        <RunConfig controls={controls} onRun={() => setActive('overview')} />
+        <Tabs
+          className="jx-strategy-resultTabsInner"
+          size="small"
+          activeKey={activeKey}
+          onChange={setActive}
+          items={items}
+          tabBarExtraContent={
+            hasTrades && store.savedId ? (
+              <Button
+                size="small"
+                type="text"
+                icon={<FontAwesomeIcon icon={faUpRightFromSquare} />}
+                onClick={() => window.open(`/trades?id=${store.savedId}`, '_blank')}
+              >
+                {t('openInPage')}
+              </Button>
+            ) : null
+          }
+        />
+      </div>
     </div>
   );
 }, 'ResultTabs');

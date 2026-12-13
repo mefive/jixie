@@ -32,6 +32,38 @@ try {
       body = idleIngestionStatus();
     } else if (pathname === '/api/app/strategies') {
       body = [];
+    } else if (pathname === '/api/app/strategies/report-fixture') {
+      const nav = [
+        { date: '20240102', value: 100000 },
+        { date: '20240201', value: 98000 },
+        { date: '20240329', value: 96000 },
+      ];
+
+      body = {
+        id: 'report-fixture',
+        config,
+        messages: [],
+        lastBacktest: { id: 'completed', status: 'done' },
+        lastResult: {
+          ...config,
+          nav,
+          totalReturn: -0.04,
+          annReturn: -0.15,
+          maxDrawdown: -0.04,
+          sharpe: -0.6,
+          calmar: -3.75,
+          finalValue: 96000,
+          trades: 2,
+        },
+      };
+    } else if (pathname.startsWith('/api/app/market/indices/')) {
+      body = {
+        points: [
+          { date: '20240102', close: 3500 },
+          { date: '20240201', close: 3550 },
+          { date: '20240329', close: 3600 },
+        ],
+      };
     } else if (pathname === `/api/app/strategies/${strategyId}`) {
       body = { id: strategyId, config, messages: [], lastResult: null };
     } else if (pathname === '/api/app/agent/turns/active') {
@@ -96,6 +128,7 @@ try {
   await page.waitForURL(`${base}/strategy`);
   await page.locator('.jx-strategy-code .monaco-editor').waitFor();
   await checkBreakpoints(page);
+  await checkReport(page);
 
   assert.deepEqual(errors, []);
   assert.deepEqual(unexpectedRequests, []);
@@ -164,6 +197,9 @@ async function checkBreakpoints(page) {
       await agent.waitFor();
       await page.keyboard.press('Escape');
       await agent.waitFor({ state: 'hidden' });
+      await page.waitForFunction(
+        () => document.activeElement?.getAttribute('data-testid') === 'workbench-assistant',
+      );
       assert.ok(await trigger.evaluate((button) => button === document.activeElement));
     }
 
@@ -178,4 +214,41 @@ async function checkBreakpoints(page) {
   }
 
   await page.screenshot({ path: `${screenshots}strategy-navigation-mobile.png` });
+}
+
+async function checkReport(page) {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto(`${base}/strategy?id=report-fixture`);
+  const overview = page.locator('.jx-strategy-overview');
+  const code = page.getByTestId('workbench-toggle-code');
+
+  await overview.locator('canvas').first().waitFor();
+  assert.equal(await code.getAttribute('aria-expanded'), 'false');
+  assert.equal(await overview.locator('.jx-strategy-metric').count(), 4);
+  assert.equal(await overview.locator('.jx-strategy-metricValue').first().innerText(), '-4.00%');
+  assert.ok((await overview.boundingBox()).width > 1000);
+  await page.screenshot({ path: `${screenshots}strategy-report-wide.png` });
+
+  await code.click();
+  const editor = page.locator('.jx-strategy-code .monaco-editor').first();
+  await editor.waitFor();
+  const original = await editor.elementHandle();
+
+  await code.click();
+  await editor.waitFor({ state: 'hidden' });
+  await code.click();
+  assert.ok(await editor.evaluate((element, previous) => element === previous, original));
+  await original.dispose();
+
+  await code.click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await overview.getByText('Drawdown', { exact: true }).click();
+  const legend = overview.locator('.jx-strategy-performanceMeta');
+  await legend.getByText('Peak 2024-01-02', { exact: true }).waitFor();
+  await legend.getByText('Trough 2024-03-29', { exact: true }).waitFor();
+  await legend.getByText('Not recovered', { exact: true }).waitFor();
+  assert.equal(await legend.locator('svg').count(), 2);
+  assert.ok(await legend.evaluate((element) => element.scrollWidth <= element.clientWidth));
+  await overview.locator('.jx-strategy-chart').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${screenshots}strategy-drawdown-mobile.png` });
 }

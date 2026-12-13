@@ -142,9 +142,9 @@ try {
   await page.goto(`${BASE}/research`, { waitUntil: 'domcontentloaded' });
   await page.getByText(title, { exact: true }).first().click();
   await page.getByTestId('research-document').waitFor({ timeout: 30_000 });
-  await page.getByRole('button', { name: '隐藏 Agent' }).click();
+  await page.getByRole('button', { name: '收起研究助手' }).click();
   for (const cellId of cellIds) {
-    await page.locator(`[data-cell-id="${cellId}"]`).getByText('已运行').waitFor();
+    await page.locator(`[data-cell-id="${cellId}"]`).getByText('已完成').waitFor();
   }
 
   const metricCell = page.locator(`[data-cell-id="${cellIds[1]}"]`);

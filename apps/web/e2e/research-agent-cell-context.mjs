@@ -88,20 +88,20 @@ try {
   await composer.waitFor();
 
   await cells.nth(0).getByTestId('research-cell-attach-agent').click();
-  await page.getByText('Cell 01 · Markdown', { exact: true }).waitFor();
+  await page.getByText('单元 01 · Markdown', { exact: true }).waitFor();
   await cells.nth(0).getByTestId('research-cell-attach-agent').click();
-  await page.getByText('Cell 01 · Markdown', { exact: true }).waitFor({ state: 'detached' });
+  await page.getByText('单元 01 · Markdown', { exact: true }).waitFor({ state: 'detached' });
 
   await cells.nth(2).getByTestId('research-cell-drag-source').dragTo(composer);
-  await page.getByText('Cell 03 · Python', { exact: true }).waitFor();
-  await page.getByText('依赖 Cell 02 · Python', { exact: true }).waitFor();
-  await page.getByText('已附加 1 个 Cell · 自动依赖 1 个', { exact: true }).waitFor();
+  await page.getByText('单元 03 · Python', { exact: true }).waitFor();
+  await page.getByText('依赖单元 02 · Python', { exact: true }).waitFor();
+  await page.getByText('已引用 1 个单元，另有 1 个关联单元', { exact: true }).waitFor();
   await cells.nth(0).getByTestId('research-cell-attach-agent').click();
-  await page.getByText('Cell 01 · Markdown', { exact: true }).waitFor();
+  await page.getByText('单元 01 · Markdown', { exact: true }).waitFor();
 
   const prompt = page.locator('.jx-research-agentPrompt');
   await prompt.fill('比较这两个 Cell 的研究设计');
-  const sendButton = composer.getByRole('button', { name: '发送消息' });
+  const sendButton = composer.getByRole('button', { name: '发送' });
   await sendButton.waitFor();
   await page.screenshot({ path: `${SHOTS}research-agent-cell-context-composer.png` });
   await sendButton.click();
@@ -115,9 +115,9 @@ try {
     throw new Error(`Agent request omitted Cell context: ${JSON.stringify(submittedBody)}`);
   }
   const persistedContext = page.locator('.jx-messageParts-cellContext');
-  await persistedContext.getByText('Cell 03 · Python', { exact: true }).waitFor();
-  await persistedContext.getByText('Cell 01 · Markdown', { exact: true }).waitFor();
-  await persistedContext.getByText('依赖 Cell 02 · Python', { exact: true }).waitFor();
+  await persistedContext.getByText('单元 03 · Python', { exact: true }).waitFor();
+  await persistedContext.getByText('单元 01 · Markdown', { exact: true }).waitFor();
+  await persistedContext.getByText('依赖单元 02 · Python', { exact: true }).waitFor();
   await page.screenshot({ path: `${SHOTS}research-agent-cell-context-message.png` });
 
   const historicalDependency = page.getByTestId(`research-message-context-${upstreamCell.id}`);
@@ -141,16 +141,16 @@ try {
   await currentUpstreamCell.locator('[data-save-status="saved"]').waitFor({ timeout: 15_000 });
   await historicalDependency.getByText('已更新', { exact: true }).waitFor();
   await historicalDependency.click();
-  const updatedSnapshot = page.getByRole('dialog', { name: '发送时的 Cell 上下文' });
+  const updatedSnapshot = page.getByRole('dialog', { name: '发送时的单元上下文' });
   await updatedSnapshot.waitFor();
-  await updatedSnapshot.getByText('当前 Cell 已更新', { exact: true }).waitFor();
+  await updatedSnapshot.getByText('当前单元已更新', { exact: true }).waitFor();
   await updatedSnapshot.getByText(upstreamSource, { exact: true }).waitFor();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}research-agent-cell-context-updated.png` });
   await updatedSnapshot.locator('.ant-modal-footer .ant-btn').first().click();
 
   const currentDownstreamCell = page.locator(`[data-cell-id="${downstreamCell.id}"]`);
-  await currentDownstreamCell.getByRole('button', { name: '删除这个 Cell？' }).click();
+  await currentDownstreamCell.getByRole('button', { name: '删除这个单元？' }).click();
   const deletionConfirmation = page.locator('.ant-popconfirm:visible');
   await deletionConfirmation.waitFor();
   await deletionConfirmation.locator('.ant-btn-primary').click();
@@ -158,9 +158,9 @@ try {
   const historicalDownstream = page.getByTestId(`research-message-context-${downstreamCell.id}`);
   await historicalDownstream.getByText('已删除', { exact: true }).waitFor();
   await historicalDownstream.click();
-  const deletedSnapshot = page.getByRole('dialog', { name: '发送时的 Cell 上下文' });
+  const deletedSnapshot = page.getByRole('dialog', { name: '发送时的单元上下文' });
   await deletedSnapshot.waitFor();
-  await deletedSnapshot.getByText('当前 Cell 已删除', { exact: true }).waitFor();
+  await deletedSnapshot.getByText('当前单元已删除', { exact: true }).waitFor();
   await deletedSnapshot.getByText(downstreamSource, { exact: true }).waitFor();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}research-agent-cell-context-deleted.png` });

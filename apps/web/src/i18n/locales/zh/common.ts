@@ -1,8 +1,11 @@
 // Shared chrome shown on most pages. Page-specific copy lives in its own namespace.
 export const zhCommon = {
+  account: '账户与版本信息',
   appName: '机械交易系',
   chartKeyboard: '图表。按左右方向键查看数据，按 Esc 关闭提示。',
   workbench: {
+    showCode: '查看代码',
+    expandReport: '展开报告',
     report: '报告',
     editor: '代码',
     agent: '助手',
@@ -32,6 +35,7 @@ export const zhCommon = {
     serviceUnavailable: '服务暂时不可用，请稍后重试',
   },
   dataHealth: {
+    through: '数据更新至 {{date}}',
     open: '查看数据更新与问题处理进度',
     title: '数据更新与问题处理',
     description:

@@ -64,7 +64,7 @@ try {
   await page.getByText('当前', { exact: true }).click();
   await page.getByText(titles[1], { exact: true }).waitFor();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: '研究记录', exact: true }).click();
+  await page.getByRole('button', { name: '研究文档', exact: true }).click();
   await search.fill('商品期限');
   await page.getByText(titles[1], { exact: true }).waitFor();
   await page.getByTestId(`research-document-menu-${documentIds[1]}`).click();

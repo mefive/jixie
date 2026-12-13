@@ -118,7 +118,10 @@ try {
       assert.ok(reference.jobId && reference.reportId);
       assert.equal(await page.locator('.jx-factor-researchModal').count(), 0);
       assert.equal(await page.locator('.jx-factor-researchBar').count(), 0);
+      await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
       await page.locator('.jx-factor-methodology').waitFor({ timeout: 120_000 });
+      await page.keyboard.press('Escape');
+      await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
       const result = await (
         await context.request.get(
           `${ready.base}/api/app/factors/analysis-reports/${reference.reportId}`,
@@ -140,17 +143,24 @@ try {
         fullPage: true,
       });
       await page.reload();
+      await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
       await page.locator('.jx-factor-methodology').waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
       assert.equal(new URL(page.url()).searchParams.get('report'), reference.reportId);
       await page.evaluate(() => localStorage.setItem('jx-locale', 'en'));
       await page.reload();
+      await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
       await page.locator('.jx-factor-methodology').waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
       await page
         .locator('.jx-factor-runButton')
-        .getByText(/Run analysis|Rerun/)
+        .getByText(/Run analysis|Run again/)
         .waitFor();
       assert.equal(await page.locator('.jx-factor-researchModal').count(), 0);
       assert.equal(await page.locator('.jx-factor-researchBar').count(), 0);
+      await page.getByTestId('workbench-toggle-code').click();
       await page.locator('.jx-factor-code .monaco-editor').waitFor({ timeout: 30_000 });
       await page.screenshot({
         path: `${screenshots}/job-system-factor-analysis-en.png`,

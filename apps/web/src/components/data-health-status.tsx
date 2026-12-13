@@ -66,20 +66,10 @@ export const DataHealthStatus = observer(() => {
   const statusText = t(`dataHealth.labels.${label}`, {
     count: pending?.error || pending?.warning || health?.unknownValidity || 0,
   });
-  const color =
-    label === 'failed' || label === 'candidateInterrupted'
-      ? 'error'
-      : label === 'pendingErrors' || label === 'pendingWarnings'
-        ? 'warning'
-        : label === 'updating' ||
-            label === 'candidateRepair' ||
-            label === 'candidateReview' ||
-            label === 'candidateRepairing' ||
-            label === 'candidatePublishing'
-          ? 'processing'
-          : label === 'review'
-            ? 'default'
-            : 'success';
+  const date = latest?.targetDate;
+  const showDate = label === 'updated' && latest?.status === 'completed' && /^\d{8}$/.test(date);
+  const failed = label === 'failed' || label === 'candidateInterrupted';
+  const pendingReview = label === 'pendingErrors' || label === 'pendingWarnings';
 
   useEffect(() => {
     if (!open) {
@@ -100,9 +90,17 @@ export const DataHealthStatus = observer(() => {
         title={statusText}
       >
         <FontAwesomeIcon icon={faDatabase} />
-        <Tag className="jx-dataHealth-label" color={color}>
-          {statusText}
-        </Tag>
+        <span className="jx-dataHealth-label">
+          {showDate ? (
+            t('dataHealth.through', {
+              date: `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6)}`,
+            })
+          ) : failed || pendingReview ? (
+            <Tag color={failed ? 'error' : 'warning'}>{statusText}</Tag>
+          ) : (
+            statusText
+          )}
+        </span>
       </Button>
       <Drawer title={t('dataHealth.title')} open={open} onClose={() => setOpen(false)} size="large">
         <div className="jx-dataHealth-content">

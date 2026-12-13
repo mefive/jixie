@@ -172,25 +172,25 @@ try {
   await page.getByText(initialDocument.title, { exact: true }).click();
   const document = page.getByTestId('research-document');
   await document.waitFor({ timeout: 30_000 });
-  await page.getByRole('button', { name: '隐藏 Agent' }).click();
+  await page.getByRole('button', { name: '收起研究助手' }).click();
 
   const firstCell = page.locator('[data-cell-id="cell-load"]');
   const independentCell = page.locator('[data-cell-id="cell-independent"]');
-  await firstCell.getByText('待重跑', { exact: true }).waitFor();
+  await firstCell.getByText('需重新计算', { exact: true }).waitFor();
   await independentCell
     .locator('.jx-research-valueOutput')
     .getByText('999', { exact: true })
     .waitFor();
 
   await firstCell.getByTestId('research-run-affected').click();
-  await firstCell.getByText('已运行', { exact: true }).waitFor({ timeout: 10_000 });
+  await firstCell.getByText('已完成', { exact: true }).waitFor({ timeout: 10_000 });
   await page
     .locator('[data-cell-id="cell-summary"]')
-    .getByText('已运行', { exact: true })
+    .getByText('已完成', { exact: true })
     .waitFor();
   await page
     .locator('[data-cell-id="cell-conclusion"]')
-    .getByText('已运行', { exact: true })
+    .getByText('已完成', { exact: true })
     .waitFor();
   await independentCell
     .locator('.jx-research-valueOutput')
@@ -202,7 +202,7 @@ try {
   }
 
   await firstCell.getByTestId('research-run-affected').hover();
-  await page.getByText('运行当前 Cell 及受影响下游', { exact: true }).waitFor();
+  await page.getByText('运行此单元及受影响的后续单元', { exact: true }).waitFor();
   await page.screenshot({ path: `${SHOTS}research-affected-run.png` });
   console.log(
     '[research-affected-run-e2e] affected branch ran once; independent cell was preserved',

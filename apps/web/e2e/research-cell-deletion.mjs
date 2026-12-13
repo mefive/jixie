@@ -52,20 +52,20 @@ try {
     waitUntil: 'domcontentloaded',
   });
   await page.getByTestId('research-document').waitFor({ timeout: 30_000 });
-  const hideAgent = page.getByRole('button', { name: '隐藏 Agent' });
+  const hideAgent = page.getByRole('button', { name: '收起研究助手' });
   if (await hideAgent.isVisible()) {
     await hideAgent.click();
   }
 
   const upstream = page.locator(`[data-cell-id="${upstreamCell.id}"]`);
-  await upstream.getByRole('button', { name: '删除这个 Cell？' }).click();
+  await upstream.getByRole('button', { name: '删除这个单元？' }).click();
   const confirmation = page.locator('.ant-popconfirm:visible');
   await confirmation.waitFor();
-  await confirmation.getByText('删除 Cell 02？', { exact: true }).waitFor();
+  await confirmation.getByText('删除单元 02？', { exact: true }).waitFor();
   const impact = confirmation.getByTestId('research-cell-delete-impact');
-  await impact.getByText('删除后，以下 2 个下游 Cell 将无法运行：', { exact: true }).waitFor();
-  await impact.getByText('Cell 03 · Python', { exact: true }).waitFor();
-  await impact.getByText('Cell 04 · Python', { exact: true }).waitFor();
+  await impact.getByText('删除后，以下 2 个后续单元将无法运行。', { exact: true }).waitFor();
+  await impact.getByText('单元 03 · Python', { exact: true }).waitFor();
+  await impact.getByText('单元 04 · Python', { exact: true }).waitFor();
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${SHOTS}research-cell-delete-impact.png` });
 
@@ -78,7 +78,7 @@ try {
   for (const cell of [middle, final]) {
     await cell.getByText('待修复', { exact: true }).waitFor();
     await cell.getByTestId('research-cell-blocked-notice').waitFor();
-    await cell.getByRole('button', { name: '运行', exact: true }).evaluate((button) => {
+    await cell.getByRole('button', { name: '运行此单元', exact: true }).evaluate((button) => {
       if (!button.disabled) {
         throw new Error('blocked Cell run action is enabled');
       }
@@ -91,11 +91,11 @@ try {
   }
   await middle
     .getByTestId('research-cell-blocked-notice')
-    .getByText('已删除的原 Cell 02 · 缺少 base_value', { exact: true })
+    .getByText('原单元 02 已删除，缺少 base_value', { exact: true })
     .waitFor();
   await final
     .getByTestId('research-cell-blocked-notice')
-    .getByText('已删除的原 Cell 02 · 缺少 base_value', { exact: true })
+    .getByText('原单元 02 已删除，缺少 base_value', { exact: true })
     .waitFor();
   await page.getByTestId('research-run-all').evaluate((button) => {
     if (!button.disabled) {
@@ -130,7 +130,7 @@ try {
     await cell.getByText('未运行', { exact: true }).waitFor();
     await cell.getByTestId('research-cell-blocked-notice').waitFor({ state: 'detached' });
   }
-  await middle.getByRole('button', { name: '运行', exact: true }).evaluate((button) => {
+  await middle.getByRole('button', { name: '运行此单元', exact: true }).evaluate((button) => {
     if (button.disabled) {
       throw new Error('repaired Cell run action is still disabled');
     }

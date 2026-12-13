@@ -121,7 +121,7 @@ try {
   assert.match(await configuration.innerText(), /data\.index_valuation\([\s\S]*000300\.SH/);
   await configuration.screenshot({ path: `${SHOTS}futures-retirement-index-snippet.png` });
   await page.getByTestId('research-data-catalog-insert').click();
-  await page.getByText('已插入当前 Python Cell', { exact: true }).waitFor();
+  await page.getByText('已插入当前 Python 单元', { exact: true }).waitFor();
   assert.deepEqual(errors, []);
   console.log('[futures-retirement] cash, ETF, rejected costs and retired routes passed');
 } finally {

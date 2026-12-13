@@ -37,17 +37,20 @@ export const Valuation = complex.component(() => {
     <div className="jx-valuation">
       <main className="jx-valuation-body">
         <section className="jx-valuation-toolbar">
-          <Select
-            className="jx-valuation-indexSelect"
-            aria-label={t('selectIndex')}
-            value={store.code}
-            loading={store.catalogLoader.loading}
-            onChange={(code) => store.setCode(code)}
-            options={(catalog?.indices ?? []).map((index) => ({
-              value: index.tsCode,
-              label: `${t(indexNameKey(index.tsCode))} · ${index.tsCode}`,
-            }))}
-          />
+          <div className="jx-valuation-heading">
+            <h1>{t('pageTitle')}</h1>
+            <Select
+              className="jx-valuation-indexSelect"
+              aria-label={t('selectIndex')}
+              value={store.code}
+              loading={store.catalogLoader.loading}
+              onChange={(code) => store.setCode(code)}
+              options={(catalog?.indices ?? []).map((index) => ({
+                value: index.tsCode,
+                label: `${t(indexNameKey(index.tsCode))} · ${index.tsCode}`,
+              }))}
+            />
+          </div>
           <span className="jx-valuation-toolbarMeta">
             {series ? t('updated', { date: formatDate(series.asOf) }) : t('loading')}
           </span>

@@ -46,7 +46,7 @@ async function openEarningsYield() {
   await factor.waitFor({ timeout: 20_000 });
   await factor.click();
   await page.locator('.jx-factor-presetBar').waitFor({ timeout: 20_000 });
-  await page.locator('.jx-factor-paramSummary').waitFor({ timeout: 20_000 });
+  await page.locator('.jx-workbench-summary').waitFor({ timeout: 20_000 });
   await page.locator('.jx-factor-code .monaco-editor').waitFor({ timeout: 30_000 });
   await page.waitForTimeout(500);
   await page.waitForFunction(() => new URL(location.href).searchParams.get('factor') === 'ep');
@@ -60,13 +60,13 @@ async function captureWorkspace() {
     },
     { locator: page.locator('.jx-factor-libItem--active'), number: 2 },
     { locator: page.locator('.jx-factor-presetBar'), number: 3 },
-    { locator: page.locator('.jx-factor-paramBar'), number: 4 },
+    { locator: page.locator('.jx-factor-result .jx-workbench-heading'), number: 4 },
     { locator: page.locator('.jx-factor-dock'), number: 5 },
   ]);
 }
 
 async function captureSettings() {
-  await page.getByRole('button', { name: '更多设置' }).click();
+  await page.getByRole('button', { name: '分析设置' }).click();
   const popover = page.locator('.jx-factor-paramPopover:visible');
   await popover.waitFor();
   const fields = popover.locator('.jx-factor-paramField');
@@ -83,7 +83,7 @@ async function captureSettings() {
     { locator: popover.locator('.jx-factor-paramGrid').nth(0), number: 5 },
     { locator: popover.locator('.jx-factor-paramGrid').nth(1), number: 6 },
   ]);
-  await page.getByRole('button', { name: '更多设置' }).click();
+  await page.keyboard.press('Escape');
   await popover.waitFor({ state: 'hidden' });
 }
 
@@ -100,14 +100,15 @@ async function runAndCapture() {
     throw new Error(`factor submission failed: ${response.status()} ${await response.text()}`);
   }
 
-  await page.getByText('计算中', { exact: false }).first().waitFor({ timeout: 15_000 });
+  await page.locator('.jx-factor-running').waitFor({ timeout: 15_000 });
   await page.waitForTimeout(1200);
   await annotatedScreenshot(page, `${OUTPUT}factor-running-01.png`, [
-    { locator: page.locator('.jx-factor-paramBar'), number: 1 },
+    { locator: page.locator('.jx-factor-result .jx-workbench-heading'), number: 1 },
     { locator: page.locator('.jx-factor-result'), number: 2 },
     { locator: page.locator('.jx-factor-dock'), number: 3 },
   ]);
 
+  await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
   await page.locator('.jx-factor-methodology').waitFor({ timeout: 180_000 });
   await page.locator('.jx-factor-chart canvas').first().waitFor({ timeout: 30_000 });
   await page.locator('.jx-factor-metrics').first().waitFor({ timeout: 30_000 });
@@ -117,6 +118,8 @@ async function runAndCapture() {
     { locator: page.locator('.jx-factor-methodology'), number: 2 },
   ]);
 
+  await page.keyboard.press('Escape');
+  await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
   await page.locator('.jx-factor-result').evaluate((element) => {
     const chart = element.querySelector('.jx-factor-chart');
     if (chart instanceof HTMLElement) {

@@ -466,9 +466,22 @@ export class ResearchStore extends BaseStore<ResearchSetupParams> {
    */
   public async createDocumentFromPrompt(message: string) {
     const text = message.trim();
-    if (!text || this.documentMutationLoader.loading || this.sending) {
+    if (!text) {
       return;
     }
+
+    await this.createDocument(text);
+  }
+
+  public async createBlankDocument() {
+    await this.createDocument('');
+  }
+
+  private async createDocument(text: string) {
+    if (this.documentMutationLoader.loading || this.sending) {
+      return;
+    }
+
     let document: ResearchDocumentV1;
     try {
       document = await this.documentMutationLoader.run({ kind: 'create' });
@@ -481,18 +494,21 @@ export class ResearchStore extends BaseStore<ResearchSetupParams> {
       this.document = document;
       this.cellDrafts.clear();
       this.reconcileCellDrafts(document);
-      this.chatMessages = [
-        ...document.messages.map(normalizeChatMessage),
-        textMessage('user', text),
-      ];
-      this.sending = true;
+      this.chatMessages = document.messages.map(normalizeChatMessage);
+      if (text) {
+        this.chatMessages.push(textMessage('user', text));
+      }
+      this.sending = !!text;
       this.prompt = '';
       this.agentContextCellIds = [];
       this.runInterrupted = false;
       this.explainingAttemptId = null;
     });
     void this.documentsLoader.run();
-    await this.runAgentTurn(text, document.conversationId);
+
+    if (text) {
+      await this.runAgentTurn(text, document.conversationId);
+    }
   }
 
   private async openBacktestReportDocument(reportId: string) {

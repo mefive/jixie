@@ -44,3 +44,7 @@
   @apply ml-1;
   opacity: 0.78;
 }
+
+.jx-research-agentMessage--user .jx-messageParts-cellContextChip.jx-control-button {
+  @apply border-line bg-hover text-ink hover:border-control hover:bg-selected;
+}

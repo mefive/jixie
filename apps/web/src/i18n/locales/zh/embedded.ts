@@ -34,7 +34,7 @@ export const zhEmbedded = {
     '选择需要引用的数据与口径。引用随问题保存，Agent 会在生成的 Python 中显式读取；选择本身不执行取数。',
   analyses: '分析记录',
   emptyAnalyses: '还没有嵌入式分析',
-  draftOnly: '分析草稿尚未提交运行。可让 Agent 继续完成。',
+  draftOnly: '分析草稿尚未提交运行。可让助手继续编辑。',
   selectedReport: '引用所选报告',
   selectedData: '本轮引用的数据',
   referencesLimit: '每轮最多引用 8 项数据',

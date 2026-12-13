@@ -1,8 +1,8 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { observer } from 'mobx-react';
 import { useTranslation } from 'react-i18next';
-import { Button, Dropdown, Menu, Segmented, Tooltip, type MenuProps } from 'antd';
-import { faBars, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
+import { Button, Dropdown, Menu, Segmented, type MenuProps } from 'antd';
+import { faBars, faCircleUser, faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { Locale } from '@jixie/shared';
 import { authStore } from '@src/store';
@@ -34,9 +34,9 @@ export const TopNav = observer(() => {
   const activeNavigationKey = navigationKey(location.pathname);
   const selectedNavigationKeys = activeNavigationKey ? [activeNavigationKey] : [];
   const navigationItems: MenuProps['items'] = [
-    { key: 'strategy', label: <NavLink to="/strategy">{t('nav.strategy')}</NavLink> },
     { key: 'research', label: <NavLink to="/research">{t('nav.research')}</NavLink> },
     { key: 'factor', label: <NavLink to="/factors">{t('nav.factor')}</NavLink> },
+    { key: 'strategy', label: <NavLink to="/strategy">{t('nav.strategy')}</NavLink> },
     { key: 'valuation', label: <NavLink to="/valuation">{t('nav.valuation')}</NavLink> },
     {
       key: 'help',
@@ -79,14 +79,6 @@ export const TopNav = observer(() => {
       </div>
       <div className="jx-topnav-user">
         <DataHealthStatus />
-        <Tooltip
-          title={revision ? t('deploymentVersion.details', { revision }) : versionLabel}
-          trigger={['hover', 'focus', 'click']}
-        >
-          <Button className="jx-topnav-version" type="text" size="small" aria-label={versionLabel}>
-            <span className="jx-topnav-versionLabel">{versionLabel}</span>
-          </Button>
-        </Tooltip>
         <Segmented
           size="small"
           value={localeStore.locale}
@@ -96,15 +88,42 @@ export const TopNav = observer(() => {
             { label: t('language.en'), value: 'en' },
           ]}
         />
-        <span className="jx-topnav-email">{authStore.user?.email}</span>
-        <Button
-          type="text"
-          icon={<FontAwesomeIcon icon={faRightFromBracket} />}
-          aria-label={t('logout')}
-          onClick={() => void authStore.logout()}
+        <Dropdown
+          trigger={['click']}
+          placement="bottomRight"
+          menu={{
+            items: [
+              {
+                key: 'email',
+                disabled: true,
+                label: <span className="jx-topnav-email">{authStore.user?.email}</span>,
+              },
+              {
+                key: 'version',
+                disabled: true,
+                label: revision ? t('deploymentVersion.details', { revision }) : versionLabel,
+              },
+              { type: 'divider' },
+              {
+                key: 'logout',
+                label: t('logout'),
+                icon: <FontAwesomeIcon icon={faRightFromBracket} />,
+              },
+            ],
+            onClick: ({ key }) => {
+              if (key === 'logout') {
+                void authStore.logout();
+              }
+            },
+          }}
         >
-          <span className="jx-topnav-logoutText">{t('logout')}</span>
-        </Button>
+          <Button
+            type="text"
+            icon={<FontAwesomeIcon icon={faCircleUser} />}
+            title={t('account')}
+            aria-label={t('account')}
+          />
+        </Dropdown>
       </div>
     </header>
   );

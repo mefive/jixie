@@ -4,8 +4,13 @@
   @apply relative flex min-h-0 flex-1 flex-col overflow-hidden bg-card;
 }
 
+.jx-workbench-sideContent {
+  @apply h-full min-w-0;
+}
+
 .jx-workbench-panel {
-  @apply h-full overflow-hidden;
+  @apply h-full min-w-0 overflow-hidden;
+  container-type: inline-size;
 }
 
 .jx-workbench-toolbar {
@@ -16,7 +21,7 @@
 @media (960px <= width < 1280px) {
   .jx-workbench .jx-workbench-agent {
     @apply absolute bottom-0 left-0 border-r border-line;
-    top: calc(var(--jx-toolbar) + 1px);
+    top: 0;
     z-index: 3;
     width: 440px;
     box-shadow: var(--jx-overlay-shadow);
@@ -25,7 +30,7 @@
 
   .jx-workbench-mask {
     @apply absolute inset-x-0 bottom-0 cursor-default border-0 p-0;
-    top: calc(var(--jx-toolbar) + 1px);
+    top: 0;
     z-index: 2;
     background: rgb(0 0 0 / 24%);
   }
@@ -34,5 +39,61 @@
 @keyframes jx-workbench-open {
   from {
     transform: translateX(-100%);
+  }
+}
+
+.jx-workbench-heading {
+  @apply flex flex-wrap items-center justify-between gap-x-4 gap-y-3;
+}
+
+.jx-workbench-title {
+  @apply flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1;
+}
+
+.jx-workbench-title h1 {
+  @apply m-0 text-section font-semibold text-ink;
+  overflow-wrap: anywhere;
+}
+
+.jx-workbench-title > span {
+  @apply inline-flex items-center gap-1 text-sm text-secondary;
+}
+
+.jx-workbench-actions,
+.jx-workbench-meta {
+  @apply flex min-w-0 flex-wrap items-center gap-2;
+}
+
+.jx-workbench-meta {
+  @apply w-full gap-x-4 text-sm text-secondary;
+}
+
+.jx-workbench-summary {
+  @apply min-w-0 cursor-pointer text-left underline-offset-4 hover:underline;
+  overflow-wrap: anywhere;
+}
+
+.jx-workbench-links {
+  @apply flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line pt-3;
+}
+
+.jx-workbench-link {
+  @apply cursor-pointer text-left text-sm text-secondary underline underline-offset-4 hover:text-ink;
+  align-self: flex-start;
+}
+
+.jx-workbench-log {
+  @apply flex h-full min-h-0 flex-col;
+}
+
+@container (width >= 840px) {
+  .jx-workbench-title h1 {
+    @apply text-page;
+  }
+}
+
+@media (width < 600px) {
+  .jx-workbench-links {
+    @apply gap-y-0;
   }
 }

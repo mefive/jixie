@@ -2,6 +2,9 @@ import type { zhStrategy } from '../zh/strategy';
 
 // English mirror of zhStrategy (structurally identical — enforced by typeof).
 export const enStrategy: typeof zhStrategy = {
+  assistant: 'Assistant',
+  reportReady: 'Report ready',
+  moreMetrics: 'More metrics and trading costs',
   // New-strategy hero + prompt block
   factorStarterPrompt:
     'Design a strategy using the published factor “{{name}}” (immutable key: {{key}}). Explain the universe, rebalance schedule, portfolio construction, and risk controls before generating backtestable code; use this key directly in both factors and ctx.factor.',
@@ -10,15 +13,14 @@ export const enStrategy: typeof zhStrategy = {
   factorPanelStarterPrompt:
     'Design a multi-asset ETF rotation strategy using the published cross-asset panel factor “{{name}}” (immutable key: {{key}}). The research assets are {{assets}}. Put them in an explicit watch list, declare the key in factors, and read comparable scores with ctx.factor(key, ETF) on each common rebalance date. Filter nulls, rank scores, rebalance monthly with ctx.period, and equal-weight the strongest two; hold cash when fewer than two are valid. The report long-short is a research diagnostic, so validate the actual long-only ETF trades in the strategy backtest.',
   heroTitle: 'New strategy',
-  heroHint: 'Describe your strategy in one sentence; the AI writes the code, then you tune it',
-  newModalHint:
-    'Describe your new strategy in one sentence; the AI writes the code, then you tune it',
+  heroHint: 'Describe the selection and rebalancing rules or write the strategy code yourself.',
+  newModalHint: 'Describe a strategy or start with code.',
   recentVisits: 'Recent',
   sendPrompt: 'Send',
   promptPlaceholder:
     'e.g. "Buy the 20 highest-dividend-yield stocks each month, equal weight" or "The 30 CSI 300 names with ROE above 15%, rebalanced monthly"',
   examplesLabel: 'Try:',
-  writeCodeDirectly: 'Or write code directly →',
+  writeCodeDirectly: 'Write code',
   strategyLanguage: 'Strategy language',
   newButton: 'New',
 
@@ -47,7 +49,7 @@ export const enStrategy: typeof zhStrategy = {
   chatPlaceholder:
     'Keep chatting to adjust the strategy, e.g. "add a 5% stop loss" or "switch to weekly rebalancing" — Enter to send',
   chatEmpty:
-    'Tell the Agent what strategy you want, or ask it to edit the current code. Changes are written straight into the editor in the middle.',
+    'Ask about backtest results or request a code change. Review the diff before accepting it.',
   historyEmpty: 'No strategies yet — running a backtest saves one automatically.',
 
   // Run-config header
@@ -56,9 +58,9 @@ export const enStrategy: typeof zhStrategy = {
   runCapital: 'Capital',
   runSlippageBps: 'Base slippage',
   runImpactCoef: 'Impact coefficient',
-  runSummary: '{{start}} — {{end}} · {{capital}} × 10k',
-  runParameters: 'Run parameters',
-  runEditParameters: 'Edit run parameters',
+  runSummary: '{{start}} to {{end}} · Initial capital {{capital}} × 10,000 CNY',
+  runParameters: 'Backtest settings',
+  runEditParameters: 'Backtest settings',
   unitWan: 'w',
   runBacktest: 'Run backtest',
   runDisabledHint: 'Change the strategy to re-run',
@@ -75,14 +77,14 @@ export const enStrategy: typeof zhStrategy = {
   pythonRuntimeHint: 'Stock / ETF preview',
 
   // Result overview
-  runningCalc: 'Running backtest… live logs in the "Logs" panel below',
+  runningCalc: 'Running backtest',
   runFailed: 'Backtest failed: {{error}}',
-  resultEmpty: 'Write a strategy on the left, then click "Run backtest" to see equity and metrics.',
+  resultEmpty: 'Write the strategy, check the settings and select Run backtest.',
   loadingChart: 'Loading chart…',
 
   // Metrics (Sharpe / Calmar stay untranslated)
-  metricAnnReturn: 'Ann. return',
-  metricTotalReturn: 'Total return',
+  metricAnnReturn: 'Net annualized return',
+  metricTotalReturn: 'Net cumulative return',
   metricExcessReturn: 'Excess return',
   metricInfoRatio: 'Info ratio',
   metricMaxDrawdown: 'Max drawdown',
@@ -176,13 +178,12 @@ export const enStrategy: typeof zhStrategy = {
   drawdownTrough: 'Trough',
   drawdownRecovery: 'Recovery',
   drawdownNotRecovered: 'Not recovered',
-  drawdownPeriod: 'Peak {{peak}} → trough {{trough}} → {{recovery}}',
 
   // Log dock
   logStarting: 'Starting the backtest process…',
   queuePosition: 'Queued — position {{position}}',
   logEmpty: 'Run a strategy to see logs here (system progress + your console output)',
-  logTab: 'Logs',
+  logTab: 'Run log',
 
   // Result tabs
   tabOverview: 'Overview',
@@ -192,7 +193,7 @@ export const enStrategy: typeof zhStrategy = {
   resultNeedsRerun:
     'Code or settings changed. The result below belongs to the previous run. Run the backtest again.',
   resultSettings: 'Result: {{start}} — {{end}} · initial capital {{capital}}',
-  openResultResearch: 'Analyze result in Research',
+  openResultResearch: 'Reference in research',
   scanNeedsRerun: 'Code or settings changed. Run the scan again.',
   scanTab: 'Parameter scan',
   scanAction: 'Parameter scan',

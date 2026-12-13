@@ -43,7 +43,7 @@ async function openRawEarningsYieldReport() {
   await page.locator('.jx-factor-agent').getByRole('tab', { name: '因子库' }).click();
   await page.locator('.jx-factor-libItem', { hasText: '盈利收益率' }).click();
   await page.locator('.jx-factor-presetBar').waitFor({ timeout: 20_000 });
-  await page.locator('.jx-factor-paramSummary').waitFor({ timeout: 20_000 });
+  await page.locator('.jx-workbench-summary').waitFor({ timeout: 20_000 });
 
   const rawReportId = await page.evaluate(async () => {
     const response = await fetch('/api/app/factors/analysis-reports?factor=ep');
@@ -79,12 +79,12 @@ async function captureDecilesAndRankIc() {
   const firstMetrics = page.locator('.jx-factor-metrics').first();
   await firstMetrics.evaluate((element) => element.scrollIntoView({ block: 'center' }));
   await page.waitForTimeout(300);
-  const metricCards = firstMetrics.locator('.jx-factor-metric');
+  const metricCards = page.locator('.jx-factor-section .jx-factor-metric');
   await annotatedScreenshot(page, `${OUTPUT}factor-rank-ic-01.png`, [
-    { locator: metricCards.nth(0), number: 1 },
-    { locator: metricCards.nth(1), number: 2 },
-    { locator: metricCards.nth(2), number: 3 },
-    { locator: metricCards.nth(6), number: 4 },
+    { locator: firstMetrics.locator('.jx-factor-metric').first(), number: 1 },
+    { locator: metricCards.nth(0), number: 2 },
+    { locator: metricCards.nth(1), number: 3 },
+    { locator: metricCards.last(), number: 4 },
   ]);
 
   const decayTitle = page.locator('.jx-factor-sectionTitle', { hasText: 'IC 衰减' });
@@ -98,7 +98,7 @@ async function captureDecilesAndRankIc() {
 }
 
 async function captureCosts() {
-  await page.getByRole('button', { name: '更多设置' }).click();
+  await page.getByRole('button', { name: '分析设置' }).click();
   const popover = page.locator('.jx-factor-paramPopover:visible');
   await popover.waitFor();
   await popover.locator('.jx-factor-paramPopoverBody').evaluate((element) => {
@@ -118,7 +118,7 @@ async function captureCosts() {
     { locator: costFields.nth(1), number: 3 },
     { locator: costFields.nth(2), number: 4 },
   ]);
-  await page.getByRole('button', { name: '更多设置' }).click();
+  await page.keyboard.press('Escape');
   await popover.waitFor({ state: 'hidden' });
 
   const costTitle = page.locator('.jx-factor-sectionTitle', {
@@ -130,12 +130,12 @@ async function captureCosts() {
     { locator: costTitle, number: 1 },
     { locator: page.locator('.jx-factor-chart').nth(1), number: 2 },
     { locator: page.locator('.jx-factor-chartCap').nth(1), number: 3 },
-    { locator: page.locator('.jx-factor-metrics').nth(1), number: 4 },
+    { locator: page.locator('.jx-factor-metrics').last(), number: 4 },
   ]);
 }
 
 async function runNeutralizedAnalysis() {
-  await page.getByRole('button', { name: '更多设置' }).click();
+  await page.getByRole('button', { name: '分析设置' }).click();
   const popover = page.locator('.jx-factor-paramPopover:visible');
   await popover.waitFor();
   await popover.locator('.jx-factor-paramPopoverBody').evaluate((element) => {
@@ -149,23 +149,23 @@ async function runNeutralizedAnalysis() {
     hasText: '市值',
   });
   await sizeOption.click();
-  await neutralField.getByText('市值', { exact: true }).waitFor();
+  await neutralField.getByText('市值中性化', { exact: true }).waitFor();
   await page.locator('.jx-factor-reportWarning').waitFor();
   await annotatedScreenshot(page, `${OUTPUT}factor-neutralization-setting-01.png`, [
     { locator: neutralField, number: 1 },
-    { locator: popover.getByRole('button', { name: '重新运行' }), number: 2 },
+    { locator: page.getByRole('dialog').getByRole('button', { name: '重新分析' }), number: 2 },
   ]);
-  await page.getByRole('button', { name: '更多设置' }).click();
+  await page.keyboard.press('Escape');
   await popover.waitFor({ state: 'hidden' });
 
   await runCurrentDraft();
-  await page.locator('.jx-factor-paramSummary', { hasText: '市值' }).waitFor();
+  await page.locator('.jx-workbench-summary', { hasText: '市值' }).waitFor();
   await page.locator('.jx-factor-result').evaluate((element) => {
     element.scrollTop = 0;
   });
   await page.waitForTimeout(300);
   await annotatedScreenshot(page, `${OUTPUT}factor-neutralization-result-01.png`, [
-    { locator: page.locator('.jx-factor-paramSummary'), number: 1 },
+    { locator: page.locator('.jx-workbench-summary'), number: 1 },
     { locator: page.locator('.jx-factor-resultHead'), number: 2 },
     { locator: page.locator('.jx-factor-chart').first(), number: 3 },
   ]);
@@ -187,7 +187,7 @@ async function runCurrentDraft() {
 }
 
 async function waitForReport() {
-  await page.locator('.jx-factor-methodology').waitFor({ timeout: 180_000 });
+  await page.getByTestId('factor-methodology').waitFor({ timeout: 180_000 });
   await page.locator('.jx-factor-chart canvas').first().waitFor({ timeout: 30_000 });
   await page.locator('.jx-factor-metrics').first().waitFor({ timeout: 30_000 });
   await page.locator('.jx-factor-sectionTitle', { hasText: '多空净值' }).waitFor();

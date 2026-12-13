@@ -17,13 +17,36 @@ export function ResearchOutputs({
   if (outputs.length === 0) {
     return null;
   }
-  return (
-    <div className="jx-research-outputs">
-      {outputs.map((output, index) => (
-        <ResearchOutput key={index} output={output} compact={compact} />
-      ))}
-    </div>
-  );
+
+  // 只组合相邻的图表和统计表，保持代码输出顺序，长表独占一行。
+  // Pair adjacent charts and short tables without reordering output or constraining large tables.
+  const blocks = [];
+
+  for (let index = 0; index < outputs.length; index++) {
+    const output = outputs[index];
+    const next = outputs[index + 1];
+
+    if (
+      !compact &&
+      output.type === 'chart' &&
+      next?.type === 'table' &&
+      next.columns.length <= 6 &&
+      next.rows.length <= 10
+    ) {
+      blocks.push(
+        <div className="jx-research-outputPair" key={index}>
+          <ResearchOutput output={output} compact={false} />
+          <ResearchOutput output={next} compact />
+        </div>,
+      );
+      index++;
+      continue;
+    }
+
+    blocks.push(<ResearchOutput key={index} output={output} compact={compact} />);
+  }
+
+  return <div className="jx-research-outputs">{blocks}</div>;
 }
 
 /**

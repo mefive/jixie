@@ -73,11 +73,11 @@ try {
         },
         marks: [
           '.jx-strategy-runPanelField:nth-of-type(1)',
-          '.jx-strategy-runPanelField:nth-of-type(4)',
-          '.jx-strategy-runPanelField:nth-of-type(5)',
           '.jx-strategy-runPanelField:nth-of-type(2)',
           '.jx-strategy-runPanelField:nth-of-type(3)',
-          '.jx-strategy-runBtn',
+          '.jx-strategy-runPanelField:nth-of-type(4)',
+          '.jx-strategy-runPanelField:nth-of-type(5)',
+          '.jx-strategy-drawerActions .jx-strategy-runBtn',
         ],
       },
       {

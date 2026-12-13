@@ -1,7 +1,7 @@
 @reference '../styles/index.css';
 
 .jx-dataHealth-trigger {
-  @apply inline-flex items-center gap-1;
+  @apply inline-flex items-center gap-1 text-xs text-secondary;
 }
 
 .jx-dataHealth-content {

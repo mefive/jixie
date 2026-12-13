@@ -22,7 +22,7 @@ try {
   await page.goto(`${BASE}/research`, { waitUntil: 'domcontentloaded' });
   await page.getByText(fixture.title, { exact: true }).first().click();
   await page.getByTestId('research-document').waitFor({ timeout: 30_000 });
-  await page.getByRole('button', { name: '隐藏 Agent' }).click();
+  await page.getByRole('button', { name: '收起研究助手' }).click();
 
   const cell = page.locator(`[data-cell-id="${fixture.pythonCellId}"]`);
   const editor = cell.locator('.monaco-editor');

@@ -118,11 +118,19 @@ try {
     });
     try {
       await page.goto(`${base}/factors?factor=ep&report=${ready.sessions[locale].reportIds[0]}`);
+      await page.locator('.jx-factor-overview').waitFor();
+      if (!english) {
+        await referenceSelectedReport(page, base, ready.sessions[locale].reportIds[0]);
+      }
+      await page.getByTestId('workbench-toggle-code').click();
       const composer = page.locator('.jx-factor-chatBox');
       await composer.fill(copy.question);
       await composer.press('Enter');
       const card = page.getByTestId('embedded-analysis-card');
-      await card.getByTestId('research-table-output').getByText('0.108', { exact: true }).waitFor();
+      await card
+        .getByTestId('research-table-output')
+        .getByText('0.1080', { exact: true })
+        .waitFor();
       await card.getByTestId('research-image-output').locator('img').waitFor();
       await card
         .getByTestId('research-image-output')
@@ -130,10 +138,15 @@ try {
         .evaluate((image) => image.decode());
       await page.locator('.jx-agentPending-status').waitFor({ state: 'hidden' });
       await page.reload();
-      await card.getByTestId('research-table-output').getByText('0.108', { exact: true }).waitFor();
+      await page.locator('.jx-factor-overview').waitFor();
+      await page.getByTestId('workbench-toggle-code').click();
+      await card
+        .getByTestId('research-table-output')
+        .getByText('0.1080', { exact: true })
+        .waitFor();
       assert.equal(await card.count(), 1, 'Refreshing must restore exactly one original card');
       await page.locator('.jx-factor-editor .monaco-editor').waitFor();
-      await assertValueInsideCard(card, '0.108');
+      await assertValueInsideCard(card, '0.1080');
       await page.screenshot({ path: `${screenshots}/embedded-analysis-factor-${locale}.png` });
       await card.getByRole('button', { name: copy.inspect, exact: true }).click();
       const detail = page.getByTestId('embedded-analysis-detail');
@@ -147,7 +160,7 @@ try {
       await editor.getByRole('button', { name: copy.run, exact: true }).click();
       await detail
         .getByTestId('research-table-output')
-        .getByText('0.096', { exact: true })
+        .getByText('0.0960', { exact: true })
         .waitFor();
       await detail
         .locator('.jx-embedded-history')
@@ -183,7 +196,7 @@ try {
       await page
         .locator('.jx-research-document')
         .getByTestId('research-table-output')
-        .getByText('0.096', { exact: true })
+        .getByText('0.0960', { exact: true })
         .waitFor();
       const documentId = new URL(page.url()).searchParams.get('document');
       const response = await context.request.get(
@@ -198,6 +211,8 @@ try {
       await page.screenshot({ path: `${screenshots}/embedded-analysis-research-${locale}.png` });
       // A second report is an explicit source for a normal comparison question.
       await page.goto(`${base}/factors?factor=ep&report=${ready.sessions[locale].reportIds[0]}`);
+      await page.locator('.jx-factor-overview').waitFor();
+      await page.getByTestId('workbench-toggle-code').click();
       await page
         .getByTestId('embedded-analysis-toolbar')
         .getByRole('button', { name: english ? 'Reference data' : '引用数据', exact: true })
@@ -217,7 +232,7 @@ try {
         .getByTestId('embedded-analysis-card')
         .last()
         .getByTestId('research-table-output')
-        .getByText('0.045', { exact: true })
+        .getByText('0.0450', { exact: true })
         .waitFor();
       await page.locator('.jx-agentPending-status').waitFor({ state: 'hidden' });
       assert.equal(await page.getByTestId('embedded-analysis-card').count(), 2);
@@ -225,6 +240,8 @@ try {
       await page.goto(
         `${base}/strategy?id=embeddedstrategy${locale}&report=embedded-backtest-${locale}`,
       );
+      await page.locator('.jx-strategy-overview').waitFor();
+      await page.getByTestId('workbench-assistant').click();
       // 等待页面绑定报告，输入框可能先于异步报告加载变为可编辑。
       // Wait for the page's report binding; the composer can become editable before the report loads.
       await page
@@ -233,8 +250,11 @@ try {
         .waitFor();
       await page.locator('.jx-strategy-chatBox').fill(copy.strategy);
       await page.locator('.jx-strategy-chatBox').press('Enter');
-      await card.getByTestId('research-table-output').getByText('0.1', { exact: true }).waitFor();
-      await assertValueInsideCard(card, '0.1');
+      await card
+        .getByTestId('research-table-output')
+        .getByText('0.1000', { exact: true })
+        .waitFor();
+      await assertValueInsideCard(card, '0.1000');
       await card.getByTestId('research-image-output').locator('img').waitFor();
       await card
         .getByTestId('research-image-output')
@@ -339,4 +359,55 @@ async function assertValueInsideCard(card, value) {
       valueBounds.x + valueBounds.width <= cardBounds.x + cardBounds.width,
     'A small result table must show its value inside the chat card without horizontal scrolling',
   );
+}
+
+// 选择文档前不能写入。引用只追加读取报告的代码，不自动执行。
+// Wait for document selection and append an unexecuted report lookup.
+async function referenceSelectedReport(page, base, reportId) {
+  const research = await page.context().newPage();
+  await research.goto(`${base}/research`);
+  const example = research.locator('.jx-research-example').first();
+
+  await example.click();
+  const draft = await research.locator('.jx-research-landing textarea').inputValue();
+  assert.equal(draft, await example.innerText());
+  assert.equal(await research.getByTestId('research-document').count(), 0);
+
+  const created = research.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/app/research/documents',
+  );
+  await research.getByRole('button', { name: '新建空白文档' }).click();
+  const document = await (await created).json();
+  await research.getByTestId('research-document').waitFor();
+  await research.close();
+
+  await page.getByRole('button', { name: '引用到研究文档', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const insert = dialog.getByRole('button', { name: '添加到文档' });
+
+  assert.equal(await insert.isDisabled(), true);
+  await dialog.getByRole('combobox').click();
+  await page.locator('.jx-control-option').filter({ hasText: document.title }).first().click();
+  const appended = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === `/api/app/research/documents/${document.id}/cells`,
+  );
+  await insert.click();
+
+  const response = await appended;
+  assert.equal(response.status(), 200, await response.text());
+  const updated = await response.json();
+  assert.equal(updated.cells.length, document.cells.length + 1);
+  assert.deepEqual(
+    updated.cells.slice(0, -1).map((cell) => cell.source),
+    document.cells.map((cell) => cell.source),
+  );
+  assert.equal(updated.cells.at(-1).source, `ep_report = results.factor_report("${reportId}")`);
+  assert.equal(updated.cells.at(-1).status, 'idle');
+  await dialog.getByText('打开研究文档', { exact: true }).waitFor();
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
 }

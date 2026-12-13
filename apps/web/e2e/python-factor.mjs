@@ -154,8 +154,12 @@ try {
     `${BASE}/factors?factor=${encodeURIComponent(factorId)}&report=${encodeURIComponent(report.id)}`,
     { waitUntil: 'domcontentloaded' },
   );
+  await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
   await page.locator('.jx-factor-methodology').waitFor({ timeout: 30_000 });
+  await page.keyboard.press('Escape');
+  await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
   await page.locator('.jx-factor-chart canvas').first().waitFor({ timeout: 30_000 });
+  await page.getByTestId('workbench-toggle-code').click();
   await page.getByText('Python · py-v1', { exact: true }).waitFor();
   await page
     .locator('.jx-factor-code .view-lines')

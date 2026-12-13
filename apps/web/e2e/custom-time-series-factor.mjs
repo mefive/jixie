@@ -76,6 +76,8 @@ try {
   }
 
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.getByTestId('time-series-report').waitFor();
+  await page.getByTestId('workbench-toggle-code').click();
   await page.getByText('自定义时间序列定义，创建后研究协议不可更改').waitFor();
   await page.getByText('国债 ETF', { exact: true }).waitFor({ timeout: 30_000 });
   await page.locator('.jx-factor-code .monaco-editor').waitFor({ timeout: 30_000 });

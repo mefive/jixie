@@ -32,8 +32,8 @@ try {
   }
 
   await page.goto(`${BASE}/factors?factor=ep`, { waitUntil: 'domcontentloaded' });
-  await page.locator('.jx-factor-paramSummary').waitFor({ timeout: 15_000 });
-  await page.getByRole('button', { name: '更多设置' }).click();
+  await page.locator('.jx-workbench-summary').waitFor({ timeout: 15_000 });
+  await page.getByRole('button', { name: '分析设置' }).click();
   const popover = page.locator('.jx-factor-paramPopover:visible');
   await popover.waitFor();
 
@@ -50,13 +50,14 @@ try {
   for (const label of ['市值分层', '流动性分层']) {
     await popover.getByRole('checkbox', { name: label }).check();
   }
-  await page.keyboard.press('Escape');
   for (const dropdown of await page.locator('.ant-select-dropdown').all()) {
     await dropdown.waitFor({ state: 'hidden' });
   }
   await popover.locator('.jx-factor-diagnosticChoices').waitFor();
   for (const expected of ['沪深 300']) {
-    await page.locator('.jx-factor-paramSummary', { hasText: expected }).waitFor();
+    await page
+      .locator('.jx-workbench-summary, .jx-factor-draftSummary', { hasText: expected })
+      .waitFor();
   }
   await page.screenshot({ path: `${SHOTS}7p-factor-evaluation-scope-settings.png` });
 
@@ -200,9 +201,11 @@ try {
   await page.goto(`${BASE}/factors?factor=ep&report=${encodeURIComponent(run.body.reportId)}`, {
     waitUntil: 'domcontentloaded',
   });
+  await page.getByTestId('factor-methodology').click();
   await page.locator('.jx-factor-methodology', { hasText: '沪深 300' }).waitFor({
     timeout: 30_000,
   });
+  await page.keyboard.press('Escape');
   const diagnostics = page.locator('.jx-factor-diagnostics');
   await diagnostics.waitFor();
   for (const expected of ['市值分层', '流动性分层']) {

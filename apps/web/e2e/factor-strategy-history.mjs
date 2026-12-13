@@ -160,6 +160,8 @@ try {
         );
       }
       await page.goto(`${BASE}/strategy?id=${strategyId}`, { waitUntil: 'domcontentloaded' });
+      await page.locator('.jx-strategy-overview').waitFor();
+      await page.getByTestId('workbench-toggle-code').click();
       await page.locator('.jx-strategy-code .monaco-editor').waitFor({ timeout: 30_000 });
       await page.locator('.jx-strategy-metricValue').first().waitFor({ timeout: 30_000 });
       await page.locator('.jx-strategy-result canvas').first().waitFor({ timeout: 30_000 });

@@ -1,6 +1,7 @@
 import type { zhValuation } from '../zh/valuation';
 
 export const enValuation: typeof zhValuation = {
+  pageTitle: 'Index valuation',
   selectIndex: 'Index',
   updated: 'Data through {{date}}',
   loading: 'Loading latest data',
@@ -12,7 +13,7 @@ export const enValuation: typeof zhValuation = {
   high: 'High',
   chartTitle: '{{index}} valuation history',
   chartSubtitle:
-    'The dark line is the valuation metric and the light line is the index close. Drag the slider to zoom.',
+    'The solid line shows the valuation metric and the dashed line shows the index close. Drag the slider to adjust the date range.',
   indexClose: 'Index close',
   closeAxis: '{{index}} level',
   methodLabel: 'Method',

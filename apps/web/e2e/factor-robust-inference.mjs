@@ -127,6 +127,7 @@ try {
   await page.goto(`${BASE}/factors?factor=ep&report=${encodeURIComponent(run.body.reportId)}`, {
     waitUntil: 'domcontentloaded',
   });
+  await page.getByTestId('factor-robust').click();
   const card = page.getByTestId('factor-robust-inference');
   await card.waitFor({ timeout: 30_000 });
   for (const expected of [

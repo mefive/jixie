@@ -107,7 +107,7 @@
   height: 100%;
 }
 
-/* —— left column: Agent panel (chat + run-config | History) —— */
+/* 助手与策略记录。Assistant and strategy history. */
 .jx-strategy-agent {
   @apply flex flex-col overflow-hidden bg-bg;
   height: 100%;
@@ -132,7 +132,6 @@
   height: 100%;
 }
 
-/* Agent tab: sticky run-config header, scrollable log, bottom input */
 .jx-strategy-chat {
   @apply flex flex-1 flex-col overflow-hidden;
 }
@@ -146,50 +145,24 @@
   @apply text-sm;
 }
 
-/* Compact result header: current run parameters stay readable; editing moves into a popover. */
 .jx-strategy-runConfig {
-  @apply flex items-center gap-2 border-b border-line;
-  flex: none;
-  padding: 8px 12px;
-}
-
-.jx-strategy-runSummary {
-  @apply flex-1 truncate text-ink;
-  min-width: 0;
-  @apply text-xs;
-  font-variant-numeric: tabular-nums;
-}
-
-.jx-strategy-runLabel {
-  @apply text-xs text-muted;
-  flex: none;
-}
-
-.jx-strategy-runBtn {
-  flex: none;
-}
-
-.jx-strategy-runEditBtn {
-  flex: none;
-  width: var(--jx-controlHeight);
+  @apply shrink-0 pb-2;
 }
 
 .jx-strategy-runPanel {
   @apply flex flex-col gap-3;
-  width: 286px;
-}
-
-.jx-strategy-runPanelTitle {
-  @apply font-medium text-ink;
-  @apply text-xs;
 }
 
 .jx-strategy-runPanelField {
-  @apply flex items-center justify-between gap-3;
+  @apply flex min-w-0 flex-col gap-1;
 }
 
 .jx-strategy-runPanelControl {
-  width: 190px;
+  width: 100%;
+}
+
+.jx-strategy-drawerActions {
+  @apply flex flex-wrap items-center justify-end gap-3 text-sm text-muted;
 }
 
 .jx-strategy-chatLog {
@@ -226,9 +199,12 @@
   @apply text-muted;
 }
 
-/* Cursor-style composer: the box border lives on the container; the textarea inside is borderless (so
-   no heavy antd focus ring / shadow). Stays multi-row. Enter sends — no button. */
+.jx-strategy-send {
+  @apply self-end;
+}
+
 .jx-strategy-chatInput {
+  @apply flex flex-col gap-2;
   @apply rounded-lg border border-control bg-card;
   padding: 4px 8px;
   margin-top: 8px;
@@ -272,10 +248,28 @@
 
 /* —— Results-overview tab content (scrolls; horizontal padding comes from the tabs container) —— */
 .jx-strategy-result {
-  @apply flex flex-col gap-6;
-  @apply overflow-auto;
-  height: 100%;
-  padding: 8px 2px 16px;
+  @apply flex min-w-0 flex-col gap-4;
+}
+
+.jx-strategy-running {
+  height: min(480px, 60vh);
+}
+
+.jx-strategy-overview,
+.jx-strategy-moreMetrics {
+  @apply flex min-w-0 flex-col gap-5 rounded-lg border border-line bg-card p-4;
+}
+
+.jx-strategy-moreMetrics summary {
+  @apply cursor-pointer text-sm font-semibold text-ink;
+}
+
+.jx-strategy-moreMetrics .jx-strategy-metrics {
+  @apply mt-4;
+}
+
+.jx-strategy-moreMetrics .jx-strategy-metricValue {
+  @apply text-sm;
 }
 
 .jx-strategy-placeholder {
@@ -301,44 +295,45 @@
 
 /* —— right column: Results-overview / Trade-detail tabs (no vertical split) —— */
 .jx-strategy-resultTabs {
-  @apply flex flex-col overflow-hidden bg-card;
-  height: 100%;
+  @apply h-full overflow-auto bg-bg;
 }
 
-/* the Tabs root fills; the active tabpane stretches so ResultPanel scrolls / TradeDetail fills (§8
-   exception). Only the ACTIVE pane fills — styling every tabpane would override antd's display:none on
-   hidden panes and stack them. */
+.jx-strategy-reportContent {
+  @apply mx-auto flex min-h-full flex-col p-4;
+  max-width: 1440px;
+}
+
 .jx-strategy-resultTabsInner {
-  @apply flex flex-1 flex-col overflow-hidden;
-  padding: 0 12px;
+  @apply flex min-w-0 flex-1 flex-col;
 }
 
-.jx-strategy-resultTabsInner .ant-tabs-content-holder {
-  @apply flex-1 overflow-hidden;
-}
-
-.jx-strategy-resultTabsInner .ant-tabs-content {
-  height: 100%;
-}
-
-.jx-strategy-resultTabsInner .ant-tabs-tabpane-active {
-  @apply flex flex-col;
-  height: 100%;
-}
-
-/* Trade-detail tab — TradeDetail fills; its summary, filters, and ledger live in trade-detail.css. */
 .jx-strategy-tradesTab {
-  @apply flex flex-1 flex-col overflow-hidden;
-  padding: 6px 0 10px;
+  @apply flex min-h-0 flex-col;
+  height: max(480px, 65vh);
 }
 
 .jx-strategy-metrics {
-  @apply grid gap-3;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+  @apply grid grid-cols-4 gap-4;
+}
+
+@container (width >= 980px) {
+  .jx-strategy-reportContent {
+    padding: 24px 32px;
+  }
+
+  .jx-strategy-overview {
+    padding: 24px;
+  }
+}
+
+@container (width < 720px) {
+  .jx-strategy-metrics {
+    @apply grid-cols-2;
+  }
 }
 
 .jx-strategy-allocation {
-  @apply flex flex-col rounded-lg border border-line bg-bg;
+  @apply flex flex-col rounded-lg border border-line bg-card;
   padding: 14px;
 }
 
@@ -416,7 +411,7 @@
 }
 
 .jx-strategy-factorDependencies {
-  @apply flex flex-col gap-2 rounded-lg border border-line bg-bg;
+  @apply flex flex-col gap-2 rounded-lg border border-line bg-card;
   padding: 12px 14px;
 }
 
@@ -453,7 +448,7 @@
 }
 
 .jx-strategy-metric {
-  @apply flex min-w-0 flex-col gap-1 rounded-lg border border-line bg-card p-3;
+  @apply flex min-w-0 flex-col gap-1;
 }
 
 .jx-strategy-metricLabel {
@@ -474,16 +469,11 @@
 }
 
 .jx-strategy-performance {
-  @apply flex flex-1 flex-col;
-  min-height: 360px;
+  @apply flex min-w-0 flex-col gap-2 border-t border-line pt-4;
 }
 
 .jx-strategy-performanceHead {
   @apply flex flex-wrap items-center justify-between gap-2;
-}
-
-.jx-strategy-benchmarkFilter {
-  width: var(--jx-controlHeight);
 }
 
 .jx-strategy-benchmarkFilter[aria-pressed='true'] {
@@ -515,13 +505,16 @@
 }
 
 .jx-strategy-performanceMeta {
-  @apply truncate text-muted;
-  @apply text-xs;
+  @apply flex min-w-0 flex-wrap gap-x-4 gap-y-1;
+  @apply text-xs text-secondary;
+}
+
+.jx-strategy-performanceMeta > span {
+  @apply inline-flex items-center gap-1 whitespace-nowrap;
 }
 
 .jx-strategy-chart {
-  @apply flex-1;
-  min-height: 320px;
+  height: clamp(280px, 36vh, 420px);
 }
 
 @media (max-width: 900px) {
@@ -550,30 +543,15 @@
   word-break: break-word;
 }
 
-.jx-strategy-currentResult {
-  @apply flex justify-end px-3;
-}
-
-.jx-strategy-resultSettings {
-  @apply text-xs text-muted;
-}
-
-@media (width < 960px) {
-  .jx-strategy-metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (width < 600px) {
   .jx-strategy-codeToolbar,
-  .jx-strategy-runConfig,
   .jx-strategy-heroLinks,
   .jx-strategy-newLanguage {
     @apply flex-wrap;
   }
 
-  .jx-strategy-runSummary {
-    @apply basis-full;
+  .jx-strategy-reportContent {
+    @apply p-3;
   }
 
   .jx-strategy-hero {

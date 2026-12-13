@@ -111,6 +111,7 @@
 }
 
 .jx-factor-chatInput {
+  @apply flex flex-col gap-2;
   @apply rounded-lg border border-control bg-card;
   padding: 4px 8px;
   margin-top: 8px;
@@ -248,41 +249,84 @@
   padding: 8px 2px 6px;
 }
 
-/* —— right column: sticky analysis params over the scrollable result —— */
+/* 报告标题与内容一同滚动。Keep the report heading in the report scroll area. */
 .jx-factor-resultCol {
-  @apply flex flex-col overflow-hidden bg-card;
-  height: 100%;
+  @apply h-full min-w-0 overflow-hidden bg-bg;
 }
 
 .jx-factor-empty {
-  @apply items-center justify-center text-center text-muted;
-  padding: 24px;
-  @apply text-sm;
-}
-
-.jx-factor-paramBar {
-  @apply flex flex-col gap-2;
-  @apply border-b border-line;
-  padding: 4px 12px;
+  @apply flex flex-col items-center justify-center gap-4 p-6 text-center text-sm text-muted;
 }
 
 .jx-factor-result {
-  @apply flex flex-1 flex-col gap-6 overflow-auto;
-  padding: 16px;
+  @apply mx-auto flex h-full min-w-0 flex-col gap-4 overflow-auto p-4;
+  max-width: 1440px;
 }
 
-.jx-factor-reportWarning {
-  padding: 8px 10px 0;
+.jx-factor-result > * {
+  flex-shrink: 0;
 }
 
-.jx-factor-reportWarning .ant-alert {
-  padding: 4px 12px;
-  @apply text-xs;
+.jx-factor-draftSummary {
+  @apply cursor-pointer text-left text-sm text-secondary hover:underline;
 }
 
-/* params bar (inside .jx-factor-paramBar, which supplies the container border) */
-.jx-factor-params {
-  @apply flex min-w-0 items-center gap-2;
+.jx-factor-send {
+  @apply self-end;
+}
+
+.jx-factor-running {
+  @apply flex flex-col gap-4;
+  height: min(560px, 65vh);
+}
+
+.jx-factor-reference {
+  @apply flex flex-col gap-3;
+}
+
+.jx-factor-limitation {
+  @apply flex flex-wrap items-center gap-x-4 gap-y-2 rounded-md bg-warning-bg px-4 py-3;
+  @apply text-sm text-warning;
+}
+
+.jx-factor-limitation > span {
+  flex: 1 1 180px;
+}
+
+.jx-factor-overview,
+.jx-factor-section {
+  @apply grid min-w-0 gap-6 rounded-lg border border-line bg-card p-4;
+}
+
+.jx-factor-overviewBody {
+  @apply flex min-w-0 flex-col justify-center gap-6;
+}
+
+.jx-factor-distribution {
+  @apply min-w-0;
+}
+
+.jx-factor-distribution .jx-factor-chart {
+  height: 184px;
+}
+
+.jx-factor-distribution h2 {
+  @apply m-0 text-sm font-semibold text-ink;
+}
+
+@container (width >= 980px) {
+  .jx-factor-overview {
+    grid-template-columns: 1.2fr 1fr;
+    padding: 24px;
+  }
+
+  .jx-factor-distribution {
+    @apply border-l border-line pl-6;
+  }
+
+  .jx-factor-result {
+    padding: 24px 32px;
+  }
 }
 
 .jx-factor-paramLabel {
@@ -290,7 +334,7 @@
 }
 
 .jx-factor-paramField {
-  @apply flex min-w-0 flex-col items-stretch gap-1 whitespace-nowrap;
+  @apply flex min-w-0 flex-col items-stretch gap-1;
 }
 
 .jx-factor-dateRange {
@@ -301,32 +345,12 @@
   width: 100%;
 }
 
-.jx-factor-paramActions {
-  @apply flex flex-none items-center gap-2;
-}
-
-.jx-factor-runButton {
-  width: 96px;
-}
-
-.jx-factor-paramSummary {
-  @apply min-w-0 flex-1 truncate text-sm text-ink;
-}
-
 .jx-factor-paramPopover {
-  @apply flex flex-col overflow-hidden;
-  width: min(380px, calc(100vw - 32px));
-  max-height: min(720px, 82vh);
-}
-
-.jx-factor-paramPopoverTitle {
-  @apply font-semibold text-ink;
-  padding: 16px 16px 10px;
+  @apply flex min-w-0 flex-col;
 }
 
 .jx-factor-paramPopoverBody {
-  overflow-y: auto;
-  padding: 0 16px;
+  @apply min-w-0;
 }
 
 .jx-factor-paramPopoverBody .jx-factor-paramField {
@@ -360,9 +384,7 @@
 }
 
 .jx-factor-paramPopoverActions {
-  @apply flex items-center justify-end gap-2 border-t border-line bg-chip;
-  padding: 10px 16px;
-  border-radius: 0 0 8px 8px;
+  @apply flex flex-wrap items-center justify-end gap-2;
 }
 
 /* immutable report history */
@@ -437,20 +459,7 @@
 
 /* result */
 .jx-factor-resultHead {
-  @apply flex items-center justify-between gap-3;
-}
-
-.jx-factor-sample {
-  @apply text-muted;
-  @apply text-xs;
-}
-
-.jx-factor-dir {
-  @apply rounded-md bg-hover text-secondary;
-  flex: none;
-  padding: 4px 12px;
-  @apply text-xs;
-  font-weight: 600;
+  @apply flex flex-wrap items-center justify-between gap-3;
 }
 
 .jx-factor-chart {
@@ -469,12 +478,12 @@
 }
 
 .jx-factor-metrics {
-  @apply grid gap-3;
-  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  @apply grid gap-x-4 gap-y-5;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
 }
 
 .jx-factor-methodology {
-  @apply flex flex-col gap-3 rounded-lg border border-line bg-chip;
+  @apply flex flex-col gap-3;
   padding: 12px;
 }
 
@@ -514,7 +523,7 @@
 }
 
 .jx-factor-publication {
-  @apply flex flex-col gap-3 rounded-lg border border-line bg-bg;
+  @apply flex flex-col gap-3 rounded-lg border border-line bg-card;
   padding: 12px;
 }
 
@@ -577,7 +586,7 @@
 }
 
 .jx-factor-publicationItem {
-  @apply flex flex-col gap-2 rounded border border-line bg-chip;
+  @apply flex flex-col gap-2 rounded border border-line bg-card;
   padding: 10px;
 }
 
@@ -646,7 +655,7 @@
 }
 
 .jx-factor-robust {
-  @apply flex flex-col gap-2 rounded-lg border border-line bg-bg;
+  @apply flex flex-col gap-2 rounded-lg border border-line bg-card;
   padding: 12px;
 }
 
@@ -681,7 +690,7 @@
 }
 
 .jx-factor-metric {
-  @apply flex min-w-0 flex-col gap-1 rounded-lg border border-line bg-card p-3;
+  @apply flex min-w-0 flex-col gap-1;
 }
 
 .jx-factor-metricLabel {
@@ -689,8 +698,20 @@
 }
 
 .jx-factor-metricValue {
-  @apply text-metric font-semibold text-ink;
+  @apply text-section font-semibold text-ink;
   overflow-wrap: anywhere;
+}
+
+.jx-factor-metrics--primary .jx-factor-metricValue {
+  @apply text-metric;
+}
+
+.jx-factor-metrics--primary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.jx-factor-metrics--primary .jx-factor-metricLabel {
+  @apply text-sm;
 }
 
 .jx-factor-metricValue--up {
@@ -739,7 +760,7 @@
 }
 
 .jx-factor-timeReport {
-  @apply flex flex-col gap-4;
+  @apply flex flex-col gap-5 rounded-lg border border-line bg-card p-4;
 }
 
 .jx-factor-timeAudit {
@@ -786,8 +807,9 @@
   @apply mt-0.5 text-sm text-ink;
 }
 
-@media (width < 960px) {
-  .jx-factor-metrics {
+@container (width < 560px) {
+  .jx-factor-metrics,
+  .jx-factor-timeAudit {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -803,8 +825,6 @@
 }
 
 @media (width < 600px) {
-  .jx-factor-params,
-  .jx-factor-paramActions,
   .jx-factor-keyBar,
   .jx-factor-presetBar,
   .jx-factor-publicationHead,
@@ -812,8 +832,8 @@
     @apply flex-wrap;
   }
 
-  .jx-factor-paramSummary {
-    @apply basis-full;
+  .jx-factor-result {
+    @apply gap-3 p-3;
   }
 
   .jx-factor-timeAssetMetrics {

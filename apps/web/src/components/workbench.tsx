@@ -1,5 +1,5 @@
 import { Button, Segmented, Splitter } from 'antd';
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import './workbench.css';
 
@@ -7,31 +7,48 @@ interface WorkbenchProps {
   className: string;
   agent: ReactNode;
   editor: ReactNode;
-  report: ReactNode;
+  report: (controls: ReactNode) => ReactNode;
+  hasReport: boolean;
+  identity: string;
+  initialPanel: 'editor' | 'agent';
 }
 
+type View = 'split' | 'report' | 'discussion';
+
 /**
- * 切换屏宽和面板时保留三个子树，避免丢失编辑器选区、对话草稿和报告滚动位置。
+ * 首次打开报告时占满内容区。切换视图只改变分栏宽度，保留编辑器、草稿和滚动位置。
  *
- * Keep all three panels mounted across breakpoints to retain editor selection, drafts and scroll.
+ * Open reports at full width. Resize mounted panels to preserve editors, drafts and scroll.
  */
-export function Workbench({ className, agent, editor, report }: WorkbenchProps) {
+export function Workbench({
+  className,
+  agent,
+  editor,
+  report,
+  hasReport,
+  identity,
+  initialPanel,
+}: WorkbenchProps) {
   const { t } = useTranslation('common');
   const width = useSyncExternalStore(subscribeToResize, () => document.documentElement.clientWidth);
   const narrow = width < 960;
   const wide = width >= 1280;
-  const [panel, setPanel] = useState('report');
-  const [agentOpen, setAgentOpen] = useState(false);
-  const [agentSize, setAgentSize] = useState(340);
-  const [editorFraction, setEditorFraction] = useState(0.5);
+  const [mobile, setMobile] = useState<{ identity: string; panel: string }>();
+  const defaultPanel = identity ? 'report' : initialPanel;
+  const panel = mobile?.identity === identity ? mobile.panel : defaultPanel;
+  const [choice, setChoice] = useState<{ identity: string; view: View }>();
+  const [agentSize, setAgentSize] = useState(320);
+  const [editorFraction, setEditorFraction] = useState(0.46);
   const trigger = useRef<HTMLButtonElement>(null);
-  const overlay = !narrow && !wide && agentOpen;
-
-  // 拖动后缩小窗口时，先给编辑器和报告预留最小宽度。中屏助手不占分栏宽度。
-  // Reserve both minimum widths after resizing. The medium-screen overlay uses no split space.
-  const sidebar = wide ? Math.min(agentSize, width - 420 - 440) : 0;
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  const defaultView = hasReport ? 'report' : 'split';
+  const view = choice?.identity === identity ? choice.view : defaultView;
+  const discussion = view === 'discussion';
+  const split = view === 'split' || (discussion && !wide && !hasReport);
+  const overlay = !wide && !narrow && discussion;
+  const sidebar = wide && view !== 'report' ? Math.min(agentSize, width - 860) : 0;
   const remaining = width - sidebar;
-  const code = Math.max(420, Math.min(remaining - 440, remaining * editorFraction));
+  const code = split ? Math.max(420, Math.min(remaining - 440, remaining * editorFraction)) : 0;
 
   function panelSize(name: string, pixels: number) {
     if (narrow) {
@@ -45,10 +62,46 @@ export function Workbench({ className, agent, editor, report }: WorkbenchProps) 
   const editorWidth = panelSize('editor', code);
   const reportWidth = panelSize('report', remaining - code);
 
-  function closeAgent() {
-    setAgentOpen(false);
-    trigger.current?.focus();
+  function switchView(next: View) {
+    if (next === 'discussion' && agentSize === 0) {
+      setAgentSize(320);
+    }
+    setChoice({ identity, view: next });
   }
+
+  function closeAgent() {
+    switchView(hasReport ? 'report' : 'split');
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
+
+  useLayoutEffect(() => {
+    if (overlay) {
+      sidebarRef.current?.focus({ preventScroll: true });
+    }
+  }, [overlay]);
+
+  const controls = !narrow && (
+    <>
+      {(!wide || !split || !sidebar) && (
+        <Button
+          ref={trigger}
+          data-testid="workbench-assistant"
+          type="text"
+          aria-expanded={discussion}
+          onClick={() => (discussion ? closeAgent() : switchView('discussion'))}
+        >
+          {t(discussion ? 'workbench.hideAgent' : 'workbench.agent')}
+        </Button>
+      )}
+      <Button
+        data-testid="workbench-toggle-code"
+        aria-expanded={split}
+        onClick={() => switchView(split ? 'report' : 'split')}
+      >
+        {t(split ? 'workbench.expandReport' : 'workbench.showCode')}
+      </Button>
+    </>
+  );
 
   return (
     <section
@@ -59,57 +112,52 @@ export function Workbench({ className, agent, editor, report }: WorkbenchProps) 
         }
       }}
     >
-      {!wide && (
+      {narrow && (
         <div className="jx-workbench-toolbar">
-          {narrow ? (
-            <Segmented
-              block
-              value={panel}
-              onChange={setPanel}
-              options={[
-                { label: t('workbench.report'), value: 'report' },
-                { label: t('workbench.editor'), value: 'editor' },
-                { label: t('workbench.agent'), value: 'agent' },
-              ]}
-            />
-          ) : (
-            <Button
-              ref={trigger}
-              type="text"
-              aria-expanded={overlay}
-              onClick={() => setAgentOpen(!overlay)}
-            >
-              {t(overlay ? 'workbench.hideAgent' : 'workbench.agent')}
-            </Button>
-          )}
+          <Segmented
+            block
+            value={panel}
+            onChange={(value) => setMobile({ identity, panel: value })}
+            options={[
+              { label: t('workbench.report'), value: 'report' },
+              { label: t('workbench.editor'), value: 'editor' },
+              { label: t('workbench.agent'), value: 'agent' },
+            ]}
+          />
         </div>
       )}
       <Splitter
         className={className}
-        onResize={([assistant, editor, report]) => {
+        onResize={([assistant, editorWidth, reportWidth]) => {
           if (wide) {
             setAgentSize(assistant);
           }
 
-          if (!narrow && editor + report > 0) {
-            setEditorFraction(editor / (editor + report));
+          if (!narrow && split && editorWidth + reportWidth > 0) {
+            setEditorFraction(editorWidth / (editorWidth + reportWidth));
           }
         }}
       >
         <Splitter.Panel
-          min={wide ? 240 : 0}
-          max={wide ? 520 : undefined}
-          collapsible={wide}
-          resizable={wide}
+          min={wide && split ? 240 : 0}
+          max={520}
+          collapsible={wide && split}
+          resizable={wide && split}
           size={agentWidth}
           className="jx-workbench-agent"
           style={{ display: agentWidth === '0%' && !overlay ? 'none' : undefined }}
         >
-          {agent}
+          <div
+            ref={sidebarRef}
+            tabIndex={overlay ? -1 : undefined}
+            className="jx-workbench-sideContent"
+          >
+            {agent}
+          </div>
         </Splitter.Panel>
         <Splitter.Panel
-          min={narrow ? 0 : 420}
-          resizable={!narrow}
+          min={narrow || !split ? 0 : 420}
+          resizable={!narrow && split}
           size={editorWidth}
           style={{ display: editorWidth === '0%' ? 'none' : undefined }}
         >
@@ -119,12 +167,12 @@ export function Workbench({ className, agent, editor, report }: WorkbenchProps) 
         </Splitter.Panel>
         <Splitter.Panel
           min={narrow ? 0 : 440}
-          resizable={!narrow}
+          resizable={!narrow && split}
           size={reportWidth}
           style={{ display: reportWidth === '0%' ? 'none' : undefined }}
         >
           <div className="jx-workbench-panel" inert={overlay}>
-            {report}
+            {report(controls)}
           </div>
         </Splitter.Panel>
       </Splitter>
@@ -136,6 +184,42 @@ export function Workbench({ className, agent, editor, report }: WorkbenchProps) 
         />
       )}
     </section>
+  );
+}
+
+// —— 报告标题和操作 / Report heading and actions ——
+
+interface ReportHeaderProps {
+  title: string;
+  status: ReactNode;
+  actions: ReactNode;
+  summary: string;
+  onSettings: () => void;
+  extra?: ReactNode;
+}
+
+export function ReportHeader({
+  title,
+  status,
+  actions,
+  summary,
+  onSettings,
+  extra,
+}: ReportHeaderProps) {
+  return (
+    <header className="jx-workbench-heading">
+      <div className="jx-workbench-title">
+        <h1>{title}</h1>
+        <span role="status">{status}</span>
+      </div>
+      <div className="jx-workbench-actions">{actions}</div>
+      <div className="jx-workbench-meta">
+        <button type="button" className="jx-workbench-summary" onClick={onSettings}>
+          {summary}
+        </button>
+        {extra}
+      </div>
+    </header>
   );
 }
 

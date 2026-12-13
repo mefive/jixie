@@ -53,7 +53,7 @@ try {
   await page.goto(`${BASE}/research`, { waitUntil: 'domcontentloaded' });
   await page.getByText(title, { exact: true }).first().click();
   await page.getByTestId('research-document').waitFor({ timeout: 30_000 });
-  await page.getByRole('button', { name: '隐藏 Agent' }).click();
+  await page.getByRole('button', { name: '收起研究助手' }).click();
   await page.locator('.monaco-editor').first().waitFor({ timeout: 30_000 });
 
   await page.getByTestId('research-open-data-catalog').click();

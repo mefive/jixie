@@ -353,7 +353,10 @@ try {
     await page.locator('.jx-factor-agent').getByRole('tab', { name: '因子库' }).click();
     await page.locator('.jx-factor-libItem', { hasText: '动量' }).click();
     await page.waitForURL('**factor=mom');
-    await page.locator('.jx-factor-agent').getByRole('tab', { name: 'Agent', exact: true }).click();
+    await page
+      .locator('.jx-factor-agent')
+      .getByRole('tab', { name: '因子助手', exact: true })
+      .click();
     await finish(turnId);
     assert.equal(await page.getByText(question, { exact: true }).count(), 0);
     assert.equal(await page.getByTestId('factor-question-context').count(), 0);
@@ -478,7 +481,10 @@ try {
     await until(() => !!delayedAuthorRequest);
     await page.locator('.jx-factor-agent').getByRole('tab', { name: '因子库' }).click();
     await page.locator('.jx-factor-libItem', { hasText: '盈利收益率' }).click();
-    await page.locator('.jx-factor-agent').getByRole('tab', { name: 'Agent', exact: true }).click();
+    await page
+      .locator('.jx-factor-agent')
+      .getByRole('tab', { name: '因子助手', exact: true })
+      .click();
     await page.locator('.jx-factorQuestion-toolbar').waitFor();
     await json(delayedAuthorRequest, { turnId: 'late-authoring-turn' });
     assert.equal(await page.getByText(question, { exact: true }).count(), 0);

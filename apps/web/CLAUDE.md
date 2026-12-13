@@ -89,8 +89,11 @@ className={
 - `main.tsx` 顶层的 `ConfigProvider` 统一加载 `src/styles/theme.ts` 的主题和语义节点样式。
   先用全局 Token，再用组件 Token。需要补充焦点框、触控区域等样式时，通过组件的
   `classNames` 指定具名 class。用 `App.useApp()` 获取带主题的弹窗和消息实例。
-- 因子和策略页面共用 `components/workbench.tsx`，宽屏（≥1280px）显示三栏，
-  中屏（960–1279px）并排显示代码和报告，窄屏一次显示一个面板。小于 600px 时触控区域至少 44×44px。
+- 因子和策略页面共用 `components/workbench.tsx`，打开已完成的报告时优先展示报告正文。
+  点击“查看代码”可回到编辑视图。宽屏（≥1280px）并排显示助手、代码和报告，中屏（960–1279px）
+  并排显示代码和报告，助手从侧边打开。窄屏一次显示一个面板。小于 600px 时触控区域至少 44×44px。
+- 报告摘要使用本次计算的参数，草稿修改单独提示。按报告实际字段显示期数、统计口径和费前、费后数据。
+  研究文档连续排版，当前编辑单元、助手引用和需要重新计算的结果分别标记。
 - 自写视觉（布局、卡片、图表）走 §3 的具名 class + `@apply`；**antd 组件的样式由 antd 自己管**，
   不去深改其内部 class。需让 antd 控件撑满容器时给个 `width:100%` 的 class（如 `jx-strategy-control`）。
 - antd 没有的（数据图表用 ECharts；锚在移动元素上的弹层用 `@floating-ui/react`，非 antd Popover）才手写。

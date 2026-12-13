@@ -118,7 +118,7 @@ try {
   await page.getByText(title, { exact: true }).first().click();
   const researchDocument = page.getByTestId('research-document');
   await researchDocument.waitFor({ timeout: 30_000 });
-  await page.getByRole('button', { name: '隐藏 Agent' }).click();
+  await page.getByRole('button', { name: '收起研究助手' }).click();
   await page.waitForTimeout(1_000);
 
   const charts = page.getByTestId('research-interactive-chart');
@@ -126,7 +126,7 @@ try {
     throw new Error(`expected four native charts, rendered ${await charts.count()}`);
   }
   for (const cellId of chartCellIds) {
-    await page.locator(`[data-cell-id="${cellId}"]`).getByText('已运行', { exact: true }).waitFor();
+    await page.locator(`[data-cell-id="${cellId}"]`).getByText('已完成', { exact: true }).waitFor();
   }
 
   await page.screenshot({ path: `${SHOTS}research-chart-gallery.png`, fullPage: true });

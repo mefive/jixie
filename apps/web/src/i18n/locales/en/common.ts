@@ -2,10 +2,13 @@ import type { zhCommon } from '../zh/common';
 
 // English mirror of zhCommon. The zh shape is the source of truth; this must stay structurally identical.
 export const enCommon: typeof zhCommon = {
+  account: 'Account and version',
   appName: 'Jixie',
   chartKeyboard:
     'Chart. Use the left and right arrow keys to inspect values. Press Esc to dismiss.',
   workbench: {
+    showCode: 'View code',
+    expandReport: 'Expand report',
     report: 'Report',
     editor: 'Code',
     agent: 'Assistant',
@@ -35,6 +38,7 @@ export const enCommon: typeof zhCommon = {
     serviceUnavailable: 'Service temporarily unavailable. Please try again shortly.',
   },
   dataHealth: {
+    through: 'Data through {{date}}',
     open: 'View data updates and issue handling',
     title: 'Data updates and issue handling',
     description:

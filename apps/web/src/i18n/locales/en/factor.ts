@@ -2,6 +2,32 @@ import type { zhFactor } from '../zh/factor';
 
 // English mirror of zhFactor (structurally identical — enforced by typeof).
 export const enFactor: typeof zhFactor = {
+  send: 'Send',
+  overview: {
+    next: 'Next analysis: {{summary}}',
+    limited: 'Excluded periods',
+    excluded: '{{analyzed}} of {{considered}} periods were analyzed. {{skipped}} were excluded.',
+    details: 'View methodology',
+    method: 'Methodology',
+    robust: 'Robustness checks',
+    periods: 'Valid periods',
+    frequency: 'By {{per}}',
+    coverage: '{{percent}} coverage',
+    net: 'Annualized net long-short return',
+    gross: 'Annualized gross long-short return',
+    spread: 'D{{n}} − D1',
+    distribution: 'Annualized gross returns by group',
+    performance: 'Factor performance and turnover',
+  },
+  reference: {
+    action: 'Reference in research',
+    hint: 'Append a Python cell that reads this report by ID. The cell will not run automatically.',
+    choose: 'Choose a research document',
+    empty: 'No matching documents. Create one in Research first.',
+    insert: 'Add to document',
+    added: 'Report reference added to “{{title}}”.',
+    open: 'Open research document',
+  },
   questions: {
     connectionLost:
       'The connection ended. The answer may still be running. Reconnect to check its result.',
@@ -28,7 +54,7 @@ export const enFactor: typeof zhFactor = {
       interrupted: 'This turn stopped after a service interruption. You can ask again.',
     },
   },
-  agentLabel: 'Agent',
+  agentLabel: 'Assistant',
   libraryTab: 'Library',
   newFactor: 'New',
   newFactorCrossSectional: 'Equity cross-sectional factor',
@@ -55,9 +81,9 @@ export const enFactor: typeof zhFactor = {
     'Describe the factor you want, e.g. "earnings yield 1/PE", "small cap"; or keep chatting to refine — Enter to send',
 
   chatEmptyQa:
-    'This is a preset factor (read-only code, see the middle editor). Ask anything about it or the analysis — the Agent only answers, it does not edit the code; to tweak parameters into a variant, click "Copy as custom" above the editor.',
+    'Ask about the calculation or the selected report. To edit a built-in factor, make a custom copy first.',
   chatEmptyAuthor:
-    'Tell the Agent the factor you want (valuation / size / liquidity / price momentum & volatility) and it writes the code into the middle editor. Financial-statement detail (ROE growth, etc.) has no data yet.',
+    'Describe the factor you want to test and review the proposed changes before accepting them.',
 
   presetGroup: 'Equity cross-sectional factors',
   crossSectional: { methodBadge: 'Equity cross-section' },
@@ -80,9 +106,9 @@ export const enFactor: typeof zhFactor = {
     placeholderAuthor:
       'Describe the ETF time-series signal to study, e.g. "60-day trend" or "20-day reversal"; or keep refining — Enter to send',
     chatEmpty:
-      'This is a controlled ETF time-series research template. Ask about the definition, robust inference, or report interpretation; the template is read-only, while assets, horizon, and sample range are configured on the right.',
+      'Ask about the signal or its results. Choose assets, horizon and dates in Analysis settings.',
     chatEmptyAuthor:
-      'This is an editable ETF time-series Factor Definition V2. Tell the Agent what historical pattern to study; it can use adjusted ETF closes to produce per-asset scores. Configure assets and forward-return horizon on the right.',
+      'Describe a pattern to test. The assistant can score each ETF using adjusted closing prices.',
     workspaceMethodValue: 'Single-asset history · signal predicts future return',
     formula: 'Signal definition',
     formulaValue: '{{lookback}}-day cumulative return',
@@ -248,11 +274,11 @@ export const enFactor: typeof zhFactor = {
   strategyKeyPlaceholder: 'earnings_yield',
   strategyKeyLocked: 'Fixed at creation',
 
-  log: 'Log',
+  log: 'Run log',
   logEmpty: 'Run an analysis to see the log here (system progress + your console output)',
   queuePosition: 'Queued — position {{position}}',
 
-  pickPrompt: '← Pick a factor, or have the Agent write one, then run analysis',
+  pickPrompt: 'Select a factor from the library or create a custom factor.',
 
   freq: 'Frequency',
   range: 'Range',
@@ -313,8 +339,8 @@ export const enFactor: typeof zhFactor = {
   rerunShort: 'Run again',
   running: 'Running',
   rerun: 'Run again with these parameters',
-  historyButton: 'Retained reports',
-  historyTitle: 'Retained reports',
+  historyButton: 'Analysis history',
+  historyTitle: 'Analysis history',
   historyEmpty: 'No reports yet',
   historyRankIc: 'Rank IC {{value}}',
   status: {
@@ -328,9 +354,8 @@ export const enFactor: typeof zhFactor = {
 
   historyMedianT: 'median t {{value}}',
 
-  computing:
-    'Computing… the report is already in history, so you can refresh or switch factors · live log in the middle "Log"',
-  runPrompt: 'Set the frequency / range, then click "Run analysis"',
+  computing: 'Analyzing. Check the run log for progress.',
+  runPrompt: 'Review the settings, then run the analysis.',
   sample: 'Sample {{periods}} {{per}} · {{startYear}}–{{endYear}}',
   methodologyTitle: 'Methodology and reproducibility',
   publication: {
@@ -435,12 +460,12 @@ export const enFactor: typeof zhFactor = {
   weightEqual: 'Equal weight',
   weightMktcap: 'Market-cap weight',
 
-  dirUp: 'Positive · long the top decile',
-  dirDown: 'Negative · long the bottom decile',
-  dirFlat: 'Direction not significant',
+  dirUp: 'Positive relationship',
+  dirDown: 'Negative relationship',
+  dirFlat: 'Mean Rank IC is zero',
 
   decileCap:
-    'X-axis D1 (lowest factor value) → D{{n}} (highest); Y-axis each decile\'s annualized "next {{per}}" return — a rising ramp = momentum, a falling ramp = reversal.',
+    'Groups run from lowest (D1) to highest (D{{n}}) factor values. Returns cover the next {{per}}.',
   decileCapMktcap:
     ' Market-cap weight shows whether large caps actually earn it (equal weight is easily amplified by small caps).',
 

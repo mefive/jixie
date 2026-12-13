@@ -35,7 +35,7 @@ try {
   if (
     colors.added !== 'rgb(25, 112, 68)' ||
     colors.removed !== 'rgb(180, 35, 24)' ||
-    colors.border !== 'rgb(216, 222, 230)'
+    colors.border !== 'rgb(228, 228, 228)'
   ) {
     throw new Error(`Cell change semantic colors mismatch: ${JSON.stringify(colors)}`);
   }
@@ -44,8 +44,8 @@ try {
   const dialog = page.getByRole('dialog');
   await dialog.waitFor({ timeout: 30_000 });
   await dialog.locator('.monaco-diff-editor').waitFor({ timeout: 30_000 });
-  await page.screenshot({ path: `${SHOTS}research-cell-change-diff.png` });
-  await page.keyboard.press('Escape');
+  await page.screenshot({ animations: 'disabled', path: `${SHOTS}research-cell-change-diff.png` });
+  await closeDiffWithEscape(dialog);
 
   const beforeRun = await api(page, `/api/app/research/documents/${fixture.documentId}`);
   const afterRun = await api(page, `/api/app/research/cells/${fixture.pythonCellId}/run`, {
@@ -57,8 +57,8 @@ try {
 
   await applyCard.getByRole('button', { name: '审查变更' }).click();
   await page.getByTestId('research-cell-change-accept-proposal').click();
-  await page.keyboard.press('Escape');
   await applyCard.getByText('已接受', { exact: true }).waitFor({ timeout: 30_000 });
+  await closeDiffWithEscape(dialog);
   const appliedDocument = await api(page, `/api/app/research/documents/${fixture.documentId}`);
   if (
     !appliedDocument.cells.some(
@@ -70,7 +70,7 @@ try {
     throw new Error('Applied proposal did not atomically update, create, and delete its Cells.');
   }
 
-  await applyCard.getByRole('button', { name: '运行提案影响的 Cells' }).click();
+  await applyCard.getByRole('button', { name: '运行提案影响的单元' }).click();
   const attemptCard = applyCard.getByTestId('research-cell-change-attempt');
   await attemptCard.getByText('成功', { exact: true }).waitFor({ timeout: 30_000 });
   let attemptedDocument = await api(page, `/api/app/research/documents/${fixture.documentId}`);
@@ -85,11 +85,11 @@ try {
   ) {
     throw new Error(`Controlled Cell attempt was not audited: ${JSON.stringify(firstAttempt)}`);
   }
-  await applyCard.getByRole('button', { name: '重新运行提案影响的 Cells' }).click();
+  await applyCard.getByRole('button', { name: '重新运行提案影响的单元' }).click();
   await attemptCard.getByText('尝试 2', { exact: true }).waitFor({ timeout: 30_000 });
   await attemptCard.getByText('代码变化 0', { exact: true }).waitFor({ timeout: 30_000 });
   await attemptCard.getByText('输出变化 0', { exact: true }).waitFor({ timeout: 30_000 });
-  await applyCard.getByRole('button', { name: '让 Agent 解释本次运行' }).waitFor();
+  await applyCard.getByRole('button', { name: '让助手解释本次运行' }).waitFor();
   attemptedDocument = await api(page, `/api/app/research/documents/${fixture.documentId}`);
   const latestAttempt = attemptedDocument.cellChangeAttempts.find(
     (attempt) => attempt.proposalId === fixture.applyProposalId,
@@ -119,8 +119,8 @@ try {
   const conflictCard = page.getByTestId(`research-cell-change-${fixture.conflictProposalId}`);
   await conflictCard.getByRole('button', { name: '审查变更' }).click();
   await page.getByTestId('research-cell-change-accept-proposal').click();
-  await page.keyboard.press('Escape');
   await conflictCard.getByText('有冲突', { exact: true }).waitFor({ timeout: 30_000 });
+  await closeDiffWithEscape(dialog);
   const conflictedDocument = await api(page, `/api/app/research/documents/${fixture.documentId}`);
   const currentMarkdown = conflictedDocument.cells.find(
     (cell) => cell.id === fixture.markdownCellId,
@@ -135,9 +135,15 @@ try {
     `[research-cell-change-e2e] apply=create/update/delete attempts=audited+compared reject=ok conflict=protected colors=${JSON.stringify(colors)}`,
   );
 } finally {
-  await context.close();
-  await browser.close();
-  await cleanupResearchCellChangeFixture();
+  try {
+    // 先通过文档接口释放本次运行的 Python 会话，再清理数据库夹具。
+    // Release the document's Python session before deleting its database fixture.
+    await context.request.delete(`${BASE}/api/app/research/documents/${fixture.documentId}`);
+  } finally {
+    await context.close();
+    await browser.close();
+    await cleanupResearchCellChangeFixture();
+  }
 }
 
 async function api(page, path, init) {
@@ -169,4 +175,12 @@ async function devLogin(page, email) {
   if (status !== 200) {
     throw new Error(`dev login failed for ${email}: ${status}`);
   }
+}
+
+// 等待弹窗和 Monaco 完成焦点交接，再从当前焦点按 Esc。
+// Let the modal and Monaco finish their focus handoff, then press Escape from the current focus.
+async function closeDiffWithEscape(dialog) {
+  await page.waitForTimeout(450);
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
 }

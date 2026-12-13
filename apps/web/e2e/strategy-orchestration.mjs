@@ -179,6 +179,8 @@ try {
     fail(`page errors: ${JSON.stringify(pageErrors)}`);
   }
 
+  await page.locator('.jx-strategy-overview').waitFor();
+  await page.getByTestId('workbench-toggle-code').click();
   await page.locator('.jx-strategy-code .monaco-editor').waitFor({ timeout: 30_000 });
   await page.mouse.move(0, 0);
   await page.screenshot({

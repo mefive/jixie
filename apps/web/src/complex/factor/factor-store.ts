@@ -59,6 +59,9 @@ import {
   publishFactor,
   archiveFactor,
 } from '@src/api/factor';
+import { listResearchDocuments, addResearchCell } from '@src/api/research';
+import type { ResearchDocumentSummaryV1, ResearchDocumentV1 } from '@jixie/shared';
+import { researchFactorReportSnippet } from '../research/research-data-catalog';
 import { panelAssetsFor } from './panel-universe';
 import {
   defaultTimeSeriesAssetsFor,
@@ -202,6 +205,8 @@ type EditableFactorAnalysisKind = Extract<
  * Each explicit analysis run creates an immutable report; only an identical in-flight variant is reused.
  */
 export class FactorStore extends BaseStore<FactorSetupParams> {
+  public referenceDocuments = new LoaderModel<ResearchDocumentSummaryV1[]>();
+  public referenceLoader = new LoaderModel<ResearchDocumentV1>();
   public catalogLoader = new LoaderModel<FactorMeta[]>();
   public reportLoader = new LoaderModel<FactorReportDetail>();
   public reportsLoader = new LoaderModel<FactorReportListResponse>();
@@ -350,6 +355,18 @@ export class FactorStore extends BaseStore<FactorSetupParams> {
     this.registCleaner(() => this.questionsLoader.cleanup());
     this.registCleaner(() => this.earlierQuestionsLoader.cleanup());
     this.registCleaner(() => this.questionSubmitLoader.cleanup());
+    this.referenceDocuments.setup({
+      request: () => listResearchDocuments(),
+      clearResultOnError: true,
+    });
+    this.referenceLoader.setup({
+      clearResultOnError: true,
+      request: ({ documentId, report }: { documentId: string; report: FactorReportDetail }) =>
+        addResearchCell(documentId, 'python', researchFactorReportSnippet(report)),
+    });
+    this.registCleaner(() => this.referenceDocuments.cleanup());
+    this.registCleaner(() => this.referenceLoader.cleanup());
+
     this.catalogLoader.setup({ request: () => getFactorCatalog() });
     this.reportsLoader.setup({ request: () => getFactorReports(this.selectedKey) });
     this.saveLoader.setup({

@@ -65,8 +65,8 @@ try {
   const tradesTab = page.locator('.jx-strategy-resultTabs').getByRole('tab', { name: /交易明细/ });
   await tradesTab.waitFor({ timeout: 15_000 });
   await annotatedScreenshot(page, `${OUTPUT}strategy-revised-result-01.png`, [
-    { locator: page.locator('.jx-strategy-runSummary'), number: 1 },
-    { locator: page.locator('.jx-strategy-metrics'), number: 2 },
+    { locator: page.locator('.jx-workbench-summary'), number: 1 },
+    { locator: page.locator('.jx-strategy-overview .jx-strategy-metrics'), number: 2 },
     { locator: tradesTab, number: 3 },
     { locator: page.locator('.jx-strategy-dock'), number: 4 },
   ]);

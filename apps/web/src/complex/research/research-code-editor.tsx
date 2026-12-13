@@ -96,7 +96,7 @@ export default function ResearchCodeEditor({
   languageContextRef.current = { documentId, cellId, cells };
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const lineCount = value.split('\n').length;
-  const height = Math.min(520, Math.max(128, lineCount * 20 + 32));
+  const height = Math.min(520, Math.max(76, lineCount * editorTypography.lineHeight + 32));
   const modelPath =
     language === 'python'
       ? researchPythonModelUri(monaco, documentId, cellId).toString()

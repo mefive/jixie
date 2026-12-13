@@ -106,3 +106,9 @@
   @apply overflow-x-auto overflow-y-hidden;
   text-align: center;
 }
+
+.jx-research-agentMessages .jx-md,
+.jx-factor-chatLog .jx-md,
+.jx-strategy-chatLog .jx-md {
+  @apply text-sm;
+}

@@ -115,7 +115,7 @@ try {
   if (!selected || selected === 'research') {
     await page.goto(`${base}/research?document=${encodeURIComponent(ready.documentId)}`);
     await page.getByTestId('research-document').waitFor();
-    const showAgent = page.getByRole('button', { name: '显示 Agent', exact: true });
+    const showAgent = page.getByRole('button', { name: '打开研究助手', exact: true });
     if (await showAgent.isVisible()) {
       await showAgent.click();
     }

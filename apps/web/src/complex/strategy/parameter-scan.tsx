@@ -160,7 +160,9 @@ export const ParameterScanButton = complex.component(() => {
           disabled={store.running || store.scanPoller.running}
           aria-label={t('scanAction')}
           onClick={() => void openModal()}
-        />
+        >
+          {t('scanAction')}
+        </Button>
       </Tooltip>
       <Modal
         open={open}

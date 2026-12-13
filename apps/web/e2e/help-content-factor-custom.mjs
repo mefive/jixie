@@ -147,17 +147,23 @@ async function runCustomFactorAnalysis() {
     );
   }
 
+  await page.getByTestId('factor-methodology').click({ timeout: 180_000 });
   await page.locator('.jx-factor-methodology').waitFor({ timeout: 180_000 });
+  await page.keyboard.press('Escape');
+  await page.locator('.jx-factor-methodology').waitFor({ state: 'hidden' });
+  await page.getByTestId('workbench-toggle-code').click();
   await page.locator('.jx-factor-chart canvas').first().waitFor({ timeout: 30_000 });
   await page.waitForTimeout(700);
   await annotatedScreenshot(page, `${OUTPUT}factor-custom-analysis-01.png`, [
     { locator: page.locator('.jx-factor-agentIdentity'), number: 1 },
-    { locator: page.locator('.jx-factor-paramBar'), number: 2 },
-    { locator: page.locator('.jx-factor-methodology'), number: 3 },
+    { locator: page.locator('.jx-factor-result .jx-workbench-heading'), number: 2 },
+    { locator: page.getByTestId('factor-methodology'), number: 3 },
     { locator: page.locator('.jx-factor-dock'), number: 4 },
   ]);
 
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.locator('.jx-factor-overview').waitFor();
+  await page.getByTestId('workbench-toggle-code').click();
   await page.locator('.jx-factor-code .monaco-editor').waitFor({ timeout: 30_000 });
   await page
     .locator('.jx-factor-agentNameText', { hasText: '账面市值比（自定义）' })
@@ -271,8 +277,8 @@ async function captureStrategyUsageFlow(factorKey) {
   await page.locator('.jx-strategy-result canvas').first().waitFor({ timeout: 30_000 });
   await page.waitForTimeout(500);
   await annotatedScreenshot(page, `${OUTPUT}factor-strategy-result-01.png`, [
-    { locator: page.locator('.jx-strategy-runSummary'), number: 1 },
-    { locator: page.locator('.jx-strategy-metrics'), number: 2 },
+    { locator: page.locator('.jx-workbench-summary'), number: 1 },
+    { locator: page.locator('.jx-strategy-overview .jx-strategy-metrics'), number: 2 },
     { locator: tradesTab, number: 3 },
     { locator: page.locator('.jx-strategy-result canvas').first(), number: 4 },
   ]);

@@ -69,7 +69,7 @@ try {
   researchPage.on('pageerror', (error) => console.log('[research-pageerror]', error.message));
   await researchPage.waitForURL(/\/research\?document=/, { timeout: 30_000 });
   await researchPage.getByTestId('research-document').waitFor({ timeout: 30_000 });
-  const hideAgent = researchPage.getByRole('button', { name: '隐藏 Agent' });
+  const hideAgent = researchPage.getByRole('button', { name: '收起研究助手' });
   if (await hideAgent.isVisible()) {
     await hideAgent.click();
   }

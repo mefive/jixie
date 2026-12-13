@@ -1,5 +1,6 @@
 export const zhValuation = {
-  selectIndex: '观察指数',
+  pageTitle: '指数估值',
+  selectIndex: '选择指数',
   updated: '数据更新至 {{date}}',
   loading: '正在读取最新数据',
   loadFailed: '指数估值加载失败',
@@ -9,12 +10,12 @@ export const zhValuation = {
   low: '低',
   high: '高',
   chartTitle: '{{index}}历史估值',
-  chartSubtitle: '深色线为估值指标，浅色线为指数收盘点位；拖动底部可缩放时间。',
+  chartSubtitle: '实线为估值指标，虚线为指数收盘点位。拖动下方滑块可调整时间范围。',
   indexClose: '指数收盘',
   closeAxis: '{{index}}点位',
-  methodLabel: '口径',
+  methodLabel: '统计口径',
   methodText:
-    '百分位按交易日计权：历史上小于等于当前值的有效交易日数量 ÷ 全部有效交易日数量。低位持续越久，所占权重越大。近10年按自然日期回看，全部历史从该指数现有估值数据的第一天开始。',
+    '百分位表示历史有效交易日中，指标值小于或等于当前值的天数占比。近 10 年按自然日期回溯，全部历史从该指数有记录的第一天开始。',
   metrics: {
     peTtm: '市盈率 TTM',
     pb: '市净率 PB',

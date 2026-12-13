@@ -108,6 +108,7 @@ try {
   );
   const card = page.getByTestId('factor-publication-card');
   await card.waitFor({ timeout: 30_000 });
+  await page.getByTestId('workbench-toggle-code').click();
   await page.getByRole('tab', { name: '因子库', exact: true }).click();
   await assertRetiredControlsAbsent();
   await page.screenshot({ path: `${SHOTS}factor-single-library-zh.png`, fullPage: true });
@@ -163,6 +164,9 @@ try {
     `${BASE}/factors?factor=${copied.body.id}&report=${encodeURIComponent(report.id)}`,
     { waitUntil: 'domcontentloaded' },
   );
+  await page.getByTestId('workbench-toggle-code').filter({ visible: true }).waitFor();
+  await page.locator('.jx-factor-overview').waitFor();
+  await page.getByTestId('workbench-toggle-code').click();
   await page.locator('.jx-factor-keyBar').getByText('已归档', { exact: true }).waitFor({
     timeout: 30_000,
   });

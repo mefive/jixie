@@ -120,6 +120,27 @@ try {
       await page.locator('.jx-factor-metrics').getByText('0.0400', { exact: true }).waitFor();
       await page.locator('.jx-factor-chart canvas').first().waitFor();
 
+      const overview = page.locator('.jx-factor-overview');
+      const code = page.getByTestId('workbench-toggle-code');
+
+      await overview.waitFor();
+      assert.equal(await code.getAttribute('aria-expanded'), 'false');
+      assert.ok((await overview.boundingBox()).width > 1000);
+      const metrics = await overview.locator('.jx-factor-metrics').boundingBox();
+      const distribution = await overview.locator('.jx-factor-distribution').boundingBox();
+      assert.ok(metrics.x + metrics.width <= distribution.x);
+      await page.waitForTimeout(1100);
+      await page.screenshot({
+        path: `${screenshots}/factor-overview-${locale}.png`,
+        animations: 'disabled',
+      });
+      await page.locator('.jx-workbench-summary').click();
+      await page.locator('.jx-factor-paramPopover').waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator('.jx-factor-paramPopover').waitFor({ state: 'hidden' });
+      await code.click();
+      await page.locator('.jx-factor-code .monaco-editor').waitFor();
+
       const composer = page.locator('.jx-factor-chatBox');
       await composer.fill(copy.first);
       await composer.press('Enter');
@@ -134,6 +155,8 @@ try {
 
       // Returning to the page must retain a completed question and its answer exactly once.
       await page.reload({ waitUntil: 'domcontentloaded' });
+      await overview.waitFor();
+      await code.click();
       await chat.getByText(copy.firstAnswer, { exact: false }).waitFor();
       assert.equal(await chat.getByText(copy.first, { exact: true }).count(), 1);
       assert.equal(await chat.locator('.jx-factor-bubble--assistant').count(), 1);
@@ -154,6 +177,8 @@ try {
       // A reader reloads while the second answer is pending; the real backend keeps that turn.
       await page.locator('.jx-agentPending-stop').waitFor();
       await page.reload({ waitUntil: 'domcontentloaded' });
+      await overview.waitFor();
+      await code.click();
       await page.locator('.jx-agentPending-stop').waitFor();
       server.send({ type: 'resume-answer', locale });
       await chat.getByText(copy.secondAnswer, { exact: false }).waitFor();
