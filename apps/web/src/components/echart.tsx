@@ -1,3 +1,7 @@
+import { useTranslation } from 'react-i18next';
+import { seriesByKey, seriesStyles } from '@src/styles/charts';
+import { colors, fonts, typography } from '@src/styles/tokens';
+import { useMediaQuery } from '@src/styles/use-media-query';
 import {
   BarChart,
   CandlestickChart,
@@ -90,7 +94,58 @@ interface Props {
  *
  * Ultra-thin ECharts shell: wraps init / setOption / resize / dispose once, reused directly by later charts.
  */
-export function EChart({ option, className, onClick }: Props) {
+export function EChart(props: Props) {
+  const { series } = props.option;
+  const limit = seriesStyles.length;
+  if (
+    !Array.isArray(series) ||
+    series.length <= limit ||
+    !series.every((item) => item.type === 'line')
+  ) {
+    return <ChartCanvas {...props} />;
+  }
+
+  const charts = [];
+
+  for (let start = 0; start < series.length; start += limit) {
+    const option = { ...props.option, series: series.slice(start, start + limit) };
+    charts.push(<ChartCanvas {...props} key={start} option={option} />);
+  }
+
+  return <>{charts}</>;
+}
+
+// —— 图表公共样式与键盘读数 / Shared theme and keyboard navigation ——
+
+const axis = {
+  axisLabel: { color: colors.muted, fontSize: typography.caption.fontSize },
+  axisLine: { lineStyle: { color: colors.controlBorder } },
+  splitLine: { lineStyle: { color: colors.line } },
+};
+
+const chartTheme = {
+  color: seriesStyles.map((style) => style.color),
+  backgroundColor: colors.card,
+  textStyle: { fontFamily: fonts.ui, color: colors.ink },
+  categoryAxis: axis,
+  valueAxis: axis,
+  logAxis: axis,
+  legend: { textStyle: { color: colors.secondary } },
+  tooltip: {
+    backgroundColor: colors.card,
+    borderColor: colors.line,
+    textStyle: { color: colors.ink },
+  },
+  dataZoom: { fillerColor: colors.ink + '14', borderColor: colors.line },
+};
+
+function ChartCanvas({ option, className, onClick }: Props) {
+  const { t } = useTranslation('common');
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const cursor = useRef(-1);
+  const series = Array.isArray(option.series) ? option.series : [option.series];
+  const firstSeries = series.findIndex((item) => item?.data?.length);
+  const count = series[firstSeries]?.data?.length ?? 0;
   const elRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<echarts.ECharts | null>(null);
   const onClickRef = useRef(onClick);
@@ -100,7 +155,7 @@ export function EChart({ option, className, onClick }: Props) {
     if (!elRef.current) {
       return;
     }
-    const chart = echarts.init(elRef.current);
+    const chart = echarts.init(elRef.current, chartTheme);
     chartRef.current = chart;
     chart.on('click', (p) => onClickRef.current?.(p as echarts.ECElementEvent));
     const ro = new ResizeObserver(() => chart.resize());
@@ -113,8 +168,58 @@ export function EChart({ option, className, onClick }: Props) {
   }, []);
 
   useEffect(() => {
-    chartRef.current?.setOption(option, true); // notMerge: full replace, avoids leftover old series
-  }, [option]);
+    cursor.current = -1;
+    chartRef.current?.setOption(reducedMotion ? { ...option, animation: false } : option, true);
+  }, [option, reducedMotion]);
 
-  return <div ref={elRef} className={className} />;
+  function hideTooltip() {
+    cursor.current = -1;
+    chartRef.current?.dispatchAction({ type: 'hideTip' });
+  }
+
+  return (
+    <div
+      ref={elRef}
+      className={className}
+      tabIndex={count ? 0 : undefined}
+      role="group"
+      aria-label={t('chartKeyboard')}
+      onBlur={hideTooltip}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          hideTooltip();
+          return;
+        }
+
+        if (!count || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) {
+          return;
+        }
+
+        event.preventDefault();
+        const next = cursor.current + (event.key === 'ArrowRight' ? 1 : -1);
+        cursor.current = Math.max(0, Math.min(count - 1, next));
+        chartRef.current?.dispatchAction({
+          type: 'showTip',
+          seriesIndex: firstSeries,
+          dataIndex: cursor.current,
+        });
+      }}
+    />
+  );
+}
+
+/**
+ * 按图表实例保留上次渲染的序列样式，避免新增同色序列时改变已有曲线。
+ *
+ * Retain styles per chart so inserting a colliding key does not recolor existing series.
+ */
+export function useSeriesStyles(keys: string[]) {
+  const previous = useRef<ReturnType<typeof seriesByKey>>(undefined);
+  const styles = seriesByKey(keys, previous.current);
+
+  useEffect(() => {
+    previous.current = styles;
+  }, [styles]);
+
+  return styles;
 }

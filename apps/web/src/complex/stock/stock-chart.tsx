@@ -1,3 +1,5 @@
+import { seriesStyles } from '@src/styles/charts';
+import { colors } from '@src/styles/tokens';
 import { useTranslation } from 'react-i18next';
 import type { StockSeries } from '@jixie/shared';
 import { EChart, type ECOption } from '@src/components/echart';
@@ -16,9 +18,9 @@ interface Props {
   className?: string;
 }
 
-const UP = '#e8463b'; // A-share red up
-const DOWN = '#2f9e5b'; // green down
-const PE_COLOR = '#307df9';
+const UP = colors.up; // A-share red up
+const DOWN = colors.down; // green down
+const PE_COLOR = seriesStyles[1].color;
 
 /**
  * 惰性加载双网格证券图表，上层展示价格、下层展示成交量。
@@ -79,7 +81,7 @@ export default function StockChart({
       data: [priceSeriesName, t('chart.pe')],
       right: 8,
       top: 0,
-      textStyle: { color: '#8a9099' },
+      textStyle: { color: colors.muted },
     },
     grid: [
       { left: 56, right: 56, top: 28, height: '64%' },
@@ -91,7 +93,7 @@ export default function StockChart({
         data: dates,
         boundaryGap: true,
         axisLabel: { show: false },
-        axisLine: { lineStyle: { color: '#e8eaed' } },
+        axisLine: { lineStyle: { color: colors.line } },
       },
       {
         type: 'category',
@@ -102,9 +104,9 @@ export default function StockChart({
             isShortHistory
               ? `${date.slice(4, 6)}-${date.slice(6, 8)}`
               : `${date.slice(0, 4)}-${date.slice(4, 6)}`,
-          color: '#8a9099',
+          color: colors.muted,
         },
-        axisLine: { lineStyle: { color: '#e8eaed' } },
+        axisLine: { lineStyle: { color: colors.line } },
       },
     ],
     yAxis: [
@@ -114,9 +116,9 @@ export default function StockChart({
         scale: !logY,
         name: t('chart.priceAxis'),
         position: 'left',
-        nameTextStyle: { color: '#8a9099' },
-        axisLabel: { color: '#8a9099' },
-        splitLine: { lineStyle: { color: '#f0f1f3' } },
+        nameTextStyle: { color: colors.muted },
+        axisLabel: { color: colors.muted },
+        splitLine: { lineStyle: { color: colors.line } },
       },
       // PE (right second axis)
       {
@@ -133,7 +135,7 @@ export default function StockChart({
       {
         gridIndex: 1,
         name: t('chart.volume'),
-        nameTextStyle: { color: '#8a9099' },
+        nameTextStyle: { color: colors.muted },
         axisLabel: { show: false },
         splitLine: { show: false },
       },
@@ -170,7 +172,8 @@ export default function StockChart({
             yAxisIndex: 0,
             data: p.map((point) => point.close),
             showSymbol: false,
-            lineStyle: { color: UP, width: 1.5 },
+            lineStyle: seriesStyles[0],
+            itemStyle: { color: colors.ink },
             tooltip: { valueFormatter: formatPrice },
           },
       {
@@ -180,7 +183,8 @@ export default function StockChart({
         yAxisIndex: 1,
         data: pes,
         showSymbol: false,
-        lineStyle: { color: PE_COLOR, width: 1.2 },
+        lineStyle: seriesStyles[1],
+        itemStyle: { color: PE_COLOR },
         tooltip: { valueFormatter: formatRatio },
       },
       {

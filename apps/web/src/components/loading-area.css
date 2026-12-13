@@ -4,27 +4,27 @@
 .jx-loadingArea {
   @apply flex flex-1 flex-col items-center justify-center gap-2 text-muted;
   min-height: 80px;
-  font-size: 13px;
+  @apply text-sm;
 }
 
 .jx-loadingArea--muted {
   @apply text-muted;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-loadingArea--error {
-  @apply text-down;
+  @apply text-error;
 }
 
 .jx-loadingArea-errorHead {
   @apply flex items-center gap-2 font-semibold;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-loadingArea-errorDesc {
   @apply text-muted;
   max-width: 360px;
-  font-size: 12px;
+  @apply text-xs;
   text-align: center;
   white-space: pre-wrap;
 }

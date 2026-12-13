@@ -2,7 +2,6 @@
 
 .jx-researchCellChange {
   @apply mt-3 overflow-hidden rounded-lg border border-review-border bg-card text-ink;
-  box-shadow: 0 1px 2px rgb(15 23 42 / 4%);
 }
 
 .jx-researchCellChange-head {
@@ -12,54 +11,56 @@
 
 .jx-researchCellChange-icon {
   @apply flex h-6 w-6 flex-none items-center justify-center rounded bg-review-canvas text-review-accent;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-researchCellChange-title {
   @apply min-w-0 flex-1 truncate font-semibold;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-researchCellChange-status {
   @apply flex-none rounded px-1.5 py-0.5 font-medium;
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-researchCellChange-status--pending {
-  color: #374151;
-  background: #f2f4f7;
+  color: var(--color-secondary);
+  background: var(--color-hover);
 }
 
 .jx-researchCellChange-status--applied {
-  @apply bg-review-added-bg text-review-added;
+  @apply bg-hover text-secondary;
 }
 
 .jx-researchCellChange-status--open {
-  color: #334155;
-  background: #eef2f6;
+  color: var(--color-ink);
+  background: var(--color-hover);
 }
 
 .jx-researchCellChange-status--accepted {
-  @apply bg-review-added-bg text-review-added;
+  @apply bg-hover text-secondary;
 }
 
 .jx-researchCellChange-status--rejected,
-.jx-researchCellChange-status--conflicted,
 .jx-researchCellChange-status--reverted {
-  @apply bg-review-removed-bg text-review-removed;
+  @apply bg-hover text-secondary;
+}
+
+.jx-researchCellChange-status--conflicted {
+  @apply bg-warning-bg text-warning;
 }
 
 .jx-researchCellChange--open {
-  border-color: #94a3b8;
-  outline: 1px solid #94a3b8;
+  border-color: var(--color-control);
+  outline: 1px solid var(--color-control);
   outline-offset: -1px;
 }
 
 .jx-researchCellChange-summary {
   @apply m-0 text-review-muted;
   padding: 10px 11px 5px;
-  font-size: 11px;
-  line-height: 1.6;
+  @apply text-xs;
 }
 
 .jx-researchCellChange-operations {
@@ -68,15 +69,17 @@
 }
 
 .jx-researchCellChange-operation {
-  @apply flex w-full cursor-pointer items-center gap-2 rounded-md border border-review-border bg-card text-left text-ink hover:border-review-border-strong hover:bg-review-canvas focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-review-accent;
+  @apply flex w-full cursor-pointer items-center gap-2;
+  @apply rounded-md border border-review-border bg-card text-left text-ink;
+  @apply hover:border-review-border-strong hover:bg-review-canvas;
   min-width: 0;
   padding: 7px 8px;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-researchCellChange-operation--active {
   @apply border-review-accent bg-review-canvas;
-  box-shadow: 0 0 0 1px var(--color-review-accent);
+  box-shadow: none;
 }
 
 .jx-researchCellChange-operationName {
@@ -86,7 +89,7 @@
 .jx-researchCellChange-counts,
 .jx-researchCellChange-total {
   @apply flex flex-none items-center gap-1.5 font-semibold tabular-nums;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  @apply font-mono;
 }
 
 .jx-researchCellChange-added {
@@ -102,23 +105,17 @@
   padding: 7px 8px;
   color: var(--color-review-removed);
   background: var(--color-review-removed-bg);
-  font-size: 10px;
-  line-height: 1.45;
+  @apply text-xs;
 }
 
 .jx-researchCellChange-attempt {
   @apply mx-2 mb-2 rounded-md border border-review-border bg-review-canvas text-review-muted;
   padding: 8px;
-  font-size: 10px;
+  @apply text-xs;
 }
 
-.jx-researchCellChange-attempt--success {
-  border-color: color-mix(in srgb, var(--color-review-added) 28%, transparent);
-}
-
-.jx-researchCellChange-attempt--error,
-.jx-researchCellChange-attempt--cancelled {
-  border-color: color-mix(in srgb, var(--color-review-removed) 28%, transparent);
+.jx-researchCellChange-attempt--error {
+  @apply border-error bg-error-bg text-error;
 }
 
 .jx-researchCellChange-attemptHead,
@@ -145,18 +142,18 @@
 }
 
 .jx-researchCellChange-attemptError {
-  @apply mt-1.5 rounded bg-review-removed-bg text-review-removed;
+  @apply mt-1.5 rounded bg-error-bg text-error;
   padding: 5px 6px;
   line-height: 1.45;
 }
 
 .jx-researchCellChange-footer {
-  @apply flex items-center justify-between border-t border-review-border bg-review-canvas;
+  @apply flex flex-wrap items-center justify-between border-t border-review-border bg-review-canvas;
   padding: 6px 8px 6px 11px;
 }
 
 .jx-researchCellChange-actions {
-  @apply flex items-center gap-0.5;
+  @apply flex flex-wrap items-center gap-1;
 }
 
 .jx-researchCellChange-actionButton.ant-btn {
@@ -187,7 +184,7 @@
   @apply overflow-hidden border border-review-border bg-card;
   padding: 0;
   border-radius: 12px;
-  box-shadow: 0 22px 60px rgb(15 23 42 / 20%);
+  box-shadow: var(--jx-overlay-shadow);
 }
 
 .jx-researchCellChange-modalRoot .jx-researchCellChange-modalHeader {
@@ -208,7 +205,8 @@
 }
 
 .jx-researchCellChange-modalRoot .jx-researchCellChange-modalClose {
-  @apply flex items-center justify-center rounded-md text-review-muted shadow-none hover:bg-review-canvas hover:text-ink focus-visible:outline-1 focus-visible:outline-offset-1 focus-visible:outline-review-accent;
+  @apply flex items-center justify-center rounded-md text-review-muted shadow-none;
+  @apply hover:bg-review-canvas hover:text-ink;
   top: 10px;
   inset-inline-end: 14px;
   width: 32px;
@@ -227,19 +225,21 @@
 }
 
 .jx-researchCellChange-diffNavItem {
-  @apply flex w-full cursor-pointer flex-col items-stretch gap-2 rounded-md border border-review-border bg-card text-left text-ink hover:border-review-border-strong hover:bg-card focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-review-accent;
+  @apply flex w-full cursor-pointer flex-col items-stretch gap-2;
+  @apply rounded-md border border-review-border bg-card text-left text-ink;
+  @apply hover:border-review-border-strong hover:bg-card;
   min-width: 0;
   padding: 10px 11px;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-researchCellChange-diffNavItem--active {
   @apply border-review-accent bg-card;
-  box-shadow: 0 0 0 1px var(--color-review-accent);
+  box-shadow: none;
 }
 
 .jx-researchCellChange-diffNavItem .jx-researchCellChange-counts {
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-researchCellChange-diffEditor {

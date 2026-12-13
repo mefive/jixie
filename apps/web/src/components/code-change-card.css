@@ -2,7 +2,7 @@
 
 .jx-codeChange-card {
   @apply flex flex-col items-start gap-2;
-  @apply my-2 rounded-lg border border-gray-200 p-3;
+  @apply my-2 rounded-lg border border-line p-3;
 }
 
 .jx-codeChange-heading {

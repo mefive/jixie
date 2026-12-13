@@ -1,5 +1,7 @@
+import { seriesByKey, matrixScale } from '@src/styles/charts';
+import { colors } from '@src/styles/tokens';
 import type { ResearchChartOutputV1 } from '@jixie/shared';
-import { EChart, type ECOption } from '@src/components/echart';
+import { EChart, type ECOption, useSeriesStyles } from '@src/components/echart';
 
 /**
  * 提供结构化研究图表及尺寸，供 ECharts 映射。
@@ -11,19 +13,22 @@ interface ResearchCellChartProps {
 }
 
 export default function ResearchCellChart({ chart }: ResearchCellChartProps) {
-  return <EChart className="jx-research-cellChart" option={chartOption(chart)} />;
+  const styles = useSeriesStyles(chart.series.map((series) => series.column));
+
+  return <EChart className="jx-research-cellChart" option={chartOption(chart, styles)} />;
 }
 
 // —— Helpers ——
-
-const SERIES_PALETTE = ['#111827', '#e8463b', '#2f9e5b', '#b38f2d', '#64748b'];
 
 /**
  * 根据研究图表种类生成 ECharts 配置，统一坐标、图例和提示。
  *
  * Build ECharts options by research chart kind with consistent axes, legends and tooltips.
  */
-export function chartOption(chart: ResearchChartOutputV1): ECOption {
+export function chartOption(
+  chart: ResearchChartOutputV1,
+  styles = seriesByKey(chart.series.map((series) => series.column)),
+): ECOption {
   if (chart.kind === 'boxplot') {
     return boxplotOption(chart);
   }
@@ -32,41 +37,46 @@ export function chartOption(chart: ResearchChartOutputV1): ECOption {
   }
 
   const scatter = chart.kind === 'scatter';
+  const bars = chart.kind === 'bar' || chart.kind === 'histogram' || chart.kind === 'stackedBar';
+
   return {
     animationDuration: 280,
     grid: { left: 58, right: 22, top: chart.title ? 52 : 30, bottom: 52 },
-    title: chart.title
-      ? { text: chart.title, left: 12, top: 8, textStyle: { fontSize: 13, color: '#111827' } }
-      : undefined,
+    title: chartTitle(chart),
     tooltip: { trigger: scatter ? 'item' : 'axis' },
     legend:
       chart.series.length > 1
-        ? { top: chart.title ? 30 : 8, right: 12, textStyle: { color: '#64748b', fontSize: 11 } }
+        ? {
+            type: 'scroll',
+            top: chart.title ? 30 : 8,
+            right: 12,
+            textStyle: { color: colors.muted, fontSize: 12 },
+          }
         : undefined,
     xAxis: {
       type: scatter ? 'value' : 'category',
       ...(scatter ? {} : { data: chart.rows.map((row) => formatDate(row[chart.x])) }),
-      axisLabel: { color: '#64748b', hideOverlap: true },
-      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: { color: colors.muted, hideOverlap: true },
+      axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'value',
-      scale: true,
-      axisLabel: { color: '#64748b' },
-      splitLine: { lineStyle: { color: '#f1f5f9' } },
+      scale: !bars,
+      axisLabel: { color: colors.muted },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 16, bottom: 8 }],
-    series: chart.series.map((series, index) => ({
+    series: chart.series.map((series) => ({
       name: series.label ?? series.column,
-      type:
-        chart.kind === 'bar' || chart.kind === 'histogram' ? 'bar' : scatter ? 'scatter' : 'line',
+      type: series.type ?? (bars ? 'bar' : scatter ? 'scatter' : 'line'),
+      stack: chart.kind === 'stackedBar' ? 'total' : undefined,
       data: scatter
         ? chart.rows.map((row) => [numberValue(row[chart.x]), numberValue(row[series.column])])
         : chart.rows.map((row) => numberValue(row[series.column])),
       showSymbol: scatter,
       symbolSize: scatter ? 7 : 3,
       smooth: false,
-      lineStyle: { width: 1.7 },
+      lineStyle: styles.get(series.column),
       areaStyle: chart.kind === 'area' ? { opacity: 0.14 } : undefined,
       barCategoryGap: chart.kind === 'histogram' ? '2%' : undefined,
       markLine:
@@ -74,14 +84,14 @@ export function chartOption(chart: ResearchChartOutputV1): ECOption {
           ? {
               silent: true,
               symbol: 'none',
-              lineStyle: { color: '#94a3b8', type: 'dashed', width: 1 },
+              lineStyle: { color: colors.controlBorder, type: 'dashed', width: 1 },
               data: [
                 ...(eventTimeMarker(chart) ? [{ name: 't=0', xAxis: eventTimeMarker(chart) }] : []),
                 { name: '0', yAxis: 0 },
               ],
             }
           : undefined,
-      itemStyle: { color: SERIES_PALETTE[index % SERIES_PALETTE.length] },
+      itemStyle: { color: styles.get(series.column)?.color },
     })),
   } as ECOption;
 }
@@ -106,14 +116,14 @@ function boxplotOption(chart: ResearchChartOutputV1): ECOption {
     xAxis: {
       type: 'category',
       data: points.map((point) => point.category),
-      axisLabel: { color: '#64748b', hideOverlap: true },
-      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: { color: colors.muted, hideOverlap: true },
+      axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'value',
       scale: true,
-      axisLabel: { color: '#64748b' },
-      splitLine: { lineStyle: { color: '#f1f5f9' } },
+      axisLabel: { color: colors.muted },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 16, bottom: 8 }],
     series: [
@@ -121,7 +131,7 @@ function boxplotOption(chart: ResearchChartOutputV1): ECOption {
         name: chart.series[0]?.label ?? 'distribution',
         type: 'boxplot',
         data: points.map((point) => point.values),
-        itemStyle: { color: '#dbeafe', borderColor: '#1d4ed8' },
+        itemStyle: { color: colors.selected, borderColor: colors.ink },
       },
     ],
   } as ECOption;
@@ -136,31 +146,23 @@ function heatmapOption(chart: ResearchChartOutputV1): ECOption {
   const yColumn = chart.y ?? 'y';
   const xCategories = unique(chart.rows.map((row) => formatDate(row[chart.x])));
   const yCategories = unique(chart.rows.map((row) => String(row[yColumn] ?? '')));
-  const values = chart.rows.flatMap((row) => {
-    const value = numberValue(row[chart.series[0]?.column ?? 'value']);
-    if (value === null) {
-      return [];
+  const column = chart.series[0]?.column ?? 'value';
+  const values = chart.rows.map((row) => numberValue(row[column]));
+  const correlation = column.toLowerCase() === 'correlation';
+  const scale = matrixScale(correlation ? [-1, 1] : values);
+  const cells = chart.rows.map((row, index) => {
+    const x = xCategories.indexOf(formatDate(row[chart.x]));
+    const y = yCategories.indexOf(String(row[yColumn] ?? ''));
+
+    // 未指定业务含义的热图保留可拖动的范围筛选，相关系数使用固定分档。
+    // Preserve range filtering for generic matrices and fixed bins for correlations.
+    if (!correlation && values[index] != null) {
+      return [x, y, values[index]];
     }
-    return [
-      [
-        xCategories.indexOf(formatDate(row[chart.x])),
-        yCategories.indexOf(String(row[yColumn] ?? '')),
-        value,
-      ],
-    ];
+
+    return scale.cell(x, y, values[index]);
   });
-  const numericValues = values.map((point) => point[2]);
-  const minimum = numericValues.length > 0 ? Math.min(...numericValues) : 0;
-  const maximum = numericValues.length > 0 ? Math.max(...numericValues) : 0;
-  const crossesZero = minimum < 0 && maximum > 0;
-  const magnitude = Math.max(Math.abs(minimum), Math.abs(maximum));
-  const visualMinimum = crossesZero ? -magnitude : minimum;
-  const visualMaximum = crossesZero ? magnitude : maximum;
-  const colors = crossesZero
-    ? ['#b91c1c', '#f8fafc', '#1d4ed8']
-    : maximum <= 0
-      ? ['#b91c1c', '#fecaca', '#fef2f2']
-      : ['#eff6ff', '#93c5fd', '#1d4ed8'];
+
   return {
     animationDuration: 280,
     grid: { left: 76, right: 22, top: chart.title ? 52 : 30, bottom: 82 },
@@ -169,31 +171,29 @@ function heatmapOption(chart: ResearchChartOutputV1): ECOption {
     xAxis: {
       type: 'category',
       data: xCategories,
-      axisLabel: { color: '#64748b', hideOverlap: true },
-      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: { color: colors.muted, hideOverlap: true },
+      axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'category',
       data: yCategories,
       inverse: true,
-      axisLabel: { color: '#64748b', hideOverlap: true },
-      axisLine: { lineStyle: { color: '#e5e7eb' } },
+      axisLabel: { color: colors.muted, hideOverlap: true },
+      axisLine: { lineStyle: { color: colors.line } },
     },
     visualMap: {
-      min: visualMinimum,
-      max: visualMaximum,
-      calculable: true,
+      ...(correlation ? scale.visualMap : { ...scale.range, calculable: true }),
       orient: 'horizontal',
       left: 'center',
       bottom: 8,
-      inRange: { color: colors },
     },
     series: [
       {
         name: chart.series[0]?.label ?? 'value',
         type: 'heatmap',
-        data: values,
-        emphasis: { itemStyle: { borderColor: '#111827', borderWidth: 1 } },
+        data: cells,
+        itemStyle: { borderColor: colors.card, borderWidth: 1 },
+        emphasis: { itemStyle: { borderColor: colors.ink, borderWidth: 1 } },
       },
     ],
   } as ECOption;
@@ -201,7 +201,7 @@ function heatmapOption(chart: ResearchChartOutputV1): ECOption {
 
 function chartTitle(chart: ResearchChartOutputV1) {
   return chart.title
-    ? { text: chart.title, left: 12, top: 8, textStyle: { fontSize: 13, color: '#111827' } }
+    ? { text: chart.title, left: 12, top: 8, textStyle: { fontSize: 13, color: colors.ink } }
     : undefined;
 }
 

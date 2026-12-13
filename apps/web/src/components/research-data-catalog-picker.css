@@ -12,14 +12,13 @@
 
 .jx-researchDataCatalog-title {
   @apply flex items-center gap-2 font-semibold text-ink;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-researchDataCatalog-intro {
   @apply mt-0 text-muted;
   margin-bottom: 14px;
-  font-size: 12px;
-  line-height: 1.65;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-views {
@@ -36,18 +35,19 @@
 }
 
 .jx-researchDataCatalog-method {
-  @apply flex cursor-pointer items-center gap-2 border border-line bg-card text-left text-ink hover:border-slate-400 hover:bg-bg;
+  @apply flex cursor-pointer items-center gap-2;
+  @apply border border-line bg-card text-left text-ink hover:border-control hover:bg-hover;
   min-width: 0;
   min-height: 62px;
   padding: 9px;
-  border-radius: 7px;
+  border-radius: var(--radius-lg);
 }
 
 .jx-researchDataCatalog-method--active,
 .jx-researchDataCatalog-method--active:hover {
-  border-color: #64748b;
-  background: #f8fafc;
-  box-shadow: 0 0 0 1px #64748b;
+  border-color: var(--color-muted);
+  background: var(--color-selected);
+  border-inline-start: 3px solid var(--color-ink);
 }
 
 .jx-researchDataCatalog-methodIcon {
@@ -55,7 +55,7 @@
   width: 30px;
   height: 30px;
   flex: none;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-methodText {
@@ -64,19 +64,18 @@
 
 .jx-researchDataCatalog-methodText code {
   @apply truncate font-semibold text-ink;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-methodText > span {
   @apply line-clamp-2 text-muted;
-  font-size: 10px;
-  line-height: 1.4;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-methodDetail {
   @apply mt-2 border border-line bg-bg;
   padding: 10px;
-  border-radius: 7px;
+  border-radius: var(--radius-lg);
 }
 
 .jx-researchDataCatalog-methodStatus {
@@ -85,15 +84,14 @@
 
 .jx-researchDataCatalog-methodStatus > span {
   @apply flex items-center gap-1 font-medium text-ink;
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-methodStatus > code,
 .jx-researchDataCatalog-methodExample pre {
   @apply m-0 overflow-auto text-ink;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 9px;
-  line-height: 1.55;
+  @apply font-mono;
+  @apply text-xs;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -106,7 +104,7 @@
 .jx-researchDataCatalog-methodMeta > span,
 .jx-researchDataCatalog-methodExample > span {
   @apply text-muted;
-  font-size: 9px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-methodMeta > div {
@@ -115,7 +113,7 @@
 
 .jx-researchDataCatalog-methodMeta .ant-tag {
   margin-inline-end: 0;
-  font-size: 9px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-assets {
@@ -129,13 +127,13 @@
 .jx-researchDataCatalog-sectionHead {
   @apply mb-2 flex items-center justify-between gap-3 text-ink;
   min-height: 24px;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-sectionHead > span,
 .jx-researchDataCatalog-sectionHead > code {
   @apply text-muted;
-  font-size: 10px;
+  @apply text-xs;
   font-weight: 400;
 }
 
@@ -151,20 +149,21 @@
 }
 
 .jx-researchDataCatalog-result {
-  @apply flex w-full cursor-pointer items-center gap-2 border border-line bg-card text-left text-ink hover:border-slate-400 hover:bg-bg;
+  @apply flex w-full cursor-pointer items-center gap-2;
+  @apply border border-line bg-card text-left text-ink hover:border-control hover:bg-hover;
   min-height: 72px;
   padding: 9px 10px;
-  border-radius: 7px;
+  border-radius: var(--radius-lg);
   transition:
-    border-color 120ms ease,
-    background 120ms ease;
+    border-color var(--jx-hover-duration) ease,
+    background var(--jx-hover-duration) ease;
 }
 
 .jx-researchDataCatalog-result--active,
 .jx-researchDataCatalog-result--active:hover {
-  border-color: #64748b;
-  background: #f8fafc;
-  box-shadow: 0 0 0 1px #64748b;
+  border-color: var(--color-muted);
+  background: var(--color-selected);
+  border-inline-start: 3px solid var(--color-ink);
 }
 
 .jx-researchDataCatalog-resultIcon {
@@ -172,7 +171,7 @@
   width: 32px;
   height: 32px;
   flex: none;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-resultText {
@@ -181,28 +180,27 @@
 
 .jx-researchDataCatalog-resultText strong {
   @apply truncate font-medium;
-  font-size: 13px;
+  @apply text-sm;
 }
 
 .jx-researchDataCatalog-resultText code {
   @apply text-muted;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
+  @apply font-mono;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-coverage {
   @apply flex items-center gap-1 text-muted;
-  font-size: 9px;
-  line-height: 1.35;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-coverage--missing {
-  color: #b45309;
+  color: var(--color-warning);
 }
 
 .jx-researchDataCatalog-reportDate {
   @apply text-muted;
-  font-size: 9px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-resultTags {
@@ -213,7 +211,7 @@
 .jx-researchDataCatalog-resultTags .ant-tag {
   margin-inline-end: 0;
   flex: none;
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-config {
@@ -224,12 +222,12 @@
 .jx-researchDataCatalog-selectedMeta {
   @apply flex flex-col gap-2 border border-line bg-bg;
   padding: 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-md);
 }
 
 .jx-researchDataCatalog-selectedMeta > div {
   @apply flex items-start justify-between gap-3;
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-selectedMeta span {
@@ -242,15 +240,14 @@
 
 .jx-researchDataCatalog-selectedMeta p {
   @apply m-0 text-muted;
-  font-size: 9px;
-  line-height: 1.5;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-config > label,
 .jx-researchDataCatalog-configRow > label {
   @apply flex flex-col gap-1 text-muted;
   margin-top: 12px;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-researchDataCatalog-config > label .ant-select,
@@ -268,10 +265,9 @@
   @apply mb-0 mt-4 overflow-auto border border-line bg-bg text-ink;
   max-height: 220px;
   padding: 12px;
-  border-radius: 6px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 10px;
-  line-height: 1.6;
+  border-radius: var(--radius-md);
+  @apply font-mono;
+  @apply text-xs;
   white-space: pre;
 }
 

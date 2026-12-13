@@ -15,7 +15,7 @@
 
 .jx-messageParts-cellContext {
   @apply mb-1.5 flex flex-wrap items-center gap-1.5;
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-messageParts-cellContextChip.ant-btn {
@@ -23,7 +23,7 @@
   padding: 1px 6px;
   border-color: rgb(255 255 255 / 0.24);
   background: rgb(255 255 255 / 0.1);
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-messageParts-cellContextChip.ant-btn:hover {
@@ -33,7 +33,7 @@
 }
 
 .jx-messageParts-cellContextChip--updated.ant-btn {
-  border-color: rgb(251 191 36 / 0.7);
+  border-color: var(--color-warning-bg);
 }
 
 .jx-messageParts-cellContextChip--deleted.ant-btn {

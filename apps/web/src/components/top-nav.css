@@ -3,8 +3,8 @@
 .jx-topnav {
   @apply flex items-center justify-between;
   @apply border-b border-line bg-card;
-  height: 56px;
-  padding: 0 20px;
+  height: var(--jx-header);
+  padding: 0 16px;
 }
 
 .jx-topnav-left {
@@ -25,10 +25,8 @@
   background: transparent;
 }
 
-.jx-topnav-mobileMenu {
+.jx-topnav .jx-topnav-mobileMenu {
   @apply hidden;
-  @apply focus-visible:ring-2 focus-visible:ring-line;
-  outline: none !important;
 }
 
 .jx-topnav-mobileMenuText {
@@ -41,14 +39,15 @@
 }
 
 .jx-topnav-email {
-  @apply text-sm text-muted;
+  @apply truncate text-sm text-muted;
+  max-width: 200px;
 }
 
 .jx-topnav-version {
   @apply shrink-0;
 }
 
-@media (max-width: 720px) {
+@media (width < 1280px) {
   .jx-topnav {
     padding: 0 10px;
   }
@@ -57,7 +56,6 @@
     @apply gap-1;
     flex: 1 1 auto;
     min-width: 0;
-    overflow: hidden;
   }
 
   .jx-topnav-banner,
@@ -76,13 +74,31 @@
   }
 }
 
-@media (max-width: 480px) {
-  .jx-topnav-nav {
+@media (width < 960px) {
+  .jx-topnav .jx-topnav-nav {
     @apply hidden;
   }
 
-  .jx-topnav-mobileMenu {
+  .jx-topnav .jx-topnav-mobileMenu {
     @apply inline-flex;
     max-width: 100%;
+  }
+}
+
+@media (width < 600px) {
+  .jx-topnav {
+    padding-inline: 4px;
+  }
+
+  .jx-topnav .jx-topnav-version {
+    @apply hidden;
+  }
+
+  .jx-dataHealth-trigger {
+    max-width: var(--jx-touch);
+  }
+
+  .jx-topnav .jx-dataHealth-label {
+    @apply hidden;
   }
 }

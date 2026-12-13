@@ -1,3 +1,5 @@
+import { seriesStyles } from '@src/styles/charts';
+import { colors } from '@src/styles/tokens';
 import { useTranslation } from 'react-i18next';
 import type { IndexValuationMetric, IndexValuationPoint } from '@jixie/shared';
 import { EChart, type ECOption } from '@src/components/echart';
@@ -13,8 +15,8 @@ interface Props {
   points: IndexValuationPoint[];
 }
 
-const METRIC_COLOR = '#111827';
-const CLOSE_COLOR = '#a5abb3';
+const METRIC_COLOR = colors.ink;
+const CLOSE_COLOR = seriesStyles[1].color;
 
 /**
  * 绘制指数估值及历史分位，保留指标范围和缺失提示。
@@ -36,7 +38,7 @@ export default function ValuationChart({ indexName, metric, points }: Props) {
       data: [metricName, closeName],
       top: 0,
       right: 8,
-      textStyle: { color: '#8a9099' },
+      textStyle: { color: colors.muted },
     },
     tooltip: {
       trigger: 'axis',
@@ -48,9 +50,9 @@ export default function ValuationChart({ indexName, metric, points }: Props) {
       boundaryGap: false,
       axisLabel: {
         formatter: (date: string) => `${date.slice(0, 4)}-${date.slice(4, 6)}`,
-        color: '#8a9099',
+        color: colors.muted,
       },
-      axisLine: { lineStyle: { color: '#e8eaed' } },
+      axisLine: { lineStyle: { color: colors.line } },
       axisTick: { show: false },
     },
     yAxis: [
@@ -59,8 +61,8 @@ export default function ValuationChart({ indexName, metric, points }: Props) {
         scale: true,
         name: metricName,
         nameTextStyle: { color: METRIC_COLOR },
-        axisLabel: { color: '#6f7580' },
-        splitLine: { lineStyle: { color: '#eff0f2' } },
+        axisLabel: { color: colors.muted },
+        splitLine: { lineStyle: { color: colors.line } },
       },
       {
         type: 'value',
@@ -81,8 +83,8 @@ export default function ValuationChart({ indexName, metric, points }: Props) {
         bottom: 14,
         height: 26,
         showDetail: false,
-        borderColor: '#e8eaed',
-        fillerColor: 'rgba(17, 24, 39, 0.08)',
+        borderColor: colors.line,
+        fillerColor: colors.ink + '14',
       },
     ],
     series: [
@@ -92,7 +94,7 @@ export default function ValuationChart({ indexName, metric, points }: Props) {
         data: metricValues,
         showSymbol: false,
         connectNulls: false,
-        lineStyle: { color: METRIC_COLOR, width: 1.8 },
+        lineStyle: seriesStyles[0],
         itemStyle: { color: METRIC_COLOR },
         markPoint: lastMetricPoint
           ? {
@@ -115,7 +117,7 @@ export default function ValuationChart({ indexName, metric, points }: Props) {
         yAxisIndex: 1,
         data: closeValues,
         showSymbol: false,
-        lineStyle: { color: CLOSE_COLOR, width: 1.2, opacity: 0.8 },
+        lineStyle: seriesStyles[1],
         itemStyle: { color: CLOSE_COLOR },
         tooltip: { valueFormatter: formatNumber },
       },

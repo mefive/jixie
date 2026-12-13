@@ -14,7 +14,7 @@
 .jx-factorQuestion-context pre {
   @apply overflow-auto;
   @apply my-2 rounded p-2;
-  @apply bg-gray-50 text-gray-700;
+  @apply bg-bg text-secondary;
   max-height: 240px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -23,5 +23,5 @@
 .jx-factorQuestion-toolbar {
   @apply flex flex-col gap-2;
   @apply px-3 py-2;
-  @apply text-xs text-gray-500;
+  @apply text-xs text-muted;
 }

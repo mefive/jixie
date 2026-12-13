@@ -12,7 +12,7 @@
   --small-border-radius: 4px;
   --table-margin: 16px 0 24px;
   --td-th-padding: 10px;
-  font-size: 16px;
+  @apply text-document;
 }
 
 .jx-md h1,
@@ -23,7 +23,7 @@
 }
 
 .jx-md h1 {
-  font-size: 1.15em;
+  @apply text-section;
 }
 
 .jx-md h2,
@@ -34,7 +34,7 @@
 .jx-md table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-md th,
@@ -57,21 +57,20 @@
 }
 
 .jx-md code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  background: rgb(17 24 39 / 0.08);
+  @apply font-mono;
+  background: var(--color-hover);
 }
 
 .jx-md-plainCode {
   @apply overflow-x-auto rounded-lg;
   margin: 16px 0;
   padding: 8px 10px;
-  background: rgb(17 24 39 / 0.06);
+  background: var(--color-hover);
 }
 
 .jx-md-plainCode code {
   background: transparent;
-  font-size: 12px;
-  line-height: 1.6;
+  @apply text-data;
 }
 
 .jx-md-codeBlock {
@@ -85,7 +84,7 @@
 
 .jx-md-codeBlockLanguage {
   @apply uppercase tracking-wide text-muted;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-md-codeBlockBody {
@@ -99,8 +98,8 @@
 
 .jx-md-codeBlockBody code {
   background: transparent;
-  font-size: 13px !important;
-  line-height: 1.7 !important;
+  font-size: var(--jx-data-size) !important;
+  line-height: var(--jx-data-height) !important;
 }
 
 .jx-md .block-katex {

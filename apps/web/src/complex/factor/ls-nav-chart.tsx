@@ -1,3 +1,5 @@
+import { seriesStyles } from '@src/styles/charts';
+import { colors } from '@src/styles/tokens';
 import { useTranslation } from 'react-i18next';
 import type { LongShortNav } from '@jixie/shared';
 import { EChart, type ECOption } from '@src/components/echart';
@@ -31,7 +33,7 @@ export default function LsNavChart({ nav }: Props) {
       right: 0,
       itemWidth: 18,
       itemHeight: 8,
-      textStyle: { color: '#8a9099', fontSize: 11 },
+      textStyle: { color: colors.muted, fontSize: 12 },
     },
     tooltip: {
       trigger: 'axis',
@@ -40,15 +42,15 @@ export default function LsNavChart({ nav }: Props) {
     xAxis: {
       type: 'category',
       data: labels,
-      axisLabel: { color: '#8a9099', fontSize: 11 },
-      axisLine: { lineStyle: { color: '#e8eaed' } },
+      axisLabel: { color: colors.muted, fontSize: 12 },
+      axisLine: { lineStyle: { color: colors.line } },
       axisTick: { show: false },
     },
     yAxis: {
       type: 'value',
       scale: true,
-      axisLabel: { formatter: (v: number) => v.toFixed(2), color: '#8a9099' },
-      splitLine: { lineStyle: { color: '#f0f1f3' } },
+      axisLabel: { formatter: (v: number) => v.toFixed(2), color: colors.muted },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     series: [
       {
@@ -57,8 +59,8 @@ export default function LsNavChart({ nav }: Props) {
         data: nav.gross,
         smooth: true,
         showSymbol: false,
-        lineStyle: { color: '#1f2430', width: 2 },
-        itemStyle: { color: '#1f2430' },
+        lineStyle: seriesStyles[0],
+        itemStyle: { color: colors.ink },
       },
       {
         name: t('lsNavNet'),
@@ -66,8 +68,8 @@ export default function LsNavChart({ nav }: Props) {
         data: nav.net,
         smooth: true,
         showSymbol: false,
-        lineStyle: { color: '#c0392b', width: 2, type: 'dashed' },
-        itemStyle: { color: '#c0392b' },
+        lineStyle: seriesStyles[1],
+        itemStyle: { color: seriesStyles[1].color },
       },
       {
         // NAV = 1 reference line (break-even).
@@ -76,7 +78,7 @@ export default function LsNavChart({ nav }: Props) {
         markLine: {
           silent: true,
           symbol: 'none',
-          lineStyle: { color: '#c9ccd1', type: 'dashed' },
+          lineStyle: { color: colors.controlBorder, type: 'dashed' },
           data: [{ yAxis: 1 }],
         },
       },

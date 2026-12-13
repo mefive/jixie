@@ -8,7 +8,12 @@ import { deploymentVersionStore } from '@src/store/deployment-version-store';
 import './i18n'; // side-effect: initialize i18next before the first render
 import { localeStore } from '@src/i18n/locale-store';
 import { antdLocale } from '@src/i18n/antd-locale';
+import { componentStyles, theme } from './styles/theme';
+import { installDesignTokens } from './styles/tokens';
+import { useMediaQuery } from './styles/use-media-query';
 import './styles/index.css';
+
+installDesignTokens();
 
 const el = document.getElementById('root');
 if (!el) {
@@ -22,40 +27,23 @@ await Promise.all([authStore.load(), maintenanceStore.load()]);
 const publishingAtStartup = maintenanceStore.publishing;
 void deploymentVersionStore.load();
 
-// antd theme aligned to ink black (matches --color-primary; theme tokens borrowed from marginalia) —
-// never let the default antd blue show. antd is cssinjs, no CSS import needed.
-const theme = {
-  token: {
-    colorPrimary: '#111827',
-    colorLink: '#111827',
-    colorLinkHover: '#374151',
-    controlItemBgActive: '#eef0f2',
-    controlItemBgActiveHover: '#eef0f2',
-    borderRadius: 8,
-    fontFamily:
-      "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif",
-  },
-  components: {
-    // Hover highlight = light gray. The selected option is pinned to a light fill in index.css
-    // (antd 6 derives a dark muddy gray from the ink primary otherwise).
-    Select: {
-      optionActiveBg: '#f0f1f3',
-    },
-  },
-};
+const reducedMotionTheme = { ...theme, token: { ...theme.token, motion: false } };
 
-// Root observes localeStore so the antd ConfigProvider locale (component chrome) tracks the language switch.
-const Root = observer(() => (
-  <ConfigProvider theme={theme} locale={antdLocale(localeStore.locale)}>
-    {/* antd 6 App: gives message/modal/notification a context instance (App.useApp) so LoaderButton's
-        toasts + confirm dialog inherit the ink theme instead of the default antd blue. Keep the default
-        div wrapper (antd 6 cssVar needs a real component), but jx-appRoot is display:contents so it
-        generates no box and doesn't break the html/body/#root height:100% chain. */}
-    <App className="jx-appRoot">
-      {!publishingAtStartup && <AppRoutes />}
-      <MaintenanceGate />
-    </App>
-  </ConfigProvider>
-));
+const Root = observer(() => {
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+
+  return (
+    <ConfigProvider
+      {...componentStyles}
+      theme={reducedMotion ? reducedMotionTheme : theme}
+      locale={antdLocale(localeStore.locale)}
+    >
+      <App className="jx-appRoot">
+        {!publishingAtStartup && <AppRoutes />}
+        <MaintenanceGate />
+      </App>
+    </ConfigProvider>
+  );
+});
 
 createRoot(el).render(<Root />);

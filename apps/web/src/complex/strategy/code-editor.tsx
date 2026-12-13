@@ -1,4 +1,4 @@
-import '@src/components/monaco-setup';
+import { editorTheme, editorTypography } from '@src/components/monaco-setup';
 import Editor, { type Monaco } from '@monaco-editor/react';
 import { useEffect } from 'react';
 import { observer } from 'mobx-react';
@@ -308,10 +308,10 @@ function CodeEditor({
 
   return (
     <Editor
+      theme={editorTheme}
       height="100%"
       language={language}
       path={language === 'python' ? 'file:///strategy.py' : 'file:///strategy.ts'}
-      theme="vs"
       value={value}
       onChange={(v) => onChange(v ?? '')}
       beforeMount={installSdk}
@@ -345,8 +345,7 @@ function CodeEditor({
         });
       }}
       options={{
-        fontSize: 13,
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+        ...editorTypography,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         tabSize: 2,

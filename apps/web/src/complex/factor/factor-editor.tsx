@@ -1,4 +1,4 @@
-import '@src/components/monaco-setup';
+import { editorTheme, editorTypography } from '@src/components/monaco-setup';
 import Editor, { type Monaco } from '@monaco-editor/react';
 import { useEffect, useRef } from 'react';
 import { observer } from 'mobx-react';
@@ -59,6 +59,7 @@ function FactorEditor({
 
   return (
     <Editor
+      theme={editorTheme}
       key={`${language}:${documentId}`}
       height="100%"
       language={language}
@@ -88,7 +89,7 @@ function FactorEditor({
       }}
       options={{
         minimap: { enabled: false },
-        fontSize: 13,
+        ...editorTypography,
         lineNumbers: 'on',
         scrollBeyondLastLine: false,
         tabSize: 2,

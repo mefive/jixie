@@ -1,3 +1,4 @@
+import { colors } from '@src/styles/tokens';
 import { useTranslation } from 'react-i18next';
 import type { FactorTimeSeriesReportV1 } from '@jixie/shared';
 import { EChart, type ECOption } from '@src/components/echart';
@@ -24,27 +25,30 @@ export default function TimeSeriesStateChart({ report }: { report: FactorTimeSer
     xAxis: {
       type: 'category',
       data: labels,
-      axisLabel: { color: '#8a9099', fontSize: 11 },
-      axisLine: { lineStyle: { color: '#e8eaed' } },
+      axisLabel: { color: colors.muted, fontSize: 12 },
+      axisLine: { lineStyle: { color: colors.line } },
       axisTick: { show: false },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { formatter: (value: number) => `${(value * 100).toFixed(1)}%`, color: '#8a9099' },
-      splitLine: { lineStyle: { color: '#f0f1f3' } },
+      axisLabel: {
+        formatter: (value: number) => `${(value * 100).toFixed(1)}%`,
+        color: colors.muted,
+      },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     series: [
       {
         name: t('timeSeries.positiveState'),
         type: 'bar',
         data: report.byAsset.map((row) => row.positiveStateMeanReturn),
-        itemStyle: { color: '#315efb', borderRadius: [3, 3, 0, 0] },
+        itemStyle: { color: colors.ink, borderRadius: [3, 3, 0, 0] },
       },
       {
         name: t('timeSeries.negativeState'),
         type: 'bar',
         data: report.byAsset.map((row) => row.negativeStateMeanReturn),
-        itemStyle: { color: '#aab2c0', borderRadius: [3, 3, 0, 0] },
+        itemStyle: { color: colors.muted, borderRadius: [3, 3, 0, 0] },
       },
     ],
   };

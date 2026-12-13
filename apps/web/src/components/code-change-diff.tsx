@@ -1,4 +1,4 @@
-import '@src/components/monaco-setup';
+import { editorTheme, editorTypography } from '@src/components/monaco-setup';
 import { DiffEditor } from '@monaco-editor/react';
 import type { CodeChangeProposalV1 } from '@jixie/shared';
 
@@ -13,6 +13,7 @@ export default function CodeChangeDiff({ proposal }: { proposal: CodeChangePropo
 
   return (
     <DiffEditor
+      theme={editorTheme}
       height="min(64vh, 640px)"
       original={proposal.beforeCode}
       modified={proposal.afterCode}
@@ -27,7 +28,7 @@ export default function CodeChangeDiff({ proposal }: { proposal: CodeChangePropo
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         renderSideBySide: true,
-        fontSize: 13,
+        ...editorTypography,
       }}
     />
   );

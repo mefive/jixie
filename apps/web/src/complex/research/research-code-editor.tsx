@@ -1,4 +1,4 @@
-import '@src/components/monaco-setup';
+import { editorTheme, editorTypography } from '@src/components/monaco-setup';
 import Editor, { DiffEditor, type Monaco } from '@monaco-editor/react';
 import {
   RESEARCH_SDK_CONTRACT_V1,
@@ -118,10 +118,10 @@ export default function ResearchCodeEditor({
   }, [language, modelPath, value]);
   return (
     <Editor
+      theme={editorTheme}
       height={height}
       language={language}
       path={modelPath}
-      theme="vs"
       value={value}
       onChange={(next) => onChange(next ?? '')}
       onMount={(editor, monacoInstance) => {
@@ -159,9 +159,7 @@ export default function ResearchCodeEditor({
         });
       }}
       options={{
-        fontSize: 13,
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-        lineHeight: 20,
+        ...editorTypography,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         tabSize: 4,
@@ -191,17 +189,15 @@ export function ResearchReadOnlyCodeEditor({
   const height = Math.min(520, Math.max(96, lineCount * 20 + 32));
   return (
     <Editor
+      theme={editorTheme}
       height={height}
       language={language}
       path={`file:///research-executions/${encodeURIComponent(executionId)}/${encodeURIComponent(cellId)}.${language === 'python' ? 'py' : 'json'}`}
-      theme="vs"
       value={value}
       options={{
         readOnly: true,
         domReadOnly: true,
-        fontSize: 13,
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-        lineHeight: 20,
+        ...editorTypography,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         automaticLayout: true,
@@ -245,6 +241,7 @@ export function ResearchCodeDiffEditor({
       : `file:///research/${encodeURIComponent(documentId)}/${encodeURIComponent(cellId)}.${extension}`;
   return (
     <DiffEditor
+      theme={editorTheme}
       height={height}
       original={original}
       modified={value}
@@ -253,11 +250,9 @@ export function ResearchCodeDiffEditor({
       originalModelPath={`file:///research-reviews/${encodeURIComponent(reviewId)}/${encodeURIComponent(cellId)}.base.${extension}`}
       modifiedModelPath={modifiedModelPath}
       beforeMount={(monacoInstance) => {
-        configureResearchInlineDiffTheme(monacoInstance);
         installResearchSdkLanguage(monacoInstance);
         installResearchPythonLanguage(monacoInstance);
       }}
-      theme="jx-research-inline-diff"
       onMount={(editor) => {
         const modifiedEditor = editor.getModifiedEditor();
         const modifiedModel = modifiedEditor.getModel()!;
@@ -287,9 +282,7 @@ export function ResearchCodeDiffEditor({
         originalEditable: false,
         renderSideBySide: false,
         automaticLayout: true,
-        fontSize: 13,
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-        lineHeight: 20,
+        ...editorTypography,
         minimap: { enabled: false },
         overviewRulerLanes: 0,
         renderOverviewRuler: false,
@@ -304,31 +297,6 @@ export function ResearchCodeDiffEditor({
       }}
     />
   );
-}
-
-function configureResearchInlineDiffTheme(monacoInstance: Monaco): void {
-  monacoInstance.editor.defineTheme('jx-research-inline-diff', {
-    base: 'vs',
-    inherit: true,
-    rules: [],
-    colors: {
-      'editor.background': '#FFFFFF',
-      'editor.foreground': '#1F2933',
-      'editor.lineHighlightBackground': '#F7F8FA80',
-      'editor.selectionBackground': '#DCE3EB80',
-      'editorGutter.background': '#FFFFFF',
-      'editorLineNumber.foreground': '#98A2B3',
-      'editorLineNumber.activeForeground': '#475467',
-      'diffEditor.insertedLineBackground': '#EAF5EEB3',
-      'diffEditor.insertedTextBackground': '#CDE8D599',
-      'diffEditor.removedLineBackground': '#FCEBECCC',
-      'diffEditor.removedTextBackground': '#F5CCCC99',
-      'diffEditorGutter.insertedLineBackground': '#EAF5EE',
-      'diffEditorGutter.removedLineBackground': '#FCEBEC',
-      'diffEditor.border': '#D8DEE6',
-      'diffEditor.diagonalFill': '#D8DEE633',
-    },
-  });
 }
 
 // —— Research SDK language support ——

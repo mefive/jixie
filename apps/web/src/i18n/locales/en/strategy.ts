@@ -14,6 +14,7 @@ export const enStrategy: typeof zhStrategy = {
   newModalHint:
     'Describe your new strategy in one sentence; the AI writes the code, then you tune it',
   recentVisits: 'Recent',
+  sendPrompt: 'Send',
   promptPlaceholder:
     'e.g. "Buy the 20 highest-dividend-yield stocks each month, equal weight" or "The 30 CSI 300 names with ROE above 15%, rebalanced monthly"',
   examplesLabel: 'Try:',
@@ -160,6 +161,7 @@ export const enStrategy: typeof zhStrategy = {
 
   // Performance charts
   navEquity: 'Equity',
+  benchmarkMissing: '{{name}} has no data for {{ranges}}.',
   navStrategy: 'Strategy equity',
   chartEquity: 'Equity',
   chartDrawdown: 'Drawdown',

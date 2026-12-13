@@ -40,9 +40,15 @@
 - `@apply` 按语义分组、一组一行：layout → box → visual → typography。
 - **arbitrary / 一次性值写成 CSS 属性**（`height:44px;`、`letter-spacing:8px;`），不进 `@apply`。
 - **SVG 用原生属性** `fill="var(--color-x)"`；单个动态语义色（涨跌 `text-up`/`text-down`）可保留工具类。
-- 颜色 token 在 `src/styles/index.css` `@theme`。**A 股涨跌：红涨 `--color-up` / 绿跌 `--color-down`**。
+- 工作台遵循 [产品设计规范](../../docs/design/product-design-system.pdf)。配色、字号、间距、圆角、动效在
+  `src/styles/tokens.ts` 定义，入口在首屏渲染前调用 `installDesignTokens()`。Tailwind 在
+  `src/styles/index.css` 的 `@theme` 中引用根变量。新增样式优先使用已有语义变量。
+- **A 股涨跌：红涨 `--color-up` / 绿跌 `--color-down`**。运行完成、因子方向用中性色。
+  警告、失败和代码增删各用自己的语义色。数字列右对齐，空值显示“—”，零值保留小数位。
 - **数据图表用 ECharts**（`@src/components/echart` 的 `<EChart>` 壳，按需注册模块），页面里 `lazy` +
-  `Suspense` 懒加载，echarts 独立 chunk 不进主包。canvas 取不到 CSS 变量 → 颜色落 hex。极简
+  `Suspense` 懒加载，echarts 独立 chunk 不进主包。Canvas 使用 `src/styles/charts.ts` 和
+  `src/styles/tokens.ts` 中的颜色值。按序列标识分配样式，净值线不随盈亏变色，缺失时断开。
+  Monaco 使用 `src/components/monaco-setup.ts` 的主题和排版。极简
   sparkline 才手绘 SVG，其余不自画 SVG。
 
 ## 4. 条件 className → `classnames`，多行展开
@@ -80,8 +86,11 @@ className={
 
 - **组件库 = antd 6**。`Select` / `Input` / `InputNumber` / `Button` / `Modal` / `Table` / `Tooltip`
   等**用 antd，不手写**。antd 是 cssinjs，**无需 import CSS**。
-- `ConfigProvider` 在 `main.tsx` 顶层，主题 token 调**墨黑**（`colorPrimary/colorLink: #111827`、
-  `colorLinkHover: #374151`、`borderRadius: 8`，借自 marginalia），**别露默认 antd 蓝**。
+- `main.tsx` 顶层的 `ConfigProvider` 统一加载 `src/styles/theme.ts` 的主题和语义节点样式。
+  先用全局 Token，再用组件 Token。需要补充焦点框、触控区域等样式时，通过组件的
+  `classNames` 指定具名 class。用 `App.useApp()` 获取带主题的弹窗和消息实例。
+- 因子和策略页面共用 `components/workbench.tsx`，宽屏（≥1280px）显示三栏，
+  中屏（960–1279px）并排显示代码和报告，窄屏一次显示一个面板。小于 600px 时触控区域至少 44×44px。
 - 自写视觉（布局、卡片、图表）走 §3 的具名 class + `@apply`；**antd 组件的样式由 antd 自己管**，
   不去深改其内部 class。需让 antd 控件撑满容器时给个 `width:100%` 的 class（如 `jx-strategy-control`）。
 - antd 没有的（数据图表用 ECharts；锚在移动元素上的弹层用 `@floating-ui/react`，非 antd Popover）才手写。

@@ -32,12 +32,12 @@
 }
 
 .jx-valuation-metricCard {
-  @apply rounded-xl border border-line bg-card;
-  padding: 18px 19px 16px;
+  @apply rounded-lg border border-line bg-card;
+  padding: 16px;
 }
 
 .jx-valuation-metricHead {
-  @apply flex items-baseline justify-between gap-3;
+  @apply flex flex-wrap items-baseline justify-between gap-2;
 }
 
 .jx-valuation-metricLabel {
@@ -45,41 +45,38 @@
 }
 
 .jx-valuation-metricValue {
-  @apply font-semibold text-ink;
-  font-size: 24px;
-  letter-spacing: -0.02em;
+  @apply text-metric font-semibold text-ink;
 }
 
 .jx-valuation-percentileMain {
-  @apply mt-5 flex items-center justify-between;
+  @apply mt-4 flex flex-wrap items-center justify-between;
   @apply text-xs text-muted;
 }
 
 .jx-valuation-percentileValue {
-  @apply text-sm font-semibold text-ink;
+  @apply rounded-md px-2 py-1 text-sm font-semibold text-ink;
 }
 
 .jx-valuation-percentileTrack {
   @apply mt-2 overflow-hidden rounded-full;
-  background: #eceef1;
+  background: var(--color-line);
   height: 7px;
 }
 
 .jx-valuation-percentileFill {
   @apply block rounded-full bg-primary;
   height: 100%;
-  min-width: 2px;
 }
 
 .jx-valuation-percentileFoot {
   @apply mt-2 flex items-center justify-between gap-2;
   @apply text-muted;
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-valuation-chartCard {
-  @apply rounded-xl border border-line bg-card;
-  padding: 20px 20px 14px;
+  @apply rounded-lg border border-line bg-card;
+  padding: 16px;
 }
 
 .jx-valuation-chartHead {
@@ -88,8 +85,7 @@
 }
 
 .jx-valuation-chartTitle {
-  @apply m-0 font-semibold text-ink;
-  font-size: 18px;
+  @apply m-0 text-section font-semibold text-ink;
 }
 
 .jx-valuation-chartSubtitle {
@@ -111,7 +107,7 @@
 
 .jx-valuation-method {
   @apply flex items-start gap-3 rounded-lg border border-line;
-  background: #f1f2f4;
+  background: var(--color-bg);
   padding: 13px 16px;
 }
 
@@ -130,7 +126,16 @@
   padding: 12px 4px;
 }
 
-@media (max-width: 1050px) {
+@media (width < 1280px) {
+  .jx-valuation-summary {
+    @apply grid-cols-2;
+  }
+
+  .jx-valuation-chartHead,
+  .jx-valuation-toolbar {
+    @apply flex-wrap;
+  }
+
   .jx-valuation-chartControls {
     @apply justify-start;
   }
@@ -148,5 +153,15 @@
 
   .jx-valuation-chart {
     height: 360px;
+  }
+}
+
+@media (width < 600px) {
+  .jx-valuation-summary {
+    @apply grid-cols-1;
+  }
+
+  .jx-valuation-chartControls {
+    @apply max-w-full overflow-x-auto;
   }
 }

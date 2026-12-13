@@ -1,4 +1,5 @@
-import { Table, Tooltip } from 'antd';
+import { virtualTableTheme } from '@src/styles/theme';
+import { ConfigProvider, Table, Tooltip } from 'antd';
 import type { ResearchTableOutputV1 } from '@jixie/shared';
 import { faTable, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -80,39 +81,49 @@ export function ResearchCellTable({
           </Tooltip>
         )}
       </div>
-      <Table
-        size="small"
-        virtual={virtual}
-        pagination={
-          shownRows > DEFAULT_PAGE_SIZE
-            ? {
-                defaultPageSize: DEFAULT_PAGE_SIZE,
-                pageSizeOptions: [25, 50, 100],
-                showSizeChanger: true,
-                showTotal: (total, range) =>
-                  t('workbench.tablePageRange', {
-                    from: range[0],
-                    to: range[1],
-                    total,
-                  }),
-              }
-            : false
-        }
-        scroll={{
-          x: Math.max(compact ? 240 : 720, shownColumns * columnWidth),
-          ...(virtual ? { y: 320 } : {}),
-        }}
-        rowKey={(_row, index) => String(index)}
-        dataSource={output.rows}
-        columns={output.columns.map((column) => ({
-          title: column,
-          dataIndex: column,
-          key: column,
-          width: columnWidth,
-          ellipsis: { showTitle: true },
-          render: (value: unknown) => formatTableValue(value),
-        }))}
-      />
+      <ConfigProvider theme={virtual ? virtualTableTheme : undefined}>
+        <Table
+          size="small"
+          virtual={virtual}
+          pagination={
+            shownRows > DEFAULT_PAGE_SIZE
+              ? {
+                  defaultPageSize: DEFAULT_PAGE_SIZE,
+                  pageSizeOptions: [25, 50, 100],
+                  showSizeChanger: true,
+                  showTotal: (total, range) =>
+                    t('workbench.tablePageRange', {
+                      from: range[0],
+                      to: range[1],
+                      total,
+                    }),
+                }
+              : false
+          }
+          scroll={{
+            x: Math.max(compact ? 240 : 720, shownColumns * columnWidth),
+            ...(virtual ? { y: 320 } : {}),
+          }}
+          rowKey={(_row, index) => String(index)}
+          dataSource={output.rows}
+          columns={output.columns.map((column, index) => {
+            const values = output.rows.map((row) => row[column]).filter((value) => value != null);
+            const numeric = values.length > 0 && values.every((value) => typeof value === 'number');
+            const decimals = numeric && values.some((value) => !Number.isInteger(value)) ? 4 : 0;
+
+            return {
+              title: column,
+              dataIndex: column,
+              key: column,
+              width: columnWidth,
+              fixed: index === 0 && shownColumns > 1 ? 'start' : undefined,
+              align: numeric ? 'right' : 'left',
+              ellipsis: { showTitle: true },
+              render: (value: unknown) => formatTableValue(value, numeric ? decimals : undefined),
+            };
+          })}
+        />
+      </ConfigProvider>
     </section>
   );
 }
@@ -122,11 +133,9 @@ export function ResearchCellTable({
  *
  * Format research table cells by numeric, missing and structured value types.
  */
-function formatTableValue(value: unknown): string {
+function formatTableValue(value: unknown, decimals?: number): string {
   if (typeof value === 'number') {
-    return Number.isInteger(value)
-      ? String(value)
-      : value.toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+    return decimals == null ? String(value) : value.toFixed(decimals);
   }
   const text = String(value ?? '—');
   return /^\d{4}-\d{2}-\d{2}T/.test(text) ? text.slice(0, 10) : text;

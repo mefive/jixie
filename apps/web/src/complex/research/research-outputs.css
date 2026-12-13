@@ -9,19 +9,18 @@
   @apply m-0 overflow-auto whitespace-pre-wrap text-ink;
   padding: 14px 18px;
   max-height: 360px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12px;
-  line-height: 1.6;
+  @apply font-mono;
+  @apply text-data;
 }
 
 .jx-research-textOutput--error {
-  color: #b91c1c;
-  background: #fef2f2;
+  color: var(--color-error);
+  background: var(--color-error-bg);
 }
 
 .jx-research-textOutput--warning {
-  color: #92400e;
-  background: #fffbeb;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
 }
 
 .jx-research-tableOutput {
@@ -31,15 +30,15 @@
 .jx-research-outputMeta {
   @apply flex items-center gap-2 border-b border-line bg-bg text-muted;
   padding: 7px 13px;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-research-outputMetaWarning {
-  @apply text-amber-700;
+  @apply text-warning;
 }
 
 .jx-research-outputLimit {
-  @apply ml-auto cursor-help text-amber-600;
+  @apply ml-auto cursor-help text-warning;
 }
 
 .jx-research-tableOutput .ant-table-wrapper {

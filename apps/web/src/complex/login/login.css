@@ -4,7 +4,7 @@
   @apply flex h-full items-center justify-center p-4;
 }
 .jx-login-card {
-  @apply flex flex-col gap-4 rounded-2xl bg-card p-8 shadow-sm;
+  @apply flex flex-col gap-4 max-w-full rounded-lg border border-line bg-card p-8;
   width: 360px;
 }
 .jx-login-banner {
@@ -25,21 +25,36 @@
   @apply text-sm font-medium text-ink;
 }
 .jx-login-input {
-  @apply rounded-lg border border-line bg-card px-3 text-ink outline-none focus:border-primary;
-  height: 44px;
+  @apply rounded-md border border-control bg-card px-3 text-ink focus:border-primary;
+  min-height: var(--jx-controlHeight);
 }
 .jx-login-input--code {
   @apply text-center font-semibold;
   letter-spacing: 8px;
 }
 .jx-login-button {
-  @apply mt-2 flex items-center justify-center gap-2 rounded-lg bg-primary font-medium text-white disabled:opacity-50;
-  height: 44px;
+  @apply mt-2 flex items-center justify-center gap-2;
+  @apply rounded-md bg-primary font-medium text-white disabled:bg-hover disabled:text-muted;
+  transition: background-color var(--jx-hover-duration);
+  min-height: var(--jx-controlHeight);
 }
 .jx-login-back {
   @apply flex items-center justify-center gap-2 text-sm text-muted hover:text-ink;
 }
 .jx-login-error {
-  @apply rounded-lg px-3 py-2 text-sm text-up;
-  background: color-mix(in srgb, var(--color-up) 8%, transparent);
+  @apply rounded-md bg-error-bg px-3 py-2 text-sm text-error;
+}
+
+.jx-login-button:enabled:hover {
+  background: var(--jx-primaryHover);
+}
+
+.jx-login-button:enabled:active {
+  background: var(--jx-primaryActive);
+}
+
+@media (width < 600px) {
+  .jx-login-input {
+    min-height: var(--jx-touch);
+  }
 }

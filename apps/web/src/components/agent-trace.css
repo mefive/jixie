@@ -6,12 +6,12 @@
 
 .jx-agentTrace-toggle {
   @apply cursor-pointer border-0 bg-transparent p-0 text-muted underline hover:text-ink;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-agentTrace-loading {
   @apply mt-2 text-muted;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-agentTrace-detail {

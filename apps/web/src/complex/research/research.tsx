@@ -127,7 +127,7 @@ export const Research = complex.component(() => {
     };
   }, [blocker, store]);
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(max-width: 920px)');
+    const mediaQuery = window.matchMedia('(width < 1280px)');
     const closeAgentOnNarrowViewport = (event: MediaQueryListEvent) => {
       if (event.matches) {
         setAgentOpen(false);
@@ -159,7 +159,7 @@ export const Research = complex.component(() => {
     if (!store.document?.cells.some((cell) => cell.id === cellId)) {
       return;
     }
-    if (window.matchMedia('(max-width: 920px)').matches) {
+    if (window.matchMedia('(width < 1280px)').matches) {
       setAgentOpen(false);
     }
     setContextSnapshotCell(null);
@@ -172,7 +172,12 @@ export const Research = complex.component(() => {
         const cellElement = [...document.querySelectorAll<HTMLElement>('[data-cell-id]')].find(
           (element) => element.dataset.cellId === cellId,
         );
-        cellElement?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        cellElement?.scrollIntoView({
+          behavior: reducedMotion ? 'instant' : 'smooth',
+          block: 'center',
+        });
       });
     });
     highlightTimeoutRef.current = window.setTimeout(() => {
@@ -185,7 +190,24 @@ export const Research = complex.component(() => {
     setHistoryOpen(true);
   };
   return (
-    <main className="jx-research">
+    <main
+      className="jx-research"
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented) {
+          return;
+        }
+
+        if (historyOpen) {
+          setHistoryOpen(false);
+          event.currentTarget
+            .querySelector<HTMLButtonElement>('.jx-research-mobileHistory')
+            ?.focus();
+        } else if (agentOpen && window.matchMedia('(width < 1280px)').matches) {
+          setAgentOpen(false);
+          event.currentTarget.querySelector<HTMLButtonElement>('.jx-research-agentToggle')?.focus();
+        }
+      }}
+    >
       <ResearchSidebar mobileOpen={historyOpen} onClose={() => setHistoryOpen(false)} />
       {historyOpen && (
         <button
@@ -215,7 +237,7 @@ export const Research = complex.component(() => {
           <Splitter.Panel
             className="jx-research-agentPane"
             defaultSize={panelDefaults.agent}
-            min={280}
+            min={240}
             max={620}
           >
             <ResearchAgentPanel
@@ -420,6 +442,7 @@ const DocumentItem = complex.component(
     };
     const permanentlyDelete = () => {
       modal.confirm({
+        focusable: { autoFocusButton: 'cancel' },
         title: t('workbench.permanentDeleteTitle'),
         content: t('workbench.permanentDeleteDescription'),
         okText: t('workbench.permanentDeleteConfirm'),
@@ -491,10 +514,15 @@ const DocumentItem = complex.component(
         }}
         data-testid={`research-document-item-${document.id}`}
       >
-        <div className="jx-research-historyText">
-          <div className="jx-research-historyTitle">{document.title}</div>
-          <div className="jx-research-historyPreview">{secondaryText}</div>
-        </div>
+        <button
+          type="button"
+          className="jx-research-historyText"
+          disabled={listState === 'archived'}
+          aria-current={isCurrentDocument ? 'page' : undefined}
+        >
+          <span className="jx-research-historyTitle">{document.title}</span>
+          <span className="jx-research-historyPreview">{secondaryText}</span>
+        </button>
         <Dropdown menu={menu} trigger={['click']}>
           <Button
             type="text"
@@ -711,7 +739,9 @@ const ResearchWorkspace = complex.component(
               />
             ) : (
               <span className="jx-research-chatTitle">
-                {document.title || t('chatTitleFallback')}
+                <span className="jx-research-titleText" title={document.title}>
+                  {document.title || t('chatTitleFallback')}
+                </span>
                 <Tooltip title={t('workbench.rename')}>
                   <Button
                     type="text"
@@ -1709,5 +1739,5 @@ function researchSplitterDefaults(agentWidth: number): { main: string; agent: st
 }
 
 function defaultAgentOpen(): boolean {
-  return !window.matchMedia('(max-width: 920px)').matches;
+  return !window.matchMedia('(width < 1280px)').matches;
 }

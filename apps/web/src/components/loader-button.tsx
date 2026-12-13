@@ -98,6 +98,7 @@ type ModalApi = ReturnType<typeof App.useApp>['modal'];
 function confirmModal(modal: ModalApi, content: string): Promise<boolean> {
   return new Promise((resolve) => {
     modal.confirm({
+      focusable: { autoFocusButton: 'cancel' },
       title: i18n.t('components:confirmTitle'),
       content,
       okText: i18n.t('components:confirmOk'),

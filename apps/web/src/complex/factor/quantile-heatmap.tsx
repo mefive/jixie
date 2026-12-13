@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { heatCell, returnScale } from '@src/styles/charts';
 import { useTranslation } from 'react-i18next';
 import type { QuantileHorizon, FactorWeight } from '@jixie/shared';
 import './quantile-heatmap.css';
@@ -39,8 +39,8 @@ export function QuantileHeatmap({
             <tr key={row.horizonDays}>
               <td className="jx-qh-h">{t('days', { days: row.horizonDays })}</td>
               {row[weight].map((v, i) => (
-                <td key={i} style={bg(v)}>
-                  {(v * 10000).toFixed(0)}
+                <td key={i} style={heatCell(v, 0.001, returnScale)}>
+                  {v == null ? '—' : (v * 10000).toFixed(0)}
                 </td>
               ))}
             </tr>
@@ -49,19 +49,4 @@ export function QuantileHeatmap({
       </table>
     </div>
   );
-}
-
-// Red (+) / green (−) tint (A-share convention), intensity by |daily avg return|; ≥15‱ ≈ full. White text once dark enough.
-
-/**
- * 按收益幅度和符号映射分位热图背景。
- *
- * Map return magnitude and sign to quantile heatmap colors.
- */
-function bg(v: number): CSSProperties {
-  const a = Math.min(Math.abs(v * 10000) / 15, 1) * 0.8;
-  return {
-    background: v >= 0 ? `rgba(232,70,59,${a})` : `rgba(47,158,91,${a})`,
-    color: a > 0.45 ? '#fff' : undefined,
-  };
 }

@@ -1,3 +1,4 @@
+import { colors } from '@src/styles/tokens';
 import { useTranslation } from 'react-i18next';
 import type { BucketStat } from '@jixie/shared';
 import { EChart, type ECOption } from '@src/components/echart';
@@ -9,15 +10,6 @@ import { EChart, type ECOption } from '@src/components/echart';
  */
 interface Props {
   buckets: BucketStat[]; // length 10, ascending by factor value (D1 low … D10 high)
-}
-
-// Monochrome ink ramp light→dark across deciles: with the bars ordered D1→D10, a rising ramp that also
-// rises in height = momentum, a ramp that falls in height = reversal. Reinforces "monotonicity visible at a glance".
-function inkRamp(i: number, n: number): string {
-  const t = n > 1 ? i / (n - 1) : 0;
-  const lerp = (a: number, b: number) => Math.round(a + (b - a) * t);
-  // #c9ccd1 (light) → #1f2430 (ink)
-  return `rgb(${lerp(201, 31)}, ${lerp(204, 36)}, ${lerp(209, 48)})`;
 }
 
 // Lazy-loaded so echarts stays in its own chunk (apps/web/CLAUDE.md §3).
@@ -55,21 +47,21 @@ export default function DecileChart({ buckets }: Props) {
     xAxis: {
       type: 'category',
       data: labels,
-      axisLabel: { color: '#8a9099', fontSize: 11 },
-      axisLine: { lineStyle: { color: '#e8eaed' } },
+      axisLabel: { color: colors.muted, fontSize: 12 },
+      axisLine: { lineStyle: { color: colors.line } },
       axisTick: { show: false },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%`, color: '#8a9099' },
-      splitLine: { lineStyle: { color: '#f0f1f3' } },
+      axisLabel: { formatter: (v: number) => `${(v * 100).toFixed(0)}%`, color: colors.muted },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     series: [
       {
         type: 'bar',
-        data: buckets.map((b, i) => ({
+        data: buckets.map((b) => ({
           value: b.annReturn,
-          itemStyle: { color: inkRamp(i, n), borderRadius: [3, 3, 0, 0] },
+          itemStyle: { color: colors.secondary, borderRadius: [3, 3, 0, 0] },
         })),
         barWidth: '60%',
       },

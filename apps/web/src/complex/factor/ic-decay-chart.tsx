@@ -1,3 +1,5 @@
+import { seriesStyles } from '@src/styles/charts';
+import { colors } from '@src/styles/tokens';
 import { useTranslation } from 'react-i18next';
 import type { IcDecayPoint } from '@jixie/shared';
 import { EChart, type ECOption } from '@src/components/echart';
@@ -34,14 +36,14 @@ export default function IcDecayChart({ points }: Props) {
     xAxis: {
       type: 'category',
       data: points.map((p) => t('days', { days: p.horizonDays })),
-      axisLabel: { color: '#8a9099', fontSize: 11 },
-      axisLine: { lineStyle: { color: '#e8eaed' } },
+      axisLabel: { color: colors.muted, fontSize: 12 },
+      axisLine: { lineStyle: { color: colors.line } },
       axisTick: { show: false },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { formatter: (v: number) => v.toFixed(2), color: '#8a9099' },
-      splitLine: { lineStyle: { color: '#f0f1f3' } },
+      axisLabel: { formatter: (v: number) => v.toFixed(2), color: colors.muted },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     series: [
       {
@@ -50,14 +52,14 @@ export default function IcDecayChart({ points }: Props) {
         smooth: true,
         showSymbol: true,
         symbolSize: 7,
-        lineStyle: { color: '#1f2430', width: 2 },
-        itemStyle: { color: '#1f2430' },
-        areaStyle: { color: '#1f2430', opacity: 0.05 },
+        lineStyle: seriesStyles[0],
+        itemStyle: { color: colors.ink },
+        areaStyle: { color: colors.ink, opacity: 0.05 },
         // Zero reference — above = chase (positive direction), below = fade (negative direction).
         markLine: {
           silent: true,
           symbol: 'none',
-          lineStyle: { color: '#c9ccd1', type: 'dashed' },
+          lineStyle: { color: colors.controlBorder, type: 'dashed' },
           data: [{ yAxis: 0 }],
         },
       },

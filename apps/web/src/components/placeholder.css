@@ -3,9 +3,9 @@
 .jx-placeholder {
   @apply flex flex-1 items-center justify-center gap-2;
   @apply text-muted;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-placeholder--error {
-  @apply text-down;
+  @apply text-error;
 }

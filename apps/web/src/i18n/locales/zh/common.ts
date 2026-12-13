@@ -1,6 +1,13 @@
 // Shared chrome shown on most pages. Page-specific copy lives in its own namespace.
 export const zhCommon = {
   appName: '机械交易系',
+  chartKeyboard: '图表。按左右方向键查看数据，按 Esc 关闭提示。',
+  workbench: {
+    report: '报告',
+    editor: '代码',
+    agent: '助手',
+    hideAgent: '收起助手',
+  },
   nav: {
     strategy: '策略',
     research: '研究',

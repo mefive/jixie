@@ -34,27 +34,24 @@
 }
 
 .jx-strategy-heroTitle {
-  @apply font-semibold text-ink;
-  font-size: 30px;
-  letter-spacing: 4px;
+  @apply text-page font-semibold text-ink;
 }
 
 .jx-strategy-heroHint {
   @apply text-muted;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-strategy-heroBox {
   @apply flex items-end gap-2;
-  @apply rounded-2xl border border-line bg-card;
+  @apply rounded-lg border border-control bg-card;
   width: 100%;
   padding: 10px 10px 10px 16px;
-  box-shadow: 0 4px 18px rgb(17 24 39 / 0.05);
 }
 
 .jx-strategy-heroInput {
   @apply flex-1;
-  font-size: 15px;
+  @apply text-sm;
 }
 
 .jx-strategy-heroSend {
@@ -76,7 +73,7 @@
 .jx-strategy-heroSkip {
   @apply text-muted;
   @apply hover:text-ink;
-  font-size: 13px;
+  @apply text-sm;
   cursor: pointer;
 }
 
@@ -92,7 +89,7 @@
 
 .jx-strategy-recentsGrid {
   @apply grid gap-3;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
 }
 
 /* —— body: editor | result —— */
@@ -100,13 +97,7 @@
    so the panes themselves carry no border/rounding/gap. No border-t — TopNav's border-b already
    separates it (a border-t here would double that line). */
 .jx-strategy-body {
-  @apply flex-1 overflow-hidden;
-}
-
-/* drag bars as hairline dividers (VS Code look) — the resting line matches the border token */
-.jx-strategy-body .ant-splitter-bar-dragger::before,
-.jx-strategy-body .ant-splitter-bar-dragger::after {
-  background: var(--color-line);
+  @apply min-h-0 flex-1 overflow-hidden;
 }
 
 /* each Splitter.Panel sizes its child; the section just fills the panel, flush (no border/rounding) */
@@ -118,14 +109,14 @@
 
 /* —— left column: Agent panel (chat + run-config | History) —— */
 .jx-strategy-agent {
-  @apply flex flex-col overflow-hidden bg-card;
+  @apply flex flex-col overflow-hidden bg-bg;
   height: 100%;
 }
 
 /* the Tabs fill the panel; the active tabpane stretches so the chat log can scroll (see §8 exception) */
 .jx-strategy-agentTabs {
   @apply flex flex-1 flex-col overflow-hidden;
-  padding: 0 14px 14px;
+  padding: 0 16px 16px;
 }
 
 .jx-strategy-agentTabs .ant-tabs-content-holder {
@@ -152,7 +143,7 @@
   flex: none;
   padding: 4px 2px 10px;
   margin-bottom: 8px;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 /* Compact result header: current run parameters stay readable; editing moves into a popover. */
@@ -165,7 +156,7 @@
 .jx-strategy-runSummary {
   @apply flex-1 truncate text-ink;
   min-width: 0;
-  font-size: 12px;
+  @apply text-xs;
   font-variant-numeric: tabular-nums;
 }
 
@@ -180,7 +171,7 @@
 
 .jx-strategy-runEditBtn {
   flex: none;
-  width: 28px;
+  width: var(--jx-controlHeight);
 }
 
 .jx-strategy-runPanel {
@@ -190,7 +181,7 @@
 
 .jx-strategy-runPanelTitle {
   @apply font-medium text-ink;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-strategy-runPanelField {
@@ -214,14 +205,13 @@
 }
 
 .jx-strategy-bubble {
-  font-size: 14px;
-  line-height: 1.6;
+  @apply text-sm;
   word-break: break-word;
 }
 
 /* User turn: right-aligned rounded bubble. */
 .jx-strategy-bubble--user {
-  @apply self-end rounded-2xl bg-ink text-white;
+  @apply self-end rounded-lg bg-ink text-white;
   max-width: 88%;
   padding: 7px 12px;
   white-space: pre-wrap;
@@ -239,10 +229,10 @@
 /* Cursor-style composer: the box border lives on the container; the textarea inside is borderless (so
    no heavy antd focus ring / shadow). Stays multi-row. Enter sends — no button. */
 .jx-strategy-chatInput {
-  @apply rounded-lg border border-line bg-bg;
+  @apply rounded-lg border border-control bg-card;
   padding: 4px 8px;
   margin-top: 8px;
-  transition: border-color 0.15s;
+  transition: border-color var(--jx-hover-duration);
 }
 
 .jx-strategy-chatInput:focus-within {
@@ -267,7 +257,8 @@
 
 .jx-strategy-codeToolbar {
   @apply flex items-center justify-between border-b border-line;
-  padding: 6px 10px;
+  min-height: var(--jx-toolbar);
+  padding: 4px 12px;
 }
 
 .jx-strategy-runtimeBadge {
@@ -281,7 +272,7 @@
 
 /* —— Results-overview tab content (scrolls; horizontal padding comes from the tabs container) —— */
 .jx-strategy-result {
-  @apply flex flex-col gap-3;
+  @apply flex flex-col gap-6;
   @apply overflow-auto;
   height: 100%;
   padding: 8px 2px 16px;
@@ -293,7 +284,7 @@
 }
 
 .jx-strategy-placeholder--error {
-  @apply text-down;
+  @apply text-error;
 }
 
 /* —— middle-bottom: log dock (under the editor), flush — split bar above is its divider —— */
@@ -343,7 +334,7 @@
 
 .jx-strategy-metrics {
   @apply grid gap-3;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
 }
 
 .jx-strategy-allocation {
@@ -365,15 +356,15 @@
 
 .jx-strategy-allocationHead span {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-strategy-allocationReconciliation {
-  @apply rounded bg-chip px-2 py-1 text-down;
+  @apply rounded bg-hover px-2 py-1 text-secondary;
 }
 
 .jx-strategy-allocationReconciliation--failed {
-  @apply text-up;
+  @apply bg-error-bg text-error;
 }
 
 .jx-strategy-allocationSummary {
@@ -388,7 +379,7 @@
 
 .jx-strategy-allocationSummary span {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-strategy-allocationSummary b {
@@ -409,7 +400,7 @@
 
 .jx-strategy-correlationMeta {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-strategy-correlationCharts {
@@ -435,12 +426,12 @@
 
 .jx-strategy-factorDependenciesHead {
   @apply flex flex-wrap items-center justify-between gap-2 text-ink;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-strategy-factorDependenciesHead span {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-strategy-factorDependencyList {
@@ -449,7 +440,7 @@
 
 .jx-strategy-factorDependency {
   @apply flex items-center gap-3 rounded border border-line bg-chip px-3 py-2 text-ink;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-strategy-factorDependency > span:first-child {
@@ -458,13 +449,11 @@
 
 .jx-strategy-factorDependency code {
   @apply text-muted;
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-strategy-metric {
-  @apply flex flex-col gap-1;
-  @apply rounded-lg border border-line bg-bg;
-  padding: 12px 14px;
+  @apply flex min-w-0 flex-col gap-1 rounded-lg border border-line bg-card p-3;
 }
 
 .jx-strategy-metricLabel {
@@ -472,8 +461,16 @@
 }
 
 .jx-strategy-metricValue {
-  @apply font-semibold text-ink;
-  font-size: 20px;
+  @apply text-metric font-semibold text-ink;
+  overflow-wrap: anywhere;
+}
+
+.jx-strategy-metricValue--up {
+  @apply text-up;
+}
+
+.jx-strategy-metricValue--down {
+  @apply text-down;
 }
 
 .jx-strategy-performance {
@@ -486,7 +483,16 @@
 }
 
 .jx-strategy-benchmarkFilter {
-  width: 28px;
+  width: var(--jx-controlHeight);
+}
+
+.jx-strategy-benchmarkFilter[aria-pressed='true'] {
+  @apply bg-selected;
+}
+
+.jx-strategy-benchmarkGap {
+  @apply mt-2 text-xs text-muted;
+  overflow-wrap: anywhere;
 }
 
 .jx-strategy-benchmarkPopup {
@@ -496,7 +502,7 @@
 
 .jx-strategy-benchmarkPopupTitle {
   @apply font-medium text-ink;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-strategy-benchmarkOptions {
@@ -505,12 +511,12 @@
 
 .jx-strategy-benchmarkPopupHint {
   @apply text-muted;
-  font-size: 10px;
+  @apply text-xs;
 }
 
 .jx-strategy-performanceMeta {
   @apply truncate text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-strategy-chart {
@@ -519,7 +525,7 @@
 }
 
 @media (max-width: 900px) {
-  .jx-strategy-riskSummary {
+  .jx-strategy-allocationSummary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -550,4 +556,28 @@
 
 .jx-strategy-resultSettings {
   @apply text-xs text-muted;
+}
+
+@media (width < 960px) {
+  .jx-strategy-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 600px) {
+  .jx-strategy-codeToolbar,
+  .jx-strategy-runConfig,
+  .jx-strategy-heroLinks,
+  .jx-strategy-newLanguage {
+    @apply flex-wrap;
+  }
+
+  .jx-strategy-runSummary {
+    @apply basis-full;
+  }
+
+  .jx-strategy-hero {
+    @apply justify-start p-4;
+    flex-direction: column;
+  }
 }

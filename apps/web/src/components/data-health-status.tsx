@@ -63,6 +63,9 @@ export const DataHealthStatus = observer(() => {
               : latest
                 ? 'updated'
                 : 'uninitialized');
+  const statusText = t(`dataHealth.labels.${label}`, {
+    count: pending?.error || pending?.warning || health?.unknownValidity || 0,
+  });
   const color =
     label === 'failed' || label === 'candidateInterrupted'
       ? 'error'
@@ -94,12 +97,11 @@ export const DataHealthStatus = observer(() => {
         type="text"
         onClick={() => setOpen(true)}
         aria-label={t('dataHealth.open')}
+        title={statusText}
       >
         <FontAwesomeIcon icon={faDatabase} />
-        <Tag color={color}>
-          {t(`dataHealth.labels.${label}`, {
-            count: pending?.error || pending?.warning || health?.unknownValidity || 0,
-          })}
+        <Tag className="jx-dataHealth-label" color={color}>
+          {statusText}
         </Tag>
       </Button>
       <Drawer title={t('dataHealth.title')} open={open} onClose={() => setOpen(false)} size="large">

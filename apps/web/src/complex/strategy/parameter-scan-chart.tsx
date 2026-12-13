@@ -1,6 +1,8 @@
+import { seriesStyles, matrixScale, returnScale } from '@src/styles/charts';
+import { colors } from '@src/styles/tokens';
 import type { StrategyScanReport } from '@jixie/shared';
 import { useTranslation } from 'react-i18next';
-import { EChart, type ECOption } from '@src/components/echart';
+import { EChart, type ECOption, useSeriesStyles } from '@src/components/echart';
 import { metricValue, type ScanMetric } from './parameter-scan';
 
 /**
@@ -19,9 +21,11 @@ export default function ParameterScanChart({
   const [first, second] = report.spec.dimensions;
   const cells = report.payload?.cells ?? [];
   const sample = report.spec.splitDate ? 'outOfSample' : 'full';
+  const sizing = report.spec.view === 'sizing';
+  const styles = useSeriesStyles(sizing ? cells.map((cell) => String(cell.params[first.key])) : []);
   let option: ECOption;
 
-  if (report.spec.view === 'sizing') {
+  if (sizing) {
     option = {
       tooltip: { trigger: 'axis' },
       legend: { type: 'scroll', top: 0 },
@@ -30,6 +34,8 @@ export default function ParameterScanChart({
       yAxis: { type: 'value', scale: true },
       series: cells.map((cell) => ({
         name: String(cell.params[first.key]),
+        lineStyle: styles.get(String(cell.params[first.key])),
+        itemStyle: { color: styles.get(String(cell.params[first.key]))?.color },
         type: 'line' as const,
         showSymbol: false,
         data: cell.nav?.map((point) => point.value) ?? [],
@@ -62,17 +68,23 @@ export default function ParameterScanChart({
           name: t('metricAnnReturn'),
           type: 'line',
           symbolSize: 7,
-          data: ordered.map((cell) => Number(((cell.full?.annReturn ?? 0) * 100).toFixed(4))),
-          lineStyle: { color: '#111827', width: 2 },
-          itemStyle: { color: '#111827' },
+          data: ordered.map((cell) =>
+            cell.full?.annReturn == null ? null : Number((cell.full.annReturn * 100).toFixed(4)),
+          ),
+          lineStyle: seriesStyles[0],
+          itemStyle: { color: colors.ink },
         },
         {
           name: t('scanMetricSlippageDrag'),
           type: 'line',
           symbolSize: 7,
-          data: ordered.map((cell) => Number(((cell.full?.annSlippageDrag ?? 0) * 100).toFixed(4))),
-          lineStyle: { color: '#ef4444', width: 2 },
-          itemStyle: { color: '#ef4444' },
+          data: ordered.map((cell) =>
+            cell.full?.annSlippageDrag == null
+              ? null
+              : Number((cell.full.annSlippageDrag * 100).toFixed(4)),
+          ),
+          lineStyle: seriesStyles[1],
+          itemStyle: { color: seriesStyles[1].color },
         },
       ],
     };
@@ -91,20 +103,22 @@ export default function ParameterScanChart({
             const cell = cells.find((candidate) => candidate.params[first.key] === value);
             return metricValue(metric, cell?.[sample]);
           }),
-          lineStyle: { color: '#111827', width: 2 },
-          itemStyle: { color: '#111827' },
+          lineStyle: seriesStyles[0],
+          itemStyle: { color: colors.ink },
         },
       ],
     };
   } else {
-    const data = cells.map((cell) => [
-      second.values.indexOf(cell.params[second.key]),
-      first.values.indexOf(cell.params[first.key]),
-      metricValue(metric, cell[sample]) ?? null,
-    ]);
-    const finite = data
-      .map((point) => point[2])
-      .filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+    const values = cells.map((cell) => metricValue(metric, cell[sample]) ?? null);
+    const returns = metric === 'annReturn' || metric === 'excessReturn';
+    const scale = matrixScale(values, returns ? returnScale : undefined);
+    const data = cells.map((cell, index) => {
+      const x = second.values.indexOf(cell.params[second.key]);
+      const y = first.values.indexOf(cell.params[first.key]);
+
+      return scale.cell(x, y, values[index], formatValue(metric, values[index]));
+    });
+
     option = {
       tooltip: {
         formatter: (params: any) => {
@@ -116,24 +130,16 @@ export default function ParameterScanChart({
       xAxis: { type: 'category', data: second.values.map(String), name: second.key },
       yAxis: { type: 'category', data: first.values.map(String), name: first.key },
       visualMap: {
-        min: finite.length ? Math.min(...finite) : 0,
-        max: finite.length ? Math.max(...finite) : 1,
-        calculable: false,
+        ...scale.visualMap,
         orient: 'vertical',
         right: 0,
         top: 'middle',
-        inRange: {
-          color:
-            metric === 'turnover' || metric === 'totalSlippage'
-              ? ['#dcfce7', '#f8fafc', '#fee2e2']
-              : ['#fee2e2', '#f8fafc', '#dcfce7'],
-        },
       },
       series: [
         {
           type: 'heatmap',
           data,
-          label: { show: true, formatter: (params: unknown) => formatValue(metric, params) },
+          itemStyle: { borderColor: colors.card, borderWidth: 1 },
         },
       ],
     };
@@ -147,11 +153,7 @@ export default function ParameterScanChart({
  *
  * Format scan parameter labels according to their value type.
  */
-function formatValue(metric: ScanMetric, value: unknown): string {
-  const numeric =
-    typeof value === 'object' && value != null && 'value' in value
-      ? Number((value as { value: unknown[] }).value[2])
-      : Number(value);
+function formatValue(metric: ScanMetric, numeric: number | null): string {
   if (!Number.isFinite(numeric)) {
     return '—';
   }

@@ -29,6 +29,7 @@ export function StrategyCardView({
   const askDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
     modal.confirm({
+      focusable: { autoFocusButton: 'cancel' },
       title: t('deleteConfirmTitle'),
       content: t('deleteConfirmContent', { name: card.name }),
       okText: t('delete'),
@@ -43,22 +44,31 @@ export function StrategyCardView({
       onClick={() => onOpen(card.id)}
     >
       <div className="jx-sp-head">
-        <span className="jx-sp-name">{card.name}</span>
+        <button type="button" className="jx-sp-name" aria-current={active ? 'page' : undefined}>
+          {card.name}
+        </button>
         {onDelete && (
           <Button
             type="text"
             size="small"
             className="jx-sp-del"
             icon={<FontAwesomeIcon icon={faTrashCan} />}
+            aria-label={t('delete')}
             onClick={askDelete}
           />
         )}
       </div>
       {card.snapshot ? (
         <>
-          <Sparkline data={card.snapshot.spark} up={card.snapshot.totalReturn >= 0} />
+          <Sparkline data={card.snapshot.spark} />
           <div className="jx-sp-metrics">
-            <span className={card.snapshot.totalReturn >= 0 ? 'text-up' : 'text-down'}>
+            <span
+              className={classNames({
+                'text-up': card.snapshot.totalReturn > 0,
+                'text-down': card.snapshot.totalReturn < 0,
+              })}
+            >
+              {card.snapshot.totalReturn > 0 && '+'}
               {(card.snapshot.totalReturn * 100).toFixed(1)}%
             </span>
             <span className="jx-sp-muted">SR {card.snapshot.sharpe.toFixed(2)}</span>
@@ -80,7 +90,7 @@ export function StrategyCardView({
  *
  * A lightweight equity-curve thumbnail (plain SVG polyline, scaled to the card).
  */
-function Sparkline({ data, up }: { data: number[]; up: boolean }) {
+function Sparkline({ data }: { data: number[] }) {
   if (data.length < 2) {
     return <div className="jx-sp-spark" />;
   }
@@ -100,8 +110,8 @@ function Sparkline({ data, up }: { data: number[]; up: boolean }) {
       <polyline
         points={pts}
         fill="none"
-        stroke={up ? '#e8463b' : '#2f9e5b'}
-        strokeWidth="1.5"
+        stroke="var(--color-ink)"
+        strokeWidth="2"
         vectorEffect="non-scaling-stroke"
       />
     </svg>

@@ -1,3 +1,4 @@
+import { valuationScale } from '@src/styles/charts';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { Alert, Segmented, Select, Skeleton } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -135,6 +136,7 @@ function MetricCard({
 }) {
   const { t } = useTranslation('valuation');
   const tenYearPercent = toPercent(summary.percentile10Year);
+  const band = Math.min(4, Math.floor(tenYearPercent / 20));
 
   return (
     <article className="jx-valuation-metricCard">
@@ -144,7 +146,17 @@ function MetricCard({
       </div>
       <div className="jx-valuation-percentileMain">
         <span>{t('tenYearPercentile')}</span>
-        <strong className="jx-valuation-percentileValue">
+        <strong
+          className="jx-valuation-percentileValue"
+          style={
+            summary.percentile10Year == null
+              ? undefined
+              : {
+                  background: valuationScale[band],
+                  color: band >= 3 ? 'var(--color-card)' : 'var(--color-ink)',
+                }
+          }
+        >
           {formatPercentile(summary.percentile10Year)}
         </strong>
       </div>

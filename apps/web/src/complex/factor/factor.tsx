@@ -1,3 +1,4 @@
+import { Workbench } from '@src/components/workbench';
 import type { ResearchDataReferenceV1 } from '@jixie/shared';
 import { EmbeddedAnalysisToolbar } from '@src/components/embedded-analysis/embedded-analysis-toolbar';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -119,6 +120,7 @@ export const Factor = complex.component(() => {
       return;
     }
     modal.confirm({
+      focusable: { autoFocusButton: 'cancel' },
       title: t('discardConfirmTitle'),
       content: t('discardConfirmContent'),
       okText: t('discardConfirmOk'),
@@ -136,6 +138,7 @@ export const Factor = complex.component(() => {
         return;
       }
       modal.confirm({
+        focusable: { autoFocusButton: 'cancel' },
         title: t('discardConfirmTitle'),
         content: t('discardConfirmContent'),
         okText: t('discardConfirmOk'),
@@ -163,23 +166,14 @@ export const Factor = complex.component(() => {
     );
   }, [store.selectedKey, store.selectedReportId, setSearchParams]);
 
-  // The Splitter renders on the FIRST paint (not gated on the catalog) so it mounts once, early, and its
-  // layout-measure reflow happens while the panels are still empty — invisible. Catalog loading is scoped
-  // to the factor-library list (a small region), not the whole workbench, so nothing pops in from blank.
-  const [panelDefaults] = useState(() => splitterDefaults(340));
   return (
     <div className="jx-factor">
-      <Splitter className="jx-factor-body">
-        <Splitter.Panel defaultSize={panelDefaults.left} min={280} max={520} collapsible>
-          <AgentPanel guardDiscard={guardDiscard} />
-        </Splitter.Panel>
-        <Splitter.Panel defaultSize={panelDefaults.rest} min="22%">
-          <MiddleColumn guardDiscard={guardDiscard} />
-        </Splitter.Panel>
-        <Splitter.Panel defaultSize={panelDefaults.rest} min="26%">
-          <ResultColumn />
-        </Splitter.Panel>
-      </Splitter>
+      <Workbench
+        className="jx-factor-body"
+        agent={<AgentPanel guardDiscard={guardDiscard} />}
+        editor={<MiddleColumn guardDiscard={guardDiscard} />}
+        report={<ResultColumn />}
+      />
     </div>
   );
 }, 'Factor');
@@ -632,6 +626,7 @@ const FactorLibrary = complex.component(
     };
     const askDelete = (id: string, name: string) =>
       modal.confirm({
+        focusable: { autoFocusButton: 'cancel' },
         title: t('deleteConfirmTitle'),
         content: t('deleteConfirmContent', { name }),
         okText: t('deleteOk'),
@@ -852,9 +847,7 @@ const TimeSeriesWorkspace = complex.component(() => {
                     : 'timeSeries.codeReadonly',
               )}
             </span>
-            <Tag color="blue">
-              {store.language === 'python' ? 'Python · py-v1' : 'Factor Definition V2'}
-            </Tag>
+            <Tag>{store.language === 'python' ? 'Python · py-v1' : 'Factor Definition V2'}</Tag>
           </div>
           {editable && store.selectedKey && <FactorIdentityBar />}
           <div className="jx-factor-timeDefinitionAudit">
@@ -898,12 +891,8 @@ const FactorIdentityBar = complex.component(() => {
       <span className="jx-factor-keyLocked">
         <FontAwesomeIcon icon={faLock} /> {t('strategyKeyLocked')}
       </span>
-      <Tag color={store.factorStatus === 'published' ? 'green' : undefined}>
-        {t(`factorStatus.${store.factorStatus}`)}
-      </Tag>
-      <Tag color={store.language === 'python' ? 'blue' : undefined}>
-        {store.language === 'python' ? 'Python · py-v1' : 'TypeScript · ts-v1'}
-      </Tag>
+      <Tag>{t(`factorStatus.${store.factorStatus}`)}</Tag>
+      <Tag>{store.language === 'python' ? 'Python · py-v1' : 'TypeScript · ts-v1'}</Tag>
       {store.factorStatus === 'draft' && (
         <span className="jx-factor-keyHint">
           {store.saveLoader.loading ? t('saving') : store.edited ? t('savePending') : t('saved')}
@@ -1035,8 +1024,6 @@ const ParamsBar = complex.component(() => {
           placement="bottomRight"
           styles={{
             container: {
-              borderRadius: 8,
-              boxShadow: '0 8px 24px rgb(17 24 39 / 0.12)',
               padding: 0,
             },
             content: { padding: 0 },
@@ -1485,6 +1472,7 @@ const ReportHistory = complex.component(() => {
                       return;
                     }
                     modal.confirm({
+                      focusable: { autoFocusButton: 'cancel' },
                       title: t('historyDiscardTitle'),
                       content: t('historyDiscardContent'),
                       okText: t('historyDiscardOk'),
@@ -1937,6 +1925,7 @@ const ReportBody = complex.component(() => {
         <Metric
           label={t('metricLsAnn', { n })}
           value={pct(longShort.annReturn)}
+          change={longShort.annReturn}
           hint={t('metricLsAnnHint')}
         />
         <Metric label={t('metricLsSharpe')} value={longShort.sharpe.toFixed(2)} />
@@ -1963,6 +1952,7 @@ const ReportBody = complex.component(() => {
             <Metric
               label={t('metricLsNetAnn', { n })}
               value={pct(r.longShortNet.annReturn)}
+              change={r.longShortNet.annReturn}
               hint={t('metricLsNetAnnHint')}
             />
             <Metric label={t('metricLsNetSharpe')} value={r.longShortNet.sharpe.toFixed(2)} />
@@ -2238,6 +2228,7 @@ const FactorPublicationCard = complex.component(() => {
 
   const publish = () => {
     modal.confirm({
+      focusable: { autoFocusButton: 'cancel' },
       title: t('publication.publishTitle'),
       content: t('publication.publishContent', { key: store.factorKey }),
       okText: t('publication.publish'),
@@ -2255,6 +2246,7 @@ const FactorPublicationCard = complex.component(() => {
   };
   const archive = () => {
     modal.confirm({
+      focusable: { autoFocusButton: 'cancel' },
       title: t('publication.archiveTitle'),
       content: t('publication.archiveContent'),
       okText: t('publication.archive'),
@@ -2341,11 +2333,26 @@ const FactorPublicationCard = complex.component(() => {
   );
 }, 'FactorPublicationCard');
 
-function Metric({ label, value, hint }: { label: string; value: string; hint?: string }) {
+interface MetricProps {
+  label: string;
+  value: string;
+  hint?: string;
+  change?: number;
+}
+
+function Metric({ label, value, hint, change }: MetricProps) {
   return (
     <div className="jx-factor-metric">
       <span className="jx-factor-metricLabel">{label}</span>
-      <span className="jx-factor-metricValue">{value}</span>
+      <span
+        className={classNames('jx-factor-metricValue', {
+          'jx-factor-metricValue--up': change > 0,
+          'jx-factor-metricValue--down': change < 0,
+        })}
+      >
+        {change > 0 && '+'}
+        {value}
+      </span>
       {hint && <span className="jx-factor-metricHint">{hint}</span>}
     </div>
   );
@@ -2510,25 +2517,4 @@ function decayHint(points: IcDecayPoint[]): string {
   const rising = Math.abs(points.at(-1)!.icMean) > Math.abs(points[0].icMean);
   const trend = i18n.t(rising ? 'factor:decayTrendSlow' : 'factor:decayTrendFast');
   return i18n.t('factor:decayPeak', { days: peak.horizonDays, trend });
-}
-
-// antd Splitter only learns its container width from a ResizeObserver, one frame AFTER the first
-// paint — so a px defaultSize (and the size-less panels around it) render frame one with
-// content-driven widths and visibly jump to the computed widths on frame two. Percentage
-// defaultSizes are applied as flex-basis on frame one, so pre-convert "left = leftPx, the other
-// two split the rest" into percentages of the viewport (the splitter spans the full app width).
-
-/**
- * 根据视口尺寸计算因子工作区分栏初始宽度。
- *
- * Derive initial factor splitter sizes from the viewport.
- */
-function splitterDefaults(leftPx: number): { left: string; rest: string } {
-  const viewportWidth = document.documentElement.clientWidth || 1440;
-  const leftFraction = leftPx / viewportWidth;
-  const restFraction = (1 - leftFraction) / 2;
-  return {
-    left: `${(leftFraction * 100).toFixed(4)}%`,
-    rest: `${(restFraction * 100).toFixed(4)}%`,
-  };
 }

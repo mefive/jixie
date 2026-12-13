@@ -100,6 +100,7 @@ export const TopNav = observer(() => {
         <Button
           type="text"
           icon={<FontAwesomeIcon icon={faRightFromBracket} />}
+          aria-label={t('logout')}
           onClick={() => void authStore.logout()}
         >
           <span className="jx-topnav-logoutText">{t('logout')}</span>

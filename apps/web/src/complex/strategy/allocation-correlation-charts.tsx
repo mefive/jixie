@@ -1,3 +1,5 @@
+import { seriesStyles, matrixScale } from '@src/styles/charts';
+import { colors } from '@src/styles/tokens';
 import type { AllocationCorrelationPairSeries, AllocationCorrelationWindow } from '@jixie/shared';
 import { EChart, type ECOption } from '@src/components/echart';
 
@@ -20,29 +22,32 @@ interface Props {
 export default function AllocationCorrelationCharts({ data, pair, labels }: Props) {
   const count = data.assetClasses.length;
   const classLabels = data.assetClasses.map((assetClass) => labels[assetClass] ?? assetClass);
-  const heatmapCells: Array<[number, number, number | string]> = [];
-  for (let row = 0; row < count; row++) {
-    for (let column = 0; column < count; column++) {
-      const value = data.latest[row][column];
-      heatmapCells.push([column, count - 1 - row, value == null ? '-' : Number(value.toFixed(2))]);
-    }
-  }
+  // 所有相关矩阵共用完整的 [-1, 1] 范围，便于比较不同窗口。
+  // Use the full [-1, 1] domain for every correlation window.
+  const scale = matrixScale([-1, 1]);
+  const heatmapCells = data.latest.flatMap((values, row) =>
+    values.map((value, column) => scale.cell(column, count - 1 - row, value, value?.toFixed(2))),
+  );
+
   const heatmap: ECOption = {
     grid: { left: 88, right: 18, top: 82, bottom: 42 },
     tooltip: {
       position: 'top',
       formatter: (params: any) => {
-        const column = params.data[0];
-        const row = count - 1 - params.data[1];
+        const column = params.value[0];
+        const row = count - 1 - params.value[1];
         const observations = data.latestObservations[row][column];
-        return `${classLabels[row]} × ${classLabels[column]}<br/>ρ = ${params.data[2]}<br/>n = ${observations}`;
+        const pairName = `${classLabels[row]} × ${classLabels[column]}`;
+        const coefficient = data.latest[row][column]?.toFixed(2) ?? '—';
+
+        return `${pairName}<br/>ρ = ${coefficient}<br/>n = ${observations}`;
       },
     },
     xAxis: {
       type: 'category',
       data: classLabels,
       position: 'top',
-      axisLabel: { color: '#8a9099', fontSize: 11, interval: 0, rotate: 25 },
+      axisLabel: { color: colors.muted, fontSize: 12, interval: 0, rotate: 25 },
       axisLine: { show: false },
       axisTick: { show: false },
       splitArea: { show: true },
@@ -50,22 +55,16 @@ export default function AllocationCorrelationCharts({ data, pair, labels }: Prop
     yAxis: {
       type: 'category',
       data: [...classLabels].reverse(),
-      axisLabel: { color: '#8a9099', fontSize: 11, interval: 0 },
+      axisLabel: { color: colors.muted, fontSize: 12, interval: 0 },
       axisLine: { show: false },
       axisTick: { show: false },
       splitArea: { show: true },
     },
     visualMap: {
-      min: -1,
-      max: 1,
-      calculable: false,
+      ...scale.visualMap,
       orient: 'horizontal',
       left: 'center',
       bottom: 0,
-      itemWidth: 14,
-      itemHeight: 110,
-      inRange: { color: ['#2c5fa8', '#eef1f5', '#c0392b'] },
-      textStyle: { color: '#8a9099', fontSize: 11 },
     },
     series: [
       {
@@ -73,11 +72,9 @@ export default function AllocationCorrelationCharts({ data, pair, labels }: Prop
         data: heatmapCells,
         label: {
           show: true,
-          fontSize: 11,
-          color: '#1f2430',
-          formatter: (params: any) => (params.data[2] === '-' ? '' : params.data[2]),
+          fontSize: 12,
         },
-        itemStyle: { borderColor: '#fff', borderWidth: 1 },
+        itemStyle: { borderColor: colors.card, borderWidth: 1 },
       },
     ],
   };
@@ -96,8 +93,8 @@ export default function AllocationCorrelationCharts({ data, pair, labels }: Prop
       type: 'category',
       data: pair.points.map((point) => formatDate(point.date)),
       boundaryGap: false,
-      axisLabel: { color: '#8a9099', fontSize: 10 },
-      axisLine: { lineStyle: { color: '#d8dce2' } },
+      axisLabel: { color: colors.muted, fontSize: 12 },
+      axisLine: { lineStyle: { color: colors.line } },
       axisTick: { show: false },
     },
     yAxis: {
@@ -105,8 +102,8 @@ export default function AllocationCorrelationCharts({ data, pair, labels }: Prop
       min: -1,
       max: 1,
       interval: 0.5,
-      axisLabel: { color: '#8a9099', fontSize: 10 },
-      splitLine: { lineStyle: { color: '#eef0f2' } },
+      axisLabel: { color: colors.muted, fontSize: 12 },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     series: [
       {
@@ -115,8 +112,8 @@ export default function AllocationCorrelationCharts({ data, pair, labels }: Prop
         data: pair.points.map((point) => point.value),
         showSymbol: false,
         connectNulls: false,
-        lineStyle: { color: '#34495e', width: 2 },
-        itemStyle: { color: '#34495e' },
+        lineStyle: seriesStyles[0],
+        itemStyle: { color: colors.ink },
       },
     ],
   };

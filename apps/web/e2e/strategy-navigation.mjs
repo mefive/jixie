@@ -63,6 +63,8 @@ try {
   await page.locator('.jx-strategy-hero').waitFor();
   await page.getByRole('link', { name: '策略', exact: true }).waitFor();
 
+  await checkTheme(page);
+
   // The redirect preserves the entire URL before the workbench handles known parameters.
   const query = '?new=1&factorKey=missing-factor&extra=a%2Fb&extra=c';
   await page.goto(`${base}/lab${query}#retained`);
@@ -93,9 +95,87 @@ try {
   await page.getByRole('link', { name: 'Strategy', exact: true }).click();
   await page.waitForURL(`${base}/strategy`);
   await page.locator('.jx-strategy-code .monaco-editor').waitFor();
+  await checkBreakpoints(page);
+
   assert.deepEqual(errors, []);
   assert.deepEqual(unexpectedRequests, []);
   console.log('Strategy routes, legacy redirects, visits and bilingual navigation passed.');
 } finally {
   await browser.close();
+}
+
+async function checkTheme(page) {
+  const prompt = page.locator('textarea.jx-strategy-heroInput');
+  const send = page.locator('.jx-strategy-heroSend');
+
+  await prompt.fill('比较两条净值曲线');
+  await page.keyboard.press('Tab');
+  assert.ok(await send.evaluate((button) => button.matches(':focus-visible')));
+  assert.deepEqual(
+    await send.evaluate((button) => {
+      const style = getComputedStyle(button);
+
+      return [style.height, style.outlineWidth, style.outlineOffset];
+    }),
+    ['32px', '2px', '2px'],
+  );
+
+  // 等待过渡结束后核对浏览器实际颜色，不依赖 CSS 类名或动画帧数。
+  // Check computed colors after transitions, independently of library classes and frame counts.
+  const expectBackground = (color) =>
+    page.waitForFunction(
+      (expected) =>
+        getComputedStyle(document.querySelector('.jx-strategy-heroSend')).backgroundColor ===
+        expected,
+      color,
+      { timeout: 3000 },
+    );
+
+  await expectBackground('rgb(37, 37, 37)');
+  await send.hover();
+  await expectBackground('rgb(61, 61, 61)');
+  await page.mouse.down();
+  await expectBackground('rgb(17, 17, 17)');
+  await page.mouse.move(0, 0);
+  await page.mouse.up();
+  await prompt.fill('');
+}
+
+async function checkBreakpoints(page) {
+  const workspace = page.locator('.jx-workbench');
+  const editor = workspace.locator('.jx-strategy-code');
+  const agent = workspace.locator('.jx-strategy-agent');
+  const report = workspace.locator('.jx-strategy-resultTabs');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
+  for (const width of [1440, 1280, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await report.waitFor();
+    await agent.waitFor({ state: width >= 1280 ? 'visible' : 'hidden' });
+    await editor.waitFor({ state: width >= 960 ? 'visible' : 'hidden' });
+
+    assert.equal(await page.locator('.jx-topnav').evaluate((header) => header.offsetHeight), 48);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+
+    if (width === 1024) {
+      const trigger = workspace.getByRole('button', { name: 'Assistant', exact: true });
+      await trigger.click();
+      await agent.waitFor();
+      await page.keyboard.press('Escape');
+      await agent.waitFor({ state: 'hidden' });
+      assert.ok(await trigger.evaluate((button) => button === document.activeElement));
+    }
+
+    if (width === 390) {
+      const code = workspace.locator('.jx-workbench-toolbar').getByText('Code', { exact: true });
+      await code.click();
+      await editor.waitFor();
+      await report.waitFor({ state: 'hidden' });
+      const touch = await page.locator('.jx-topnav-mobileMenu').boundingBox();
+      assert.ok(touch.width >= 44 && touch.height >= 44);
+    }
+  }
+
+  await page.screenshot({ path: `${screenshots}strategy-navigation-mobile.png` });
 }

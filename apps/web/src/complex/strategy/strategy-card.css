@@ -2,13 +2,18 @@
 
 .jx-sp-card {
   @apply flex cursor-pointer flex-col gap-2 rounded-lg border border-line bg-card;
-  @apply hover:border-ink;
+  @apply transition-colors;
   padding: 10px 12px;
 }
 
+.jx-sp-card:not(.jx-sp-card--active):hover {
+  @apply bg-hover;
+}
+
 .jx-sp-card--active {
-  @apply border-primary;
-  box-shadow: 0 0 0 1px var(--color-primary);
+  @apply bg-selected;
+  border-inline-start: 3px solid var(--color-ink);
+  padding-inline-start: 10px;
 }
 
 .jx-sp-head {
@@ -16,8 +21,8 @@
 }
 
 .jx-sp-name {
-  @apply truncate font-semibold text-ink;
-  font-size: 13px;
+  @apply min-w-0 flex-1 cursor-pointer truncate text-left font-semibold text-ink;
+  @apply text-sm;
 }
 
 .jx-sp-del {
@@ -30,22 +35,22 @@
 }
 
 .jx-sp-metrics {
-  @apply flex items-baseline gap-3;
-  font-size: 13px;
+  @apply flex flex-wrap items-baseline gap-2;
+  @apply text-sm;
 }
 
 .jx-sp-muted {
   @apply text-muted;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-sp-noRun {
   @apply flex items-center justify-center text-muted;
   height: 48px;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-sp-date {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }

@@ -185,9 +185,7 @@ export default function TradeDetail({ tradeLog }: { tradeLog: TradeRecord[] }) {
                   </span>
                 </span>
                 <span>{formatDate(trade.date)}</span>
-                <span className={trade.side === 'buy' ? 'text-up' : 'text-down'}>
-                  {trade.side === 'buy' ? t('sideBuy') : t('sideSell')}
-                </span>
+                <span>{trade.side === 'buy' ? t('sideBuy') : t('sideSell')}</span>
                 <span className="jx-td-num">{Math.round(quantity).toLocaleString()}</span>
                 <span className="jx-td-num">{(trade.realPrice ?? trade.price).toFixed(2)}</span>
                 <span className="jx-td-num">{formatMoney(trade.amount, t('unitWan'))}</span>

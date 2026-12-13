@@ -9,12 +9,7 @@
    are the dividers, so the panes carry no border/rounding/gap. No border-t — TopNav's border-b already
    separates it (a border-t here would double that line). */
 .jx-factor-body {
-  @apply flex-1 overflow-hidden;
-}
-
-.jx-factor-body .ant-splitter-bar-dragger::before,
-.jx-factor-body .ant-splitter-bar-dragger::after {
-  background: var(--color-line);
+  @apply min-h-0 flex-1 overflow-hidden;
 }
 
 /* the middle vertical split (editor over log dock) drag bars = hairline dividers */
@@ -26,29 +21,12 @@
   @apply rounded-full text-muted;
   flex: none;
   padding: 1px 7px;
-  font-size: 10px;
-  background: rgb(17 24 39 / 0.06);
+  @apply text-xs;
+  background: var(--color-hover);
 }
 
-/* custom factors get a distinct (ink) tag so they stand out from the presets */
-.jx-factor-kind--custom {
-  @apply text-ink;
-  background: rgb(240 160 32 / 0.18);
-}
-
-.jx-factor-kind--macro {
-  @apply text-ink;
-  background: rgb(126 34 206 / 0.14);
-}
-
-.jx-factor-kind--commodity {
-  @apply text-ink;
-  background: rgb(217 119 6 / 0.16);
-}
-
-/* —— left column: Agent panel (chat | factor-library tabs) —— */
 .jx-factor-agent {
-  @apply flex flex-col overflow-hidden bg-card;
+  @apply flex flex-col overflow-hidden bg-bg;
   height: 100%;
 }
 
@@ -66,14 +44,13 @@
 
 .jx-factor-agentNameText {
   @apply flex-1 truncate font-semibold text-ink;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-factor-agentDescription {
   @apply text-muted;
   padding-top: 5px;
-  font-size: 12px;
-  line-height: 1.5;
+  @apply text-xs;
 }
 
 .jx-factor-agentTabs {
@@ -112,14 +89,13 @@
 }
 
 .jx-factor-bubble {
-  font-size: 14px;
-  line-height: 1.6;
+  @apply text-sm;
   word-break: break-word;
 }
 
 /* User turn: right-aligned rounded bubble. */
 .jx-factor-bubble--user {
-  @apply self-end rounded-2xl bg-ink text-white;
+  @apply self-end rounded-lg bg-ink text-white;
   max-width: 88%;
   padding: 7px 12px;
   white-space: pre-wrap;
@@ -135,10 +111,10 @@
 }
 
 .jx-factor-chatInput {
-  @apply rounded-lg border border-line bg-bg;
+  @apply rounded-lg border border-control bg-card;
   padding: 4px 8px;
   margin-top: 8px;
-  transition: border-color 0.15s;
+  transition: border-color var(--jx-hover-duration);
 }
 
 .jx-factor-chatInput:focus-within {
@@ -162,42 +138,46 @@
 
 .jx-factor-libItem {
   @apply flex items-center justify-between gap-2;
-  @apply rounded-md text-left;
-  padding: 7px 10px;
+  @apply flex-wrap rounded-md text-left transition-colors;
+  padding: 4px 8px;
+  min-height: var(--jx-compactRow);
   cursor: pointer;
 }
 
 .jx-factor-libItem:hover {
-  background: rgb(17 24 39 / 0.04);
+  background: var(--color-hover);
 }
 
-.jx-factor-libItem--active {
-  background: rgb(17 24 39 / 0.07);
+.jx-factor-libItem--active,
+.jx-factor-libItem--active:hover {
+  @apply bg-selected;
+  border-inline-start: 3px solid var(--color-ink);
+  padding-inline-start: 5px;
 }
 
 .jx-factor-libName {
   @apply text-ink;
-  font-size: 13px;
+  @apply text-sm;
 }
 
 .jx-factor-libDel {
   @apply text-muted;
   flex: none;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-libDel:hover {
-  @apply text-down;
+  @apply text-error;
 }
 
 .jx-factor-libActions {
-  @apply flex items-center gap-3;
+  @apply flex flex-wrap items-center gap-3;
 }
 
 .jx-factor-libEmpty {
   @apply text-muted;
   padding: 4px 10px;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 /* —— middle: custom-factor editor (over the log dock) —— */
@@ -209,40 +189,40 @@
 .jx-factor-presetBar {
   @apply flex items-center justify-between gap-2;
   @apply border-b border-line bg-chip;
-  padding: 6px 10px;
+  padding: 4px 12px;
 }
 
 .jx-factor-presetNote {
   @apply inline-flex items-center gap-1.5 text-muted;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-keyBar {
   @apply flex items-center gap-2 border-b border-line bg-chip;
-  min-height: 38px;
+  min-height: var(--jx-toolbar);
   padding: 5px 10px;
 }
 
 .jx-factor-keyLabel {
   @apply flex-none text-muted;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-keyValue {
   @apply truncate text-ink;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-keyLocked {
   @apply ml-auto inline-flex flex-none items-center gap-1 text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-keyHint {
   @apply text-muted;
   flex-basis: 100%;
   padding-left: 60px;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-code {
@@ -253,8 +233,7 @@
 .jx-factor-codeEmpty {
   @apply flex flex-1 items-center justify-center text-center text-muted;
   padding: 24px;
-  font-size: 13px;
-  line-height: 1.7;
+  @apply text-sm;
 }
 
 /* middle-bottom dock: log */
@@ -278,17 +257,17 @@
 .jx-factor-empty {
   @apply items-center justify-center text-center text-muted;
   padding: 24px;
-  font-size: 14px;
+  @apply text-sm;
 }
 
 .jx-factor-paramBar {
   @apply flex flex-col gap-2;
   @apply border-b border-line;
-  padding: 6px 10px;
+  padding: 4px 12px;
 }
 
 .jx-factor-result {
-  @apply flex flex-1 flex-col gap-3 overflow-auto;
+  @apply flex flex-1 flex-col gap-6 overflow-auto;
   padding: 16px;
 }
 
@@ -297,8 +276,8 @@
 }
 
 .jx-factor-reportWarning .ant-alert {
-  padding: 6px 10px;
-  font-size: 12px;
+  padding: 4px 12px;
+  @apply text-xs;
 }
 
 /* params bar (inside .jx-factor-paramBar, which supplies the container border) */
@@ -336,7 +315,7 @@
 
 .jx-factor-paramPopover {
   @apply flex flex-col overflow-hidden;
-  width: 380px;
+  width: min(380px, calc(100vw - 32px));
   max-height: min(720px, 82vh);
 }
 
@@ -362,7 +341,7 @@
 .jx-factor-paramSectionTitle {
   @apply font-medium text-ink;
   padding-top: 12px;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-paramGrid {
@@ -372,7 +351,7 @@
 
 .jx-factor-paramGrid label {
   @apply flex min-w-0 flex-col gap-1 text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-paramGrid .ant-input-number,
@@ -399,12 +378,17 @@
 .jx-factor-historyItem {
   @apply flex w-full cursor-pointer flex-col gap-1 rounded-lg text-left;
   padding: 10px 12px;
-  transition: background 0.15s;
+  transition: background var(--jx-hover-duration);
 }
 
-.jx-factor-historyItem:hover,
-.jx-factor-historyItem--active {
-  @apply bg-chip;
+.jx-factor-historyItem:hover {
+  @apply bg-hover;
+}
+
+.jx-factor-historyItem--active,
+.jx-factor-historyItem--active:hover {
+  @apply bg-selected;
+  border-inline-start: 3px solid var(--color-ink);
 }
 
 .jx-factor-historyItemHead {
@@ -418,16 +402,23 @@
 .jx-factor-historyStatus {
   @apply rounded-full text-xs text-muted;
   padding: 1px 7px;
-  background: rgb(17 24 39 / 0.06);
+  background: var(--color-hover);
+}
+
+.jx-factor-historyStatus--done {
+  @apply text-secondary;
 }
 
 .jx-factor-historyStatus--running {
   @apply text-ink;
 }
 
-.jx-factor-historyStatus--error,
+.jx-factor-historyStatus--error {
+  @apply bg-error-bg text-error;
+}
+
 .jx-factor-historyStatus--stale {
-  @apply text-down;
+  @apply bg-stale text-ink;
 }
 
 .jx-factor-historyParams,
@@ -437,7 +428,7 @@
 }
 
 .jx-factor-historyError {
-  @apply text-down;
+  @apply text-error;
 }
 
 .jx-factor-reportError {
@@ -451,33 +442,17 @@
 
 .jx-factor-sample {
   @apply text-muted;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-dir {
-  @apply rounded-full;
+  @apply rounded-md bg-hover text-secondary;
   flex: none;
   padding: 4px 12px;
-  font-size: 12px;
+  @apply text-xs;
   font-weight: 600;
 }
 
-.jx-factor-dir--up {
-  @apply text-up;
-  background: rgb(232 70 59 / 0.1);
-}
-
-.jx-factor-dir--down {
-  @apply text-down;
-  background: rgb(47 158 91 / 0.1);
-}
-
-.jx-factor-dir--flat {
-  @apply text-muted;
-  background: rgb(138 144 153 / 0.12);
-}
-
-/* EChart container needs an explicit height */
 .jx-factor-chart {
   flex: none;
   width: 100%;
@@ -486,13 +461,11 @@
 
 .jx-factor-chartCap {
   @apply text-muted;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-sectionTitle {
-  @apply font-semibold text-ink;
-  margin-top: 4px;
-  font-size: 13px;
+  @apply text-section font-semibold text-ink;
 }
 
 .jx-factor-metrics {
@@ -507,18 +480,18 @@
 
 .jx-factor-methodologyHead {
   @apply flex items-center justify-between font-semibold text-ink;
-  font-size: 13px;
+  @apply text-sm;
 }
 
 .jx-factor-methodologyHead code {
   @apply rounded bg-bg px-2 py-0.5 text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-methodologyMeta,
 .jx-factor-methodologySpec {
   @apply flex flex-wrap gap-x-4 gap-y-1 text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-methodologyStages {
@@ -528,7 +501,7 @@
 
 .jx-factor-methodologyStages span {
   @apply rounded border border-line bg-bg px-2 py-1 text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-methodologyStages b {
@@ -537,7 +510,7 @@
 
 .jx-factor-methodologyCoverage {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-publication {
@@ -562,16 +535,16 @@
 }
 
 .jx-factor-createLabel {
-  @apply text-sm font-medium text-gray-700;
+  @apply text-sm font-medium text-secondary;
 }
 
 .jx-factor-createHint {
-  @apply text-xs text-gray-500;
+  @apply text-xs text-muted;
 }
 
 .jx-factor-publicationTitle {
   @apply font-semibold text-ink;
-  font-size: 13px;
+  @apply text-sm;
 }
 
 .jx-factor-publicationHint,
@@ -579,7 +552,7 @@
 .jx-factor-publicationEvidence,
 .jx-factor-publicationMaturityHelp {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-publicationLineage,
@@ -591,7 +564,7 @@
 
 .jx-factor-publicationLineage {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-publicationLineage code {
@@ -610,23 +583,23 @@
 
 .jx-factor-publicationIdentity strong {
   @apply text-ink;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-publicationContract {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-publicationEvidence .ant-btn {
   height: auto;
   padding: 0;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-publicationModal label {
   @apply grid gap-1 text-ink;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-publicationModal .ant-select {
@@ -644,7 +617,7 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 12px;
+  @apply text-xs;
 }
 
 .jx-factor-diagnosticsTableWrap {
@@ -653,14 +626,15 @@
 
 .jx-factor-diagnostics table {
   width: 100%;
+  @apply text-data font-medium;
   border-collapse: collapse;
-  font-size: 12px;
 }
 
 .jx-factor-diagnostics th,
 .jx-factor-diagnostics td {
   @apply border-line;
-  padding: 7px 10px;
+  padding: 4px 8px;
+  min-height: var(--jx-compactRow);
   border-bottom-width: 1px;
   text-align: right;
   white-space: nowrap;
@@ -682,14 +656,15 @@
 
 .jx-factor-robust table {
   width: 100%;
+  @apply text-data font-medium;
   border-collapse: collapse;
-  font-size: 12px;
 }
 
 .jx-factor-robust th,
 .jx-factor-robust td {
   @apply border-line;
-  padding: 7px 10px;
+  padding: 4px 8px;
+  min-height: var(--jx-compactRow);
   border-bottom-width: 1px;
   text-align: right;
   white-space: nowrap;
@@ -706,9 +681,7 @@
 }
 
 .jx-factor-metric {
-  @apply flex flex-col gap-1;
-  @apply rounded-lg border border-line bg-bg;
-  padding: 10px 12px;
+  @apply flex min-w-0 flex-col gap-1 rounded-lg border border-line bg-card p-3;
 }
 
 .jx-factor-metricLabel {
@@ -716,18 +689,26 @@
 }
 
 .jx-factor-metricValue {
-  @apply font-semibold text-ink;
-  font-size: 18px;
+  @apply text-metric font-semibold text-ink;
+  overflow-wrap: anywhere;
+}
+
+.jx-factor-metricValue--up {
+  @apply text-up;
+}
+
+.jx-factor-metricValue--down {
+  @apply text-down;
 }
 
 .jx-factor-metricHint {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-methodBadge {
-  @apply rounded bg-blue-50 px-1.5 py-0.5 text-blue-600;
-  font-size: 10px;
+  @apply rounded bg-hover px-1.5 py-0.5 text-secondary;
+  @apply text-xs;
   white-space: nowrap;
 }
 
@@ -737,7 +718,7 @@
 
 .jx-factor-timeDefinitionAudit {
   @apply flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2 text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-factor-paramField--stacked {
@@ -745,7 +726,7 @@
 }
 
 .jx-factor-paramField--stacked .ant-select {
-  min-width: 360px;
+  min-width: min(360px, 100%);
 }
 
 .jx-factor-assetRestrictionText {
@@ -797,10 +778,51 @@
 .jx-factor-timeAssetMetrics small,
 .jx-factor-timeAssetMetrics em {
   @apply truncate text-muted;
-  font-size: 10px;
+  @apply text-xs;
   font-style: normal;
 }
 
 .jx-factor-timeAssetMetrics strong {
   @apply mt-0.5 text-sm text-ink;
+}
+
+@media (width < 960px) {
+  .jx-factor-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.jx-factor-diagnostics tr,
+.jx-factor-robust tr {
+  height: var(--jx-compactRow);
+}
+
+.jx-factor-robust tbody tr:hover,
+.jx-factor-diagnostics tbody tr:hover {
+  @apply bg-hover;
+}
+
+@media (width < 600px) {
+  .jx-factor-params,
+  .jx-factor-paramActions,
+  .jx-factor-keyBar,
+  .jx-factor-presetBar,
+  .jx-factor-publicationHead,
+  .jx-factor-publicationActions {
+    @apply flex-wrap;
+  }
+
+  .jx-factor-paramSummary {
+    @apply basis-full;
+  }
+
+  .jx-factor-timeAssetMetrics {
+    @apply grid-cols-2;
+  }
+
+  .jx-factor-libDel {
+    @apply inline-flex items-center justify-center;
+    min-height: var(--jx-touch);
+    min-width: var(--jx-touch);
+  }
 }

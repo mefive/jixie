@@ -87,6 +87,12 @@ try {
     throw new Error(`expected a virtualized subset of 50 rows, rendered ${renderedRows}`);
   }
 
+  const firstRow = table.locator('.ant-table-tbody .ant-table-row').first();
+  const height = await firstRow.evaluate((row) => row.getBoundingClientRect().height);
+  if (Math.abs(height - 30) > 0.5) {
+    throw new Error(`Expected a 30px virtual row, measured ${height}px`);
+  }
+
   await table.locator('.ant-pagination-item[title="4"]').click();
   await table.getByText('预览第 151–200 行，共 200 行', { exact: true }).waitFor();
   await table.getByText('151', { exact: true }).first().waitFor();

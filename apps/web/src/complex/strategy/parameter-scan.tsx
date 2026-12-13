@@ -381,18 +381,29 @@ function SizingTable({ report }: { report: StrategyScanReport }) {
       pagination={false}
       columns={[
         { title: dimension.key, dataIndex: 'scheme', key: 'scheme' },
-        { title: t('metricAnnReturn'), dataIndex: 'annReturn', key: 'annReturn' },
-        { title: t('metricMaxDrawdown'), dataIndex: 'maxDrawdown', key: 'maxDrawdown' },
-        { title: t('scanMetricVolatility'), dataIndex: 'annVolatility', key: 'annVolatility' },
+        { title: t('metricAnnReturn'), dataIndex: 'annReturn', align: 'right', key: 'annReturn' },
+        {
+          title: t('metricMaxDrawdown'),
+          dataIndex: 'maxDrawdown',
+          align: 'right',
+          key: 'maxDrawdown',
+        },
+        {
+          title: t('scanMetricVolatility'),
+          dataIndex: 'annVolatility',
+          align: 'right',
+          key: 'annVolatility',
+        },
         {
           title: t('scanMetricUnderwater'),
           dataIndex: 'maxUnderwaterDays',
+          align: 'right',
           key: 'maxUnderwaterDays',
         },
-        { title: t('scanMetricSharpe'), dataIndex: 'sharpe', key: 'sharpe' },
+        { title: t('scanMetricSharpe'), dataIndex: 'sharpe', align: 'right', key: 'sharpe' },
       ]}
       dataSource={rows}
-      scroll={{ x: true }}
+      scroll={{ x: 'max-content' }}
     />
   );
 }
@@ -450,19 +461,30 @@ function CapacitySummary({ report }: { report: StrategyScanReport }) {
         size="small"
         pagination={false}
         columns={[
-          { title: t('scanCapital'), dataIndex: 'capital', key: 'capital' },
-          { title: t('metricAnnReturn'), dataIndex: 'annReturn', key: 'annReturn' },
+          { title: t('scanCapital'), dataIndex: 'capital', align: 'right', key: 'capital' },
+          { title: t('metricAnnReturn'), dataIndex: 'annReturn', align: 'right', key: 'annReturn' },
           {
             title: t('scanMetricSlippageDrag'),
             dataIndex: 'annSlippageDrag',
+            align: 'right',
             key: 'annSlippageDrag',
           },
-          { title: t('metricSlippage'), dataIndex: 'totalSlippage', key: 'totalSlippage' },
-          { title: t('metricMaxDrawdown'), dataIndex: 'maxDrawdown', key: 'maxDrawdown' },
-          { title: t('metricTrades'), dataIndex: 'trades', key: 'trades' },
+          {
+            title: t('metricSlippage'),
+            dataIndex: 'totalSlippage',
+            align: 'right',
+            key: 'totalSlippage',
+          },
+          {
+            title: t('metricMaxDrawdown'),
+            dataIndex: 'maxDrawdown',
+            align: 'right',
+            key: 'maxDrawdown',
+          },
+          { title: t('metricTrades'), dataIndex: 'trades', align: 'right', key: 'trades' },
         ]}
         dataSource={rows}
-        scroll={{ x: true }}
+        scroll={{ x: 'max-content' }}
       />
     </>
   );
@@ -531,9 +553,9 @@ function ScanTable({ report, metric }: { report: StrategyScanReport; metric: Sca
       className="jx-parameterScan-table"
       size="small"
       pagination={false}
-      columns={columns}
+      columns={columns.map((column) => ({ ...column, align: 'right' }))}
       dataSource={rows}
-      scroll={{ x: true }}
+      scroll={{ x: 'max-content' }}
     />
   );
 }

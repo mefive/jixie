@@ -18,7 +18,7 @@
 
 .jx-parameterScan-note,
 .jx-parameterScan-meta {
-  @apply m-0 text-xs text-slate-500;
+  @apply m-0 text-xs text-muted;
 }
 
 .jx-parameterScan-dimension {
@@ -26,7 +26,7 @@
 }
 
 .jx-parameterScan-label {
-  @apply text-sm font-medium text-slate-700;
+  @apply text-sm font-medium text-secondary;
 }
 
 .jx-parameterScan-control {
@@ -34,15 +34,15 @@
 }
 
 .jx-parameterScan-capitalHint {
-  @apply col-start-2 text-xs text-slate-500;
+  @apply col-start-2 text-xs text-muted;
 }
 
 .jx-parameterScan-empty {
-  @apply flex min-h-32 items-center justify-center text-sm text-slate-400;
+  @apply flex min-h-32 items-center justify-center text-sm text-muted;
 }
 
 .jx-parameterScan-error {
-  @apply rounded-md bg-red-50 px-3 py-2 text-sm text-red-700;
+  @apply rounded-md bg-error-bg px-3 py-2 text-sm text-error;
 }
 
 .jx-parameterScan-progress {
@@ -62,7 +62,7 @@
 }
 
 .jx-parameterScan-capacityInsight {
-  @apply flex flex-col gap-1 rounded-lg border border-line bg-slate-50 p-3 text-xs text-slate-500;
+  @apply flex flex-col gap-1 rounded-lg border border-line bg-bg p-3 text-xs text-muted;
 }
 
 .jx-parameterScan-capacityValue {

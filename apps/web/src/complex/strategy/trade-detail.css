@@ -8,7 +8,7 @@
 
 .jx-td-metrics {
   @apply grid gap-2;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
 }
 
 .jx-td-metric {
@@ -19,17 +19,17 @@
 
 .jx-td-metricLabel {
   @apply truncate text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-td-metricValue {
   @apply truncate font-semibold text-ink;
-  font-size: 13px;
+  @apply text-sm;
   font-variant-numeric: tabular-nums;
 }
 
 .jx-td-toolbar {
-  @apply flex items-center justify-between gap-3;
+  @apply flex flex-wrap items-center justify-between gap-3;
   min-height: 30px;
 }
 
@@ -39,12 +39,12 @@
 
 .jx-td-sectionTitle {
   @apply font-medium text-ink;
-  font-size: 13px;
+  @apply text-sm;
 }
 
 .jx-td-sectionMeta {
   @apply text-muted;
-  font-size: 11px;
+  @apply text-xs;
 }
 
 .jx-td-ledger {
@@ -57,7 +57,7 @@
 }
 
 .jx-td-filters {
-  @apply flex min-w-0 items-center justify-end gap-1;
+  @apply flex min-w-0 flex-wrap items-center justify-end gap-2;
 }
 
 .jx-td-instrumentFilter {
@@ -79,8 +79,9 @@
   grid-template-columns: minmax(150px, 1.4fr) 92px 44px minmax(60px, 0.7fr) 66px 78px 62px 62px;
   gap: 8px;
   align-items: center;
-  padding: 7px 10px;
-  font-size: 12px;
+  padding: 4px 8px;
+  min-width: 760px;
+  @apply text-data;
 }
 
 .jx-td-head {
@@ -92,7 +93,7 @@
 }
 
 .jx-td-row:hover {
-  @apply bg-bg;
+  @apply bg-hover;
 }
 
 .jx-td-num {
@@ -115,35 +116,29 @@
 
 .jx-td-instCode {
   @apply text-muted;
-  font-size: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  @apply text-xs;
+  @apply font-mono;
 }
 
 .jx-td-instType {
   @apply rounded bg-chip text-muted;
   padding: 0 4px;
-  font-size: 9px;
-  line-height: 13px;
+  @apply text-xs;
 }
 
 .jx-td-instActual {
   @apply truncate text-muted;
-  font-size: 9px;
+  @apply text-xs;
 }
 
 .jx-td-empty {
   @apply flex flex-1 items-center justify-center text-muted;
   min-height: 80px;
-  font-size: 12px;
+  @apply text-xs;
 }
 
-@media (max-width: 1100px) {
+@media (width < 600px) {
   .jx-td-metrics {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .jx-td-head,
-  .jx-td-row {
-    min-width: 760px;
+    @apply grid-cols-2;
   }
 }

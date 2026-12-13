@@ -7,7 +7,7 @@
 
 .jx-stock-body {
   @apply flex flex-1 flex-col gap-3;
-  @apply overflow-hidden;
+  @apply overflow-auto bg-card;
   padding: 16px 20px;
 }
 
@@ -17,7 +17,7 @@
 
 .jx-stock-title {
   @apply font-semibold text-ink;
-  font-size: 18px;
+  @apply text-section;
 }
 
 .jx-stock-code {
@@ -40,7 +40,12 @@
 
 .jx-stock-skeletonBar {
   @apply flex-1 rounded-sm;
-  background: linear-gradient(90deg, #f2f3f5 25%, #e8eaed 37%, #f2f3f5 63%);
+  background: linear-gradient(
+    90deg,
+    var(--color-bg) 25%,
+    var(--color-line) 37%,
+    var(--color-bg) 63%
+  );
   background-size: 400% 100%;
   animation: jx-stock-shimmer 1.4s ease infinite;
 }
@@ -60,5 +65,5 @@
 }
 
 .jx-stock-placeholder--error {
-  @apply text-down;
+  @apply text-error;
 }

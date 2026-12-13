@@ -1,3 +1,4 @@
+import { Workbench } from '@src/components/workbench';
 import type { ResearchDataReferenceV1 } from '@jixie/shared';
 import { EmbeddedAnalysisToolbar } from '@src/components/embedded-analysis/embedded-analysis-toolbar';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -13,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import classNames from 'classnames';
 import {
   Alert,
+  App,
   Button,
   DatePicker,
   Input,
@@ -74,7 +76,6 @@ export const Strategy = complex.component(() => {
   const { t } = useTranslation('strategy');
   const [heroDismissed, setHeroDismissed] = useState(false); // "write code directly" escape from the new-strategy hero
   const [newModalOpen, setNewModalOpen] = useState(false); // New → prompt modal (not the full hero)
-  const [panelDefaults] = useState(() => splitterDefaults(380)); // percentage sizes = no first-frame jitter
   const [pendingLeave, setPendingLeave] = useState<(() => void) | null>(null); // dirty → confirm before discarding
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -192,12 +193,10 @@ export const Strategy = complex.component(() => {
           }}
         />
       ) : (
-        // IDE layout: Agent | (editor over log dock) | right column of Results / Trade-detail tabs — all drag-resizable.
-        <Splitter className="jx-strategy-body">
-          <Splitter.Panel defaultSize={panelDefaults.left} min={300} max={620} collapsible>
-            <AgentPanel onNew={openNewModal} onOpenStrategy={onOpenStrategy} />
-          </Splitter.Panel>
-          <Splitter.Panel defaultSize={panelDefaults.rest} min="22%">
+        <Workbench
+          className="jx-strategy-body"
+          agent={<AgentPanel onNew={openNewModal} onOpenStrategy={onOpenStrategy} />}
+          editor={
             <Splitter orientation="vertical">
               <Splitter.Panel min="20%">
                 <section className="jx-strategy-editor">
@@ -208,11 +207,9 @@ export const Strategy = complex.component(() => {
                 <LogDock />
               </Splitter.Panel>
             </Splitter>
-          </Splitter.Panel>
-          <Splitter.Panel defaultSize={panelDefaults.rest} min="24%">
-            <ResultTabs />
-          </Splitter.Panel>
-        </Splitter>
+          }
+          report={<ResultTabs />}
+        />
       )}
 
       <NewStrategyModal
@@ -227,6 +224,7 @@ export const Strategy = complex.component(() => {
         title={t('unrunTitle')}
         onCancel={() => setPendingLeave(null)}
         okText={t('discardChanges')}
+        cancelButtonProps={{ autoFocus: true }}
         okButtonProps={{ danger: true }}
         cancelText={t('cancel')}
         onOk={() => {
@@ -373,6 +371,8 @@ const NewStrategyPrompt = complex.component(
             type="primary"
             shape="circle"
             className="jx-strategy-heroSend"
+            aria-label={t('sendPrompt')}
+            title={t('sendPrompt')}
             icon={<FontAwesomeIcon icon={faPaperPlane} />}
             disabled={!text.trim()}
             onClick={submit}
@@ -564,7 +564,7 @@ const RunConfig = complex.component(() => {
         title={store.dirty ? t('runBacktest') : `${t('runBacktest')} · ${t('runDisabledHint')}`}
       >
         <LoaderButton
-          type="text"
+          type="primary"
           size="small"
           className="jx-strategy-runBtn"
           icon={<FontAwesomeIcon icon={faPlay} />}
@@ -841,6 +841,7 @@ function PromptBox({
  * Render strategy source editing with language-specific guidance.
  */
 const StrategyCode = complex.component(() => {
+  const { modal } = App.useApp();
   const store = complex.useStore();
   const { t } = useTranslation('strategy');
   return (
@@ -854,7 +855,8 @@ const StrategyCode = complex.component(() => {
             { label: 'Python', value: 'python' },
           ]}
           onChange={(language) => {
-            Modal.confirm({
+            modal.confirm({
+              focusable: { autoFocusButton: 'cancel' },
               title: t('languageSwitchTitle'),
               content: t('languageSwitchBody'),
               okText: t('languageSwitchConfirm'),
@@ -917,24 +919,25 @@ const ResultPanel = complex.component(() => {
     }
     return <div className="jx-strategy-placeholder">{t('resultEmpty')}</div>;
   }
-  const up = r.totalReturn >= 0;
   const optPct = (v?: number) => (v == null ? '—' : pct(v));
   const optNum = (v?: number) => (v == null ? '—' : v.toFixed(2));
   const metrics: Metric[] = [
     {
       label: t('metricAnnReturn'),
-      value: pct(r.annReturn),
-      tone: r.annReturn >= 0 ? 'up' : 'down',
+      ...returnMetric(r.annReturn),
     },
-    { label: t('metricTotalReturn'), value: pct(r.totalReturn), tone: up ? 'up' : 'down' },
+    { label: t('metricTotalReturn'), ...returnMetric(r.totalReturn) },
     {
       label: t('metricExcessReturn'),
-      value: optPct(r.excessReturn),
-      tone: r.excessReturn == null ? undefined : r.excessReturn >= 0 ? 'up' : 'down',
+      ...returnMetric(r.excessReturn),
     },
     { label: 'Sharpe', value: r.sharpe.toFixed(2) },
     { label: t('metricInfoRatio'), value: optNum(r.informationRatio) },
-    { label: t('metricMaxDrawdown'), value: pct(r.maxDrawdown), tone: 'down' },
+    {
+      label: t('metricMaxDrawdown'),
+      value: pct(r.maxDrawdown),
+      tone: r.maxDrawdown === 0 ? undefined : 'down',
+    },
     { label: 'Calmar', value: optNum(r.calmar) },
     { label: t('metricWinRate'), value: optPct(r.winRate) },
     {
@@ -1013,8 +1016,8 @@ const ResultPanel = complex.component(() => {
             <div className="jx-strategy-metricLabel">{m.label}</div>
             <div
               className={classNames('jx-strategy-metricValue', {
-                'text-up': m.tone === 'up',
-                'text-down': m.tone === 'down',
+                'jx-strategy-metricValue--up': m.tone === 'up',
+                'jx-strategy-metricValue--down': m.tone === 'down',
               })}
             >
               {m.value}
@@ -1026,7 +1029,6 @@ const ResultPanel = complex.component(() => {
       <Suspense fallback={<div className="jx-strategy-placeholder">{t('loadingChart')}</div>}>
         <NavChart
           nav={r.nav}
-          up={up}
           benchmarks={store.benchmarkLoader.result ?? {}}
           benchmarksLoading={store.benchmarkLoader.loading}
         />
@@ -1490,27 +1492,18 @@ interface Metric {
   tone?: 'up' | 'down';
 }
 
-function pct(x: number): string {
-  return (x * 100).toFixed(2) + '%';
+function returnMetric(value?: number): Omit<Metric, 'label'> {
+  if (value == null) {
+    return { value: '—' };
+  }
+
+  if (value === 0) {
+    return { value: pct(value) };
+  }
+
+  return value > 0 ? { value: '+' + pct(value), tone: 'up' } : { value: pct(value), tone: 'down' };
 }
 
-// antd Splitter only learns its container width from a ResizeObserver, one frame AFTER the first
-// paint — a px defaultSize (and the size-less panels around it) render frame one with
-// content-driven widths and visibly jump on frame two. Percentage defaultSizes land as flex-basis
-// on frame one, so pre-convert "left = leftPx, the other two split the rest" into percentages of
-// the viewport (the splitter spans the full app width). Same fix as factor.tsx.
-
-/**
- * 按视口设置策略编辑与对话分栏初始尺寸。
- *
- * Derive initial strategy editor and conversation splitter sizes.
- */
-function splitterDefaults(leftPx: number): { left: string; rest: string } {
-  const viewportWidth = document.documentElement.clientWidth || 1440;
-  const leftFraction = leftPx / viewportWidth;
-  const restFraction = (1 - leftFraction) / 2;
-  return {
-    left: `${(leftFraction * 100).toFixed(4)}%`,
-    rest: `${(restFraction * 100).toFixed(4)}%`,
-  };
+function pct(x: number): string {
+  return (x * 100).toFixed(2) + '%';
 }

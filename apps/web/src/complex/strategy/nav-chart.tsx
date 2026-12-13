@@ -1,3 +1,5 @@
+import { seriesStyles } from '@src/styles/charts';
+import { colors } from '@src/styles/tokens';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, Checkbox, Popover, Segmented } from 'antd';
@@ -7,13 +9,12 @@ import { EChart, type ECOption } from '@src/components/echart';
 import { BENCHMARKS, type BenchmarkCode, type BenchmarkSeries } from './benchmarks';
 
 /**
- * 提供回测净值、基准及基准，供路径和回撤切换。
+ * 提供回测净值和基准序列，供净值与回撤视图切换。
  *
- * Supply NAV, benchmark and benchmark series for equity and drawdown views.
+ * Supply NAV and benchmark series for equity and drawdown views.
  */
 interface Props {
   nav: { date: string; value: number }[];
-  up: boolean;
   benchmarks: BenchmarkSeries;
   benchmarksLoading: boolean;
 }
@@ -27,18 +28,17 @@ type ChartView = 'equity' | 'drawdown';
  *
  * Render NAV or drawdown views with benchmark support.
  */
-export default function NavChart({ nav, up, benchmarks, benchmarksLoading }: Props) {
+export default function NavChart({ nav, benchmarks, benchmarksLoading }: Props) {
   const { t } = useTranslation('strategy');
   const [view, setView] = useState<ChartView>('equity');
   const [selectedBenchmarks, setSelectedBenchmarks] = useState<BenchmarkCode[]>(['H00300.CSI']);
-  const benchmarkFilterActive = selectedBenchmarks.length > 0;
   const drawdown = useMemo(() => drawdownSeries(nav), [nav]);
-  const option = useMemo<ECOption>(
+  const { option, gaps } = useMemo(
     () =>
       view === 'equity'
-        ? equityOption(nav, up, benchmarks, selectedBenchmarks, t)
-        : drawdownOption(drawdown.points, drawdown, t),
-    [nav, up, view, drawdown, benchmarks, selectedBenchmarks, t],
+        ? equityOption(nav, benchmarks, selectedBenchmarks, t)
+        : { option: drawdownOption(drawdown.points, drawdown, t), gaps: [] },
+    [nav, view, drawdown, benchmarks, selectedBenchmarks, t],
   );
 
   return (
@@ -75,7 +75,8 @@ export default function NavChart({ nav, up, benchmarks, benchmarksLoading }: Pro
           >
             <Button
               className="jx-strategy-benchmarkFilter"
-              type={benchmarkFilterActive ? 'primary' : 'text'}
+              type="text"
+              aria-pressed={selectedBenchmarks.length > 0}
               size="small"
               loading={benchmarksLoading}
               icon={<FontAwesomeIcon icon={faFilter} />}
@@ -96,6 +97,12 @@ export default function NavChart({ nav, up, benchmarks, benchmarksLoading }: Pro
         ) : null}
       </div>
       <EChart option={option} className="jx-strategy-chart" />
+      {!benchmarksLoading &&
+        gaps.map(({ name, ranges }) => (
+          <span className="jx-strategy-benchmarkGap" key={name}>
+            {t('benchmarkMissing', { name, ranges })}
+          </span>
+        ))}
     </section>
   );
 }
@@ -107,15 +114,20 @@ export default function NavChart({ nav, up, benchmarks, benchmarksLoading }: Pro
  */
 function equityOption(
   nav: Props['nav'],
-  up: boolean,
   benchmarks: BenchmarkSeries,
   selectedBenchmarks: BenchmarkCode[],
   t: (key: string) => string,
-): ECOption {
-  const color = up ? '#e8463b' : '#2f9e5b';
+) {
+  const gaps: { name: string; ranges: string }[] = [];
+
   const benchmarkLines = BENCHMARKS.filter(({ code }) => selectedBenchmarks.includes(code))
-    .map(({ code, nameKey, color: benchmarkColor }) => {
+    .map(({ code, nameKey, lineStyle }) => {
       const data = rebaseBenchmark(nav, benchmarks[code] ?? []);
+      const ranges = missingRanges(nav, data);
+      if (ranges) {
+        gaps.push({ name: t(nameKey), ranges });
+      }
+
       if (!data) {
         return null;
       }
@@ -125,50 +137,51 @@ function equityOption(
         type: 'line' as const,
         data,
         showSymbol: false,
-        connectNulls: true,
-        lineStyle: { color: benchmarkColor, width: 1.25 },
-        itemStyle: { color: benchmarkColor },
+        connectNulls: false,
+        lineStyle,
+        itemStyle: { color: lineStyle.color },
       };
     })
     .filter((series) => series != null);
 
-  return {
+  const option: ECOption = {
     animation: false,
     legend: {
+      type: 'scroll',
       top: 0,
       left: 0,
       itemWidth: 14,
       itemHeight: 3,
-      textStyle: { color: '#5f6670', fontSize: 11 },
+      textStyle: { color: colors.muted, fontSize: 12 },
     },
     grid: { left: 56, right: 16, top: 34, bottom: 28 },
     tooltip: {
       trigger: 'axis',
       formatter: (params: any) => {
         const points = Array.isArray(params) ? params : [params];
-        const rows = points
-          .filter((point: any) => point.data != null)
-          .map(
-            (point: any) =>
-              `${point.marker}${point.seriesName} ${Math.round(point.data).toLocaleString()}`,
-          );
+        const rows = points.map((point: any) => {
+          const value = point.data == null ? '—' : Math.round(point.data).toLocaleString();
+
+          return `${point.marker}${point.seriesName} ${value}`;
+        });
+
         return `${formatDate(String(points[0]?.axisValue ?? ''))}<br/>${rows.join('<br/>')}`;
       },
     },
     xAxis: {
       type: 'category',
       data: nav.map((point) => point.date),
-      axisLabel: { formatter: (date: string) => date.slice(0, 4), color: '#8a9099' },
-      axisLine: { lineStyle: { color: '#e8eaed' } },
+      axisLabel: { formatter: (date: string) => date.slice(0, 4), color: colors.muted },
+      axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'value',
       scale: true,
       axisLabel: {
         formatter: (value: number) => (value / 10000).toFixed(0) + t('unitWan'),
-        color: '#8a9099',
+        color: colors.muted,
       },
-      splitLine: { lineStyle: { color: '#f0f1f3' } },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     series: [
       {
@@ -176,13 +189,39 @@ function equityOption(
         type: 'line',
         data: nav.map((point) => point.value),
         showSymbol: false,
-        lineStyle: { color, width: 1.5 },
-        itemStyle: { color },
-        areaStyle: { color, opacity: 0.06 },
+        lineStyle: seriesStyles[0],
+        itemStyle: { color: colors.ink },
       },
       ...benchmarkLines,
     ],
   };
+
+  return { option, gaps };
+}
+
+// 只检查策略交易日，不把周末和休市日当作数据缺口。
+// Inspect only strategy dates so weekends and exchange holidays do not become gaps.
+function missingRanges(nav: Props['nav'], data: (number | null)[] | null) {
+  const ranges: string[] = [];
+  let start = -1;
+
+  for (let index = 0; index <= nav.length; index++) {
+    if (index < nav.length && data?.[index] == null) {
+      if (start === -1) {
+        start = index;
+      }
+      continue;
+    }
+
+    if (start !== -1) {
+      const first = formatDate(nav[start].date);
+      const last = formatDate(nav[index - 1].date);
+      ranges.push(first === last ? first : `${first} – ${last}`);
+      start = -1;
+    }
+  }
+
+  return ranges.join(', ');
 }
 
 function rebaseBenchmark(
@@ -223,16 +262,16 @@ function drawdownOption(
       {
         name: t('drawdownPeak'),
         coord: [period.peak.date, period.peak.drawdown],
-        symbolSize: 32,
-        itemStyle: { color: '#8a9099' },
-        label: { formatter: t('drawdownPeak'), color: '#fff', fontSize: 9 },
+        symbolSize: 46,
+        itemStyle: { color: colors.muted },
+        label: { formatter: t('drawdownPeak'), color: colors.card, fontSize: 12 },
       },
       {
         name: t('drawdownTrough'),
         coord: [period.trough.date, period.trough.drawdown],
-        symbolSize: 38,
-        itemStyle: { color: '#2f9e5b' },
-        label: { formatter: t('drawdownTrough'), color: '#fff', fontSize: 9 },
+        symbolSize: 46,
+        itemStyle: { color: colors.down },
+        label: { formatter: t('drawdownTrough'), color: colors.card, fontSize: 12 },
       },
     );
   }
@@ -240,9 +279,9 @@ function drawdownOption(
     markers.push({
       name: t('drawdownRecovery'),
       coord: [period.recovery.date, period.recovery.drawdown],
-      symbolSize: 34,
-      itemStyle: { color: '#111827' },
-      label: { formatter: t('drawdownRecovery'), color: '#fff', fontSize: 9 },
+      symbolSize: 46,
+      itemStyle: { color: colors.ink },
+      label: { formatter: t('drawdownRecovery'), color: colors.card, fontSize: 12 },
     });
   }
 
@@ -260,25 +299,25 @@ function drawdownOption(
     xAxis: {
       type: 'category',
       data: points.map((point) => point.date),
-      axisLabel: { formatter: (date: string) => date.slice(0, 4), color: '#8a9099' },
-      axisLine: { lineStyle: { color: '#e8eaed' } },
+      axisLabel: { formatter: (date: string) => date.slice(0, 4), color: colors.muted },
+      axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'value',
       max: 0,
       axisLabel: {
         formatter: (value: number) => `${value.toFixed(0)}%`,
-        color: '#8a9099',
+        color: colors.muted,
       },
-      splitLine: { lineStyle: { color: '#f0f1f3' } },
+      splitLine: { lineStyle: { color: colors.line } },
     },
     series: [
       {
         type: 'line',
         data: points.map((point) => point.drawdown),
         showSymbol: false,
-        lineStyle: { color: '#2f9e5b', width: 1.5 },
-        areaStyle: { color: '#2f9e5b', opacity: 0.1 },
+        lineStyle: seriesStyles[0],
+        areaStyle: { color: colors.ink, opacity: 0.1 },
         markPoint: { data: markers },
       },
     ],

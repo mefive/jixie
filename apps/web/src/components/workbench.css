@@ -1,0 +1,38 @@
+@reference '../styles/index.css';
+
+.jx-workbench {
+  @apply relative flex min-h-0 flex-1 flex-col overflow-hidden bg-card;
+}
+
+.jx-workbench-panel {
+  @apply h-full overflow-hidden;
+}
+
+.jx-workbench-toolbar {
+  @apply shrink-0 border-b border-line bg-card px-2 py-1;
+  min-height: var(--jx-toolbar);
+}
+
+@media (960px <= width < 1280px) {
+  .jx-workbench .jx-workbench-agent {
+    @apply absolute bottom-0 left-0 border-r border-line;
+    top: calc(var(--jx-toolbar) + 1px);
+    z-index: 3;
+    width: 440px;
+    box-shadow: var(--jx-overlay-shadow);
+    animation: jx-workbench-open var(--jx-sidebar-duration) ease-out;
+  }
+
+  .jx-workbench-mask {
+    @apply absolute inset-x-0 bottom-0 cursor-default border-0 p-0;
+    top: calc(var(--jx-toolbar) + 1px);
+    z-index: 2;
+    background: rgb(0 0 0 / 24%);
+  }
+}
+
+@keyframes jx-workbench-open {
+  from {
+    transform: translateX(-100%);
+  }
+}

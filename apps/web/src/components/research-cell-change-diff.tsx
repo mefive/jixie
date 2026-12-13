@@ -1,9 +1,6 @@
-import '@src/components/monaco-setup';
+import { editorTheme, editorTypography } from '@src/components/monaco-setup';
 import { DiffEditor } from '@monaco-editor/react';
 import type { ResearchCellChangeOperationV1 } from '@jixie/shared';
-import * as monaco from 'monaco-editor';
-
-const RESEARCH_DIFF_THEME = 'jixie-research-diff';
 
 /**
  * 提供只读前后源码及语言，供提案 Diff 展示。
@@ -28,6 +25,7 @@ export default function ResearchCellChangeDiff({
   const modelBase = `file:///research-proposals/${encodeURIComponent(proposalId)}/${encodeURIComponent(operation.operationId)}`;
   return (
     <DiffEditor
+      theme={editorTheme}
       height="min(64vh, 620px)"
       original={operation.beforeSource}
       modified={operation.afterSource}
@@ -35,15 +33,11 @@ export default function ResearchCellChangeDiff({
       modifiedLanguage={language}
       originalModelPath={`${modelBase}.before.${extension(operation.cellKind)}`}
       modifiedModelPath={`${modelBase}.after.${extension(operation.cellKind)}`}
-      beforeMount={configureResearchDiffTheme}
-      theme={RESEARCH_DIFF_THEME}
       options={{
         readOnly: true,
         originalEditable: false,
         automaticLayout: true,
-        fontSize: 13,
-        fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-        lineHeight: 20,
+        ...editorTypography,
         minimap: { enabled: false },
         overviewRulerLanes: 0,
         renderOverviewRuler: false,
@@ -57,31 +51,6 @@ export default function ResearchCellChangeDiff({
       }}
     />
   );
-}
-
-function configureResearchDiffTheme(monacoInstance: typeof monaco) {
-  monacoInstance.editor.defineTheme(RESEARCH_DIFF_THEME, {
-    base: 'vs',
-    inherit: true,
-    rules: [],
-    colors: {
-      'editor.background': '#FFFFFF',
-      'editor.foreground': '#1F2933',
-      'editor.lineHighlightBackground': '#F7F8FA80',
-      'editor.selectionBackground': '#DCE3EB80',
-      'editorGutter.background': '#FFFFFF',
-      'editorLineNumber.foreground': '#98A2B3',
-      'editorLineNumber.activeForeground': '#475467',
-      'diffEditor.insertedLineBackground': '#EAF5EEB3',
-      'diffEditor.insertedTextBackground': '#CDE8D599',
-      'diffEditor.removedLineBackground': '#FCEBECCC',
-      'diffEditor.removedTextBackground': '#F5CCCC99',
-      'diffEditorGutter.insertedLineBackground': '#EAF5EE',
-      'diffEditorGutter.removedLineBackground': '#FCEBEC',
-      'diffEditor.border': '#D8DEE6',
-      'diffEditor.diagonalFill': '#D8DEE633',
-    },
-  });
 }
 
 function extension(kind: ResearchCellChangeOperationV1['cellKind']): string {

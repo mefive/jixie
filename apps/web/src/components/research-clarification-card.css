@@ -1,11 +1,11 @@
 @reference '../styles/index.css';
 
 .jx-researchClarification {
-  @apply my-3 overflow-hidden rounded-lg border border-slate-300 bg-white;
+  @apply my-3 overflow-hidden rounded-lg border border-line bg-card;
 }
 
 .jx-researchClarification-head {
-  @apply flex items-center gap-2 border-b border-slate-200 px-3 py-2.5 text-sm text-slate-900;
+  @apply flex items-center gap-2 border-b border-line px-3 py-2.5 text-sm text-ink;
 }
 
 .jx-researchClarification-head > strong {
@@ -13,7 +13,7 @@
 }
 
 .jx-researchClarification-icon {
-  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-slate-100 text-slate-600;
+  @apply flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-hover text-secondary;
 }
 
 .jx-researchClarification-status {
@@ -21,19 +21,19 @@
 }
 
 .jx-researchClarification-status--pending {
-  @apply bg-amber-50 text-amber-700;
+  @apply bg-warning-bg text-warning;
 }
 
 .jx-researchClarification-status--answered {
-  @apply bg-emerald-50 text-emerald-700;
+  @apply bg-hover text-secondary;
 }
 
 .jx-researchClarification-status--superseded {
-  @apply bg-slate-100 text-slate-500;
+  @apply bg-hover text-muted;
 }
 
 .jx-researchClarification-questions {
-  @apply divide-y divide-slate-100;
+  @apply divide-y divide-line;
 }
 
 .jx-researchClarification-question {
@@ -41,7 +41,7 @@
 }
 
 .jx-researchClarification-question > legend {
-  @apply mb-2 block w-full text-sm font-medium text-slate-800;
+  @apply mb-2 block w-full text-sm font-medium text-ink;
 }
 
 .jx-researchClarification-options {
@@ -49,7 +49,7 @@
 }
 
 .jx-researchClarification-option {
-  @apply m-0 flex w-full items-start rounded-md border border-slate-200 px-2.5 py-2 transition-colors hover:border-slate-400;
+  @apply m-0 flex w-full items-start rounded-md border border-line px-2.5 py-2 transition-colors hover:border-control;
 }
 
 .jx-researchClarification-optionCopy {
@@ -57,11 +57,11 @@
 }
 
 .jx-researchClarification-optionCopy > strong {
-  @apply text-sm font-medium text-slate-900;
+  @apply text-sm font-medium text-ink;
 }
 
 .jx-researchClarification-optionCopy > small {
-  @apply text-xs leading-5 text-slate-500;
+  @apply text-xs leading-5 text-muted;
 }
 
 .jx-researchClarification-custom {
@@ -69,7 +69,7 @@
 }
 
 .jx-researchClarification-actions {
-  @apply flex justify-end border-t border-slate-200 px-3 py-2;
+  @apply flex justify-end border-t border-line px-3 py-2;
 }
 
 .jx-researchClarification-submit.ant-btn {

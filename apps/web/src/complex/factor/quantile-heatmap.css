@@ -6,15 +6,15 @@
 
 .jx-qh-table {
   border-collapse: separate;
-  border-spacing: 3px;
-  font-size: 12px;
+  border-spacing: 2px;
+  @apply text-data font-medium;
   font-variant-numeric: tabular-nums;
 }
 
 .jx-qh-table th {
   @apply text-muted;
   font-weight: 400;
-  font-size: 11px;
+  @apply text-xs;
   padding: 2px 4px;
   text-align: center;
 }
@@ -27,6 +27,7 @@
 
 .jx-qh-table td {
   @apply rounded text-ink;
+  height: var(--jx-compactRow);
   padding: 4px 8px;
   text-align: right;
   min-width: 40px;
@@ -36,4 +37,9 @@
   @apply font-semibold text-ink;
   text-align: left !important;
   white-space: nowrap;
+}
+
+.jx-qh-corner,
+.jx-qh-h {
+  @apply sticky left-0 bg-card;
 }

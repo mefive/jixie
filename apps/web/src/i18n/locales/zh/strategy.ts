@@ -11,6 +11,7 @@ export const zhStrategy = {
   heroHint: '用一句话描述你的策略，AI 写成代码，再自己调参',
   newModalHint: '用一句话描述你的新策略，AI 写成代码，再自己调参',
   recentVisits: '最近访问',
+  sendPrompt: '发送',
   promptPlaceholder:
     '如「每月买入股息率最高的 20 只，等权」「沪深300 里 ROE 大于 15% 的 30 只，每月调仓」',
   examplesLabel: '试试：',
@@ -149,6 +150,7 @@ export const zhStrategy = {
 
   // Performance charts
   navEquity: '权益',
+  benchmarkMissing: '{{name}} 缺少以下日期的数据：{{ranges}}',
   navStrategy: '策略净值',
   chartEquity: '净值',
   chartDrawdown: '回撤',
