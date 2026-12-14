@@ -30,7 +30,7 @@ export default function DecileChart({ buckets }: Props) {
         : `D${b.bucket + 1}`,
   );
   const option: ECOption = {
-    grid: { left: 52, right: 16, top: 20, bottom: 28 },
+    grid: { left: 48, right: 28, top: 26, bottom: 38 },
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -46,8 +46,14 @@ export default function DecileChart({ buckets }: Props) {
     },
     xAxis: {
       type: 'category',
-      data: labels,
-      axisLabel: { color: colors.muted, fontSize: 12 },
+      data: buckets.map(({ bucket }) => 'D' + (bucket + 1)),
+      axisLabel: {
+        color: colors.secondary,
+        fontSize: 12,
+        showMinLabel: true,
+        showMaxLabel: true,
+        hideOverlap: true,
+      },
       axisLine: { lineStyle: { color: colors.line } },
       axisTick: { show: false },
     },
@@ -59,8 +65,15 @@ export default function DecileChart({ buckets }: Props) {
     series: [
       {
         type: 'bar',
-        data: buckets.map((b) => ({
+        data: buckets.map((b, index) => ({
           value: b.annReturn,
+          label: {
+            show: index === 0 || index === n - 1,
+            position: b.annReturn < 0 ? ('bottom' as const) : ('top' as const),
+            color: colors.ink,
+            fontWeight: 600,
+            formatter: (b.annReturn * 100).toFixed(2) + '%',
+          },
           itemStyle: { color: colors.secondary, borderRadius: [3, 3, 0, 0] },
         })),
         barWidth: '60%',

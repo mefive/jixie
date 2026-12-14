@@ -58,7 +58,8 @@ try {
   }
 
   const upstream = page.locator(`[data-cell-id="${upstreamCell.id}"]`);
-  await upstream.getByRole('button', { name: '删除这个单元？' }).click();
+  await upstream.getByTestId('research-cell-more').click();
+  await upstream.getByRole('button', { name: '删除单元' }).click();
   const confirmation = page.locator('.ant-popconfirm:visible');
   await confirmation.waitFor();
   await confirmation.getByText('删除单元 02？', { exact: true }).waitFor();
@@ -83,6 +84,7 @@ try {
         throw new Error('blocked Cell run action is enabled');
       }
     });
+    await cell.getByTestId('research-cell-more').click();
     await cell.getByTestId('research-run-affected').evaluate((button) => {
       if (!button.disabled) {
         throw new Error('blocked affected-run action is enabled');

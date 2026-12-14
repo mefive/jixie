@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { DragEvent, KeyboardEvent } from 'react';
+import type { DragEvent, KeyboardEvent, ReactNode } from 'react';
 import {
   Alert,
   App,
@@ -8,6 +8,7 @@ import {
   Input,
   Modal,
   Popconfirm,
+  Popover,
   Segmented,
   Skeleton,
   Splitter,
@@ -63,7 +64,7 @@ import { Markdown } from '@src/components/markdown';
 import { LoadingArea } from '@src/components/loading-area';
 import { complex } from './complex';
 import { ResearchDataCatalogDrawer } from './research-data-catalog-drawer';
-import { ResearchOutputs } from './research-outputs';
+import { ResearchOutputs, isShortTable } from './research-outputs';
 import type { ResearchCellSaveStatus } from './research-autosave';
 import './research.css';
 
@@ -87,6 +88,25 @@ export const Research = complex.component(() => {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [dataCatalogOpen, setDataCatalogOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(defaultAgentOpen);
+  const agentTrigger = useRef<HTMLElement>(null);
+
+  const openAgent = (trigger?: HTMLElement) => {
+    if (!agentOpen) {
+      agentTrigger.current = trigger ?? null;
+      setAgentOpen(true);
+    }
+  };
+  const closeAgent = () => {
+    setAgentOpen(false);
+    requestAnimationFrame(() => {
+      const trigger = agentTrigger.current;
+      const target = trigger?.isConnected
+        ? trigger
+        : document.querySelector<HTMLElement>('.jx-research-agentToggle');
+      target?.focus({ preventScroll: true });
+    });
+  };
+
   const [highlightedCellId, setHighlightedCellId] = useState<string | null>(null);
   const [contextSnapshotCell, setContextSnapshotCell] = useState<ResearchCellContextCellV1 | null>(
     null,
@@ -170,6 +190,7 @@ export const Research = complex.component(() => {
         );
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+        cellElement?.focus({ preventScroll: true });
         cellElement?.scrollIntoView({
           behavior: reducedMotion ? 'instant' : 'smooth',
           block: 'center',
@@ -199,8 +220,7 @@ export const Research = complex.component(() => {
             .querySelector<HTMLButtonElement>('.jx-research-mobileHistory')
             ?.focus();
         } else if (agentOpen && window.matchMedia('(width < 1280px)').matches) {
-          setAgentOpen(false);
-          event.currentTarget.querySelector<HTMLButtonElement>('.jx-research-agentToggle')?.focus();
+          closeAgent();
         }
       }}
     >
@@ -221,8 +241,8 @@ export const Research = complex.component(() => {
                 highlightedCellId={highlightedCellId}
                 onOpenHistory={openHistory}
                 onOpenDataCatalog={() => setDataCatalogOpen(true)}
-                onOpenAgent={() => setAgentOpen(true)}
-                onToggleAgent={() => setAgentOpen((value) => !value)}
+                onOpenAgent={openAgent}
+                onToggleAgent={(trigger) => (agentOpen ? setAgentOpen(false) : openAgent(trigger))}
               />
             ) : (
               <ResearchLanding onOpenHistory={openHistory} onStart={() => setAgentOpen(true)} />
@@ -237,7 +257,7 @@ export const Research = complex.component(() => {
             max={620}
           >
             <ResearchAgentPanel
-              onClose={() => setAgentOpen(false)}
+              onClose={closeAgent}
               onNavigateToCell={navigateToCell}
               onOpenContextSnapshot={setContextSnapshotCell}
             />
@@ -326,11 +346,6 @@ const ResearchSidebar = complex.component(
           />
         </div>
         <div className="jx-research-sidebarScroll">
-          <h2 className="jx-research-sidebarLabel">
-            {listState === 'active'
-              ? t('workbench.activeDocuments')
-              : t('workbench.archivedDocuments')}
-          </h2>
           <LoadingArea
             loader={loader}
             isEmpty={documents.length === 0}
@@ -413,7 +428,9 @@ const DocumentItem = complex.component(
             date: formatResearchDocumentDate(document.archivedAt, i18n.language),
             summary: statusSummary,
           })
-        : statusSummary;
+        : document.blockedCount || document.staleCount || isCurrentDocument
+          ? statusSummary
+          : null;
     const archive = async () => {
       try {
         const archived = await store.archiveDocument(document.id);
@@ -515,7 +532,7 @@ const DocumentItem = complex.component(
           aria-current={isCurrentDocument ? 'page' : undefined}
         >
           <span className="jx-research-historyTitle">{document.title}</span>
-          <span className="jx-research-historyPreview">{secondaryText}</span>
+          {secondaryText && <span className="jx-research-historyPreview">{secondaryText}</span>}
         </button>
         <Dropdown menu={menu} trigger={['click']}>
           <Button
@@ -667,15 +684,29 @@ const ResearchWorkspace = complex.component(
     highlightedCellId: string | null;
     onOpenHistory: () => void;
     onOpenDataCatalog: () => void;
-    onOpenAgent: () => void;
-    onToggleAgent: () => void;
+    onOpenAgent: (trigger: HTMLElement) => void;
+    onToggleAgent: (trigger: HTMLElement) => void;
   }) => {
     const store = complex.useStore();
     const { t } = useTranslation('research');
     const [editingTitle, setEditingTitle] = useState(false);
     const [title, setTitle] = useState('');
     const document = store.document!;
-    const staleCount = document.cells.filter((cell) => cell.status === 'stale').length;
+    // 编辑期间固定说明的位置，避免自动保存标题后重建输入框。
+    // Keep the editor mounted when autosave changes a Markdown heading.
+    const [editingNotes, setEditingNotes] = useState(new Map<string, boolean>());
+    const editNote = (id: string, inline?: boolean) => {
+      setEditingNotes((current) => {
+        const next = new Map(current);
+        if (inline === undefined) {
+          next.delete(id);
+        } else {
+          next.set(id, inline);
+        }
+
+        return next;
+      });
+    };
     const blockedCount = document.cells.filter((cell) => cell.status === 'blocked').length;
     const commitTitle = () => {
       setEditingTitle(false);
@@ -778,11 +809,13 @@ const ResearchWorkspace = complex.component(
                 </Tooltip>
               </span>
             )}
-            <span className="jx-research-runtimeMeta">
-              {t('workbench.cellSummary', { count: document.cells.length })}
-              {staleCount > 0 && ` · ${t('workbench.staleSummary', { count: staleCount })}`}
-              {blockedCount > 0 && ` · ${t('workbench.blockedSummary', { count: blockedCount })}`}
-            </span>
+            {(store.hasOpenCellChangeReview || blockedCount > 0) && (
+              <span className="jx-research-runtimeMeta">
+                {store.hasOpenCellChangeReview
+                  ? t('workbench.cellChange.resolveBeforeRun')
+                  : t('workbench.blockedRunHint')}
+              </span>
+            )}
           </div>
           <div className="jx-research-toolbar">
             <Dropdown menu={mobileActionsMenu} trigger={['click']}>
@@ -864,7 +897,7 @@ const ResearchWorkspace = complex.component(
                 className="jx-research-agentToggle"
                 icon={<FontAwesomeIcon icon={faCommentDots} />}
                 aria-label={agentOpen ? t('workbench.hideAgent') : t('workbench.showAgent')}
-                onClick={onToggleAgent}
+                onClick={(event) => onToggleAgent(event.currentTarget)}
               />
             </Tooltip>
           </div>
@@ -903,15 +936,37 @@ const ResearchWorkspace = complex.component(
         )}
         <div className="jx-research-documentScroll">
           <div className="jx-research-document" data-testid="research-document">
-            {document.cells.map((cell, index) => (
-              <ResearchCell
-                key={cell.id}
-                cell={cell}
-                ordinal={index + 1}
-                highlighted={highlightedCellId === cell.id}
-                onOpenAgent={onOpenAgent}
-              />
-            ))}
+            {document.cells.map((cell, index) => {
+              const previous = document.cells[index - 1];
+              if (isResultNote(previous, cell, editingNotes)) {
+                return null;
+              }
+
+              const next = document.cells[index + 1];
+              const explanation = isResultNote(cell, next, editingNotes) && (
+                <ResearchCell
+                  key={next.id}
+                  cell={next}
+                  ordinal={index + 2}
+                  onEditNote={editNote}
+                  inline
+                  highlighted={highlightedCellId === next.id}
+                  onOpenAgent={onOpenAgent}
+                />
+              );
+
+              return (
+                <ResearchCell
+                  key={cell.id}
+                  cell={cell}
+                  ordinal={index + 1}
+                  explanation={explanation}
+                  onEditNote={editNote}
+                  highlighted={highlightedCellId === cell.id}
+                  onOpenAgent={onOpenAgent}
+                />
+              );
+            })}
             <Tooltip title={t('workbench.addCell')}>
               <Dropdown menu={addMenu} trigger={['click']}>
                 <Button
@@ -934,6 +989,29 @@ const ResearchWorkspace = complex.component(
 );
 
 /**
+ * 图表和短表后的 Markdown 小节或公式随表显示。保留原单元、编号和编辑操作。
+ *
+ * Place a following Markdown subsection or formula alongside a chart and short table.
+ * Keep the original cell identity, ordinal and editing controls.
+ */
+function isResultNote(
+  previous: ResearchCellV1,
+  next: ResearchCellV1,
+  editing: Map<string, boolean>,
+) {
+  return (
+    previous?.kind === 'python' &&
+    previous.outputs.length === 2 &&
+    previous.outputs[0].type === 'chart' &&
+    isShortTable(previous.outputs[1]) &&
+    next?.kind === 'markdown' &&
+    !next.outputs.length &&
+    (editing.get(next.id) ??
+      (next.source.length <= 400 && /^(?:#{3,6}\s|\$\$)/.test(next.source.trimStart())))
+  );
+}
+
+/**
  * 按 Cell 类型装配编辑器、输出和依赖提示，并连接自动保存及提案审阅。
  *
  * Compose cell editing, output and dependency indicators with autosave and proposal review.
@@ -942,13 +1020,19 @@ const ResearchCell = complex.component(
   ({
     cell,
     ordinal,
+    explanation,
+    inline = false,
+    onEditNote,
     highlighted,
     onOpenAgent,
   }: {
     cell: ResearchCellV1;
+    explanation?: ReactNode;
+    inline?: boolean;
+    onEditNote: (id: string, inline?: boolean) => void;
     ordinal: number;
     highlighted: boolean;
-    onOpenAgent: () => void;
+    onOpenAgent: (trigger: HTMLElement) => void;
   }) => {
     const store = complex.useStore();
     const { t } = useTranslation('research');
@@ -956,11 +1040,35 @@ const ResearchCell = complex.component(
     const draftState = store.cellDraft(cell.id);
     const draft = draftState?.draft ?? cell.source;
     const saveStatus = draftState?.status ?? 'saved';
+    const [moreOpen, setMoreOpen] = useState(false);
+    const [recentlySaved, setRecentlySaved] = useState(false);
+
+    useEffect(() => {
+      if (saveStatus !== 'saved') {
+        setRecentlySaved(true);
+        return;
+      }
+      if (!recentlySaved) {
+        return;
+      }
+
+      const timer = window.setTimeout(() => setRecentlySaved(false), 3000);
+      return () => window.clearTimeout(timer);
+    }, [saveStatus, recentlySaved]);
+
+    const showSave = recentlySaved || saveStatus !== 'saved';
+    const hasStaleOutput = cell.status === 'stale' && cell.outputs.length > 0;
+    const plainMarkdown =
+      cell.kind === 'markdown' &&
+      !cell.outputs.length &&
+      (cell.status === 'idle' || cell.status === 'success');
+    const showStatus =
+      !plainMarkdown && !hasStaleOutput && !(cell.status === 'success' && showSave);
     const changeReview = store.cellChangeReview(cell.id);
     const activeReview = store.document?.activeCellChangeReview;
     const busy = store.busyCellId === cell.id || cell.status === 'running';
-    const cellRunActive = store.busyCellId === cell.id;
     const affectedBusy = store.affectedRunningCellId === cell.id;
+    const cellRunActive = store.busyCellId === cell.id || affectedBusy;
     const attachedToAgent = store.agentContextCellIds.includes(cell.id);
     const documentCells = store.document?.cells ?? [];
     const downstreamCellIdSet = new Set(
@@ -992,18 +1100,18 @@ const ResearchCell = complex.component(
     const runAffected = (): void => {
       void store.runAffected(cell.id);
     };
-    const toggleAgentContext = (): void => {
+    const toggleAgentContext = (trigger: HTMLElement): void => {
       if (attachedToAgent) {
         store.detachAgentContextCell(cell.id);
       } else {
         store.attachAgentContextCell(cell.id);
       }
-      onOpenAgent();
+      onOpenAgent(trigger);
     };
     const dragToAgent = (event: DragEvent<HTMLSpanElement>): void => {
       event.dataTransfer.effectAllowed = 'copy';
       event.dataTransfer.setData(RESEARCH_CELL_DRAG_TYPE, cell.id);
-      onOpenAgent();
+      onOpenAgent(event.currentTarget);
     };
     useEffect(() => {
       setMarkdownEditing(false);
@@ -1012,6 +1120,7 @@ const ResearchCell = complex.component(
       <article
         className={classNames('jx-research-cell', `jx-research-cell--${cell.status}`, {
           'jx-research-cell--agentReview': changeReview,
+          'jx-research-cell--python': cell.kind === 'python',
           'jx-research-cell--prose': cell.kind === 'markdown' && !markdownEditing && !changeReview,
           'jx-research-cell--referenced': attachedToAgent,
           'jx-research-cell--contextTarget': highlighted,
@@ -1039,10 +1148,13 @@ const ResearchCell = complex.component(
             </Tooltip>
             <span className="jx-research-cellOrdinal">{ordinal.toString().padStart(2, '0')}</span>
             <span className="jx-research-cellKind">{t(`workbench.cellKind.${cell.kind}`)}</span>
-            {(cell.status !== 'idle' || cell.kind === 'python') && (
-              <CellStatus status={cell.status} />
+            {showStatus && <CellStatus status={cell.status} />}
+            {showSave && (
+              <CellSaveState
+                status={saveStatus}
+                onRetry={() => void store.flushCellDraft(cell.id)}
+              />
             )}
-            <CellSaveState status={saveStatus} onRetry={() => void store.flushCellDraft(cell.id)} />
             {changeReview && (
               <span className="jx-research-cellReview" data-testid="research-cell-agent-review">
                 <FontAwesomeIcon icon={faCodeCompare} />
@@ -1072,7 +1184,7 @@ const ResearchCell = complex.component(
                     : t('workbench.agentCellContext.attach')
                 }
                 aria-pressed={attachedToAgent}
-                onClick={toggleAgentContext}
+                onClick={(event) => toggleAgentContext(event.currentTarget)}
               >
                 {attachedToAgent ? t('workbench.referenced') : null}
               </Button>
@@ -1084,7 +1196,10 @@ const ResearchCell = complex.component(
                   size="small"
                   icon={<FontAwesomeIcon icon={markdownEditing ? faEye : faPen} />}
                   aria-label={markdownEditing ? t('workbench.preview') : t('workbench.edit')}
-                  onClick={() => setMarkdownEditing((value) => !value)}
+                  onClick={() => {
+                    onEditNote(cell.id, markdownEditing ? undefined : inline);
+                    setMarkdownEditing(!markdownEditing);
+                  }}
                 />
               </Tooltip>
             )}
@@ -1110,7 +1225,7 @@ const ResearchCell = complex.component(
                   store.hasOpenCellChangeReview ||
                   store.interrupting ||
                   cell.status === 'blocked' ||
-                  (!(cell.kind === 'python' && cellRunActive) && (affectedBusy || anotherRunActive))
+                  (!cellRunActive && anotherRunActive)
                 }
                 icon={
                   <FontAwesomeIcon
@@ -1130,94 +1245,122 @@ const ResearchCell = complex.component(
                   t(cellRunActive ? 'workbench.interruptRun' : 'workbench.runCell')}
               </Button>
             </Tooltip>
-            {cell.kind === 'python' && (
-              <Tooltip
-                title={
-                  store.hasOpenCellChangeReview
-                    ? t('workbench.cellChange.resolveBeforeRun')
-                    : affectedBranchBlocked
-                      ? t('workbench.blockedAffectedRunHint')
-                      : affectedBusy
-                        ? t('workbench.interruptRun')
-                        : t('workbench.runAffected')
-                }
-              >
-                <Button
-                  type="text"
-                  size="small"
-                  className={classNames({
-                    'jx-research-interruptAction': affectedBusy,
-                  })}
-                  disabled={
-                    store.hasOpenCellChangeReview ||
-                    store.interrupting ||
-                    affectedBranchBlocked ||
-                    (!affectedBusy && (busy || anotherRunActive))
-                  }
-                  data-testid="research-run-affected"
-                  icon={<FontAwesomeIcon icon={affectedBusy ? faStop : faDiagramProject} />}
-                  aria-label={
-                    affectedBusy ? t('workbench.interruptRun') : t('workbench.runAffected')
-                  }
-                  onClick={() => void (affectedBusy ? store.interruptRun() : runAffected())}
-                />
-              </Tooltip>
-            )}
-            <Tooltip
-              title={hasUnsavedCells ? t('workbench.saveBeforeDelete') : t('workbench.deleteCell')}
-            >
-              <Popconfirm
-                title={t('workbench.deleteCellTitle', {
-                  ordinal: String(ordinal).padStart(2, '0'),
-                })}
-                description={
-                  downstreamCells.length > 0 ? (
-                    <div
-                      className="jx-research-deleteImpact"
-                      data-testid="research-cell-delete-impact"
+            <Popover
+              destroyOnHidden
+              trigger="click"
+              placement="bottomRight"
+              open={moreOpen}
+              onOpenChange={setMoreOpen}
+              getPopupContainer={(trigger) => trigger.parentElement}
+              content={
+                <div
+                  className="jx-research-moreOptions"
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      event.preventDefault();
+                      event.currentTarget
+                        .closest('.jx-research-cellActions')
+                        ?.querySelector<HTMLButtonElement>('[data-testid="research-cell-more"]')
+                        ?.focus();
+                      setMoreOpen(false);
+                    }
+                  }}
+                >
+                  {cell.kind === 'python' && !affectedBusy && (
+                    <Button
+                      type="text"
+                      size="small"
+                      disabled={
+                        store.hasOpenCellChangeReview ||
+                        store.interrupting ||
+                        affectedBranchBlocked ||
+                        busy ||
+                        anotherRunActive
+                      }
+                      data-testid="research-run-affected"
+                      icon={<FontAwesomeIcon icon={faDiagramProject} />}
+                      onClick={() => {
+                        setMoreOpen(false);
+                        runAffected();
+                      }}
                     >
-                      <strong className="jx-research-deleteImpactTitle">
-                        {t('workbench.deleteCellImpact', { count: downstreamCells.length })}
-                      </strong>
-                      <ul className="jx-research-deleteImpactList">
-                        {downstreamCells.map((downstreamCell) => (
-                          <li key={downstreamCell.id}>
-                            {t('workbench.agentCellContext.label', {
-                              ordinal: String(
-                                ordinalByCellId.get(downstreamCell.id) ??
-                                  downstreamCell.position + 1,
-                              ).padStart(2, '0'),
-                              kind: t(`workbench.cellKind.${downstreamCell.kind}`),
-                            })}
-                          </li>
-                        ))}
-                      </ul>
-                      <span className="jx-research-deleteImpactHint">
-                        {t('workbench.deleteCellImpactHint')}
-                      </span>
-                    </div>
-                  ) : undefined
-                }
-                okText={
-                  downstreamCells.length > 0
-                    ? t('workbench.deleteCellConfirmImpacted')
-                    : t('workbench.deleteCellConfirm')
-                }
-                cancelText={t('workbench.cancel')}
-                cancelButtonProps={{ autoFocus: true }}
-                okButtonProps={{ danger: true }}
-                onConfirm={() => store.deleteCell(cell.id)}
-              >
-                <Button
-                  type="text"
-                  size="small"
-                  className="jx-research-destructiveAction"
-                  disabled={store.hasActiveRun || store.hasOpenCellChangeReview || hasUnsavedCells}
-                  icon={<FontAwesomeIcon icon={faTrash} />}
-                  aria-label={t('workbench.deleteCell')}
-                />
-              </Popconfirm>
-            </Tooltip>
+                      {t('workbench.runAffected')}
+                    </Button>
+                  )}
+                  <Popconfirm
+                    title={t('workbench.deleteCellTitle', {
+                      ordinal: String(ordinal).padStart(2, '0'),
+                    })}
+                    description={
+                      downstreamCells.length > 0 ? (
+                        <div
+                          className="jx-research-deleteImpact"
+                          data-testid="research-cell-delete-impact"
+                        >
+                          <strong className="jx-research-deleteImpactTitle">
+                            {t('workbench.deleteCellImpact', { count: downstreamCells.length })}
+                          </strong>
+                          <ul className="jx-research-deleteImpactList">
+                            {downstreamCells.map((downstreamCell) => (
+                              <li key={downstreamCell.id}>
+                                {t('workbench.agentCellContext.label', {
+                                  ordinal: String(
+                                    ordinalByCellId.get(downstreamCell.id) ??
+                                      downstreamCell.position + 1,
+                                  ).padStart(2, '0'),
+                                  kind: t(`workbench.cellKind.${downstreamCell.kind}`),
+                                })}
+                              </li>
+                            ))}
+                          </ul>
+                          <span className="jx-research-deleteImpactHint">
+                            {t('workbench.deleteCellImpactHint')}
+                          </span>
+                        </div>
+                      ) : undefined
+                    }
+                    okText={
+                      downstreamCells.length > 0
+                        ? t('workbench.deleteCellConfirmImpacted')
+                        : t('workbench.deleteCellConfirm')
+                    }
+                    cancelText={t('workbench.cancel')}
+                    cancelButtonProps={{ autoFocus: true }}
+                    okButtonProps={{ danger: true }}
+                    onConfirm={() => {
+                      setMoreOpen(false);
+                      return store.deleteCell(cell.id);
+                    }}
+                  >
+                    <Button
+                      type="text"
+                      size="small"
+                      className="jx-research-destructiveAction"
+                      disabled={
+                        store.hasActiveRun || store.hasOpenCellChangeReview || hasUnsavedCells
+                      }
+                      icon={<FontAwesomeIcon icon={faTrash} />}
+                      aria-label={t('workbench.deleteAction')}
+                    >
+                      {t('workbench.deleteAction')}
+                    </Button>
+                  </Popconfirm>
+                  {hasUnsavedCells && <span>{t('workbench.saveBeforeDelete')}</span>}
+                  {cell.kind === 'python' && affectedBranchBlocked && (
+                    <span>{t('workbench.blockedAffectedRunHint')}</span>
+                  )}
+                </div>
+              }
+            >
+              <Button
+                type="text"
+                size="small"
+                data-testid="research-cell-more"
+                aria-label={t('workbench.cellActions')}
+                aria-expanded={moreOpen}
+                icon={<FontAwesomeIcon icon={faEllipsisVertical} />}
+              />
+            </Popover>
           </div>
         </header>
         {(saveStatus === 'error' || saveStatus === 'conflict') && (
@@ -1281,10 +1424,13 @@ const ResearchCell = complex.component(
               />
             </Suspense>
           )}
-          {cell.status === 'stale' && cell.outputs.length > 0 && (
+          {hasStaleOutput && (
             <div className="jx-research-staleNotice">
               <FontAwesomeIcon icon={faTriangleExclamation} />
-              <span>{t('workbench.staleNotice')}</span>
+              <div className="jx-research-staleText">
+                <strong>{t('workbench.status.stale')}</strong>
+                <span>{t('workbench.staleNotice')}</span>
+              </div>
               <Button
                 type="link"
                 disabled={store.hasOpenCellChangeReview || store.hasActiveRun}
@@ -1311,7 +1457,7 @@ const ResearchCell = complex.component(
               </div>
             </div>
           )}
-          <ResearchOutputs outputs={cell.outputs} />
+          <ResearchOutputs outputs={cell.outputs} explanation={explanation} />
         </div>
         {cell.kind === 'python' && (cell.definitions.length > 0 || cell.references.length > 0) && (
           <footer className="jx-research-cellDeps">
@@ -1410,6 +1556,14 @@ const ResearchAgentPanel = complex.component(
     const { t } = useTranslation('research');
     const messagesRef = useRef<HTMLDivElement>(null);
     const [contextDragActive, setContextDragActive] = useState(false);
+    const backButton = useRef<HTMLButtonElement>(null);
+
+    useLayoutEffect(() => {
+      if (window.matchMedia('(width < 1280px)').matches) {
+        backButton.current?.focus({ preventScroll: true });
+      }
+    }, []);
+
     useLayoutEffect(() => {
       const messages = messagesRef.current;
       if (messages) {
@@ -1428,6 +1582,7 @@ const ResearchAgentPanel = complex.component(
           <Button
             type="text"
             size="small"
+            ref={backButton}
             className="jx-research-agentClose"
             icon={<FontAwesomeIcon icon={faArrowLeft} />}
             aria-label={t('workbench.backToDocument')}

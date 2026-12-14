@@ -112,9 +112,17 @@ body
   body .jx-control-menuItem,
   body .jx-control-checkbox,
   body .jx-control-segment,
+  body .jx-control-radio,
+  body summary,
   body button[class^='jx-'] {
     min-height: var(--jx-touch);
     min-width: var(--jx-touch);
+  }
+
+  body .jx-control-radio {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   body .jx-control-option,

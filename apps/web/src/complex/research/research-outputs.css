@@ -81,13 +81,47 @@
   @apply grid min-w-0 grid-cols-1 items-start gap-4;
 }
 
+.jx-research-tableHeading,
+.jx-research-chartHeading {
+  @apply m-0 mb-2 text-base font-semibold text-ink;
+  overflow-wrap: anywhere;
+}
+
+.jx-research-tableNote {
+  @apply mt-2 text-xs text-muted;
+}
+
+.jx-research-resultDetails {
+  @apply min-w-0;
+}
+
+.jx-research-resultDetails .jx-research-textOutput {
+  @apply mt-3 border-t border-line px-0 py-3 font-sans text-sm text-secondary;
+}
+
 @container (width >= 800px) {
   .jx-research-outputPair {
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
     padding-right: 12px;
   }
 
   .jx-research-outputPair .jx-research-cellChart {
-    height: 260px;
+    height: 240px;
   }
+
+  .jx-research-outputPair > :last-child {
+    @apply border-l border-line pl-4;
+  }
+}
+
+.jx-research-resultDetails > .jx-research-cell {
+  @apply mt-3 border-t-line;
+}
+
+.jx-research-resultDetails .jx-research-markdownPreview {
+  @apply px-0;
+}
+
+.jx-research-resultDetails .jx-research-cellHead {
+  @apply px-0;
 }

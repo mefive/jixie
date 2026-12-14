@@ -3,6 +3,9 @@
 export const zhFactor = {
   send: '发送',
   overview: {
+    noPeriodDetails: '此报告未记录各期的排除原因和日期。下方仅列出各筛选步骤的汇总数据。',
+    selectAsset: '请在分析设置中至少选择一个标的。',
+
     next: '下次分析将使用 {{summary}}',
     limited: '部分时段未纳入统计',
     excluded: '共 {{considered}} 期，其中 {{skipped}} 期未纳入统计，实际统计了 {{analyzed}} 期。',
@@ -483,7 +486,8 @@ export const zhFactor = {
   decileTipSharpe: 'Sharpe {{sharpe}} · 期末净值 {{nav}}',
   icDecayTipHorizon: '前瞻期 {{days}} 个交易日',
   days: '{{days}} 日',
-  qhCorner: '前瞻期 / 分组',
+  qhCorner: '前瞻期 / 分组（bp）',
+  qhMissing: '“—”表示报告未提供该组的收益率。',
 
   // Store-side messages (surfaced via i18n.t in factor-store.ts).
   errorPrefix: '操作失败：{{message}}',

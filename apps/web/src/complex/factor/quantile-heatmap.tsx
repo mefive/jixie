@@ -1,3 +1,4 @@
+import { formatSignedNumber } from '@src/components/table-values';
 import { heatCell, returnScale } from '@src/styles/charts';
 import { useTranslation } from 'react-i18next';
 import type { QuantileHorizon, FactorWeight } from '@jixie/shared';
@@ -40,13 +41,16 @@ export function QuantileHeatmap({
               <td className="jx-qh-h">{t('days', { days: row.horizonDays })}</td>
               {row[weight].map((v, i) => (
                 <td key={i} style={heatCell(v, 0.001, returnScale)}>
-                  {v == null ? '—' : (v * 10000).toFixed(0)}
+                  {v == null ? '—' : formatSignedNumber(v * 10000, 1)}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
+      {rows.some((row) => row[weight].some((value) => value == null)) && (
+        <span>{t('qhMissing')}</span>
+      )}
     </div>
   );
 }

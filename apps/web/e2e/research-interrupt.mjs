@@ -153,6 +153,7 @@ try {
 
   const activeCell = page.locator('[data-cell-id="cell-long-running"]');
   const downstreamCell = page.locator('[data-cell-id="cell-summary"]');
+  await activeCell.getByTestId('research-cell-more').click();
   await activeCell.getByTestId('research-run-affected').click();
   await page.getByTestId('research-interrupt').waitFor();
   await activeCell.getByRole('button', { name: '停止当前运行' }).hover();

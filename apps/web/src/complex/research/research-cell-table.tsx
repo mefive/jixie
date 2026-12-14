@@ -1,3 +1,8 @@
+import {
+  columnDecimals,
+  compareTableValues,
+  formatTableNumber,
+} from '@src/components/table-values';
 import { virtualTableTheme } from '@src/styles/theme';
 import { ConfigProvider, Table, Tooltip } from 'antd';
 import type { ResearchTableOutputV1 } from '@jixie/shared';
@@ -26,7 +31,17 @@ export function ResearchCellTable({
   const bounded =
     output.truncated || output.truncatedColumns || output.truncatedCells || output.truncatedBytes;
   const virtual = shownRows > DEFAULT_PAGE_SIZE;
-  const columnWidth = compact ? 80 : 140;
+  const columnWidth = compact ? 88 : 148;
+  const first = output.columns[0];
+  const grouped =
+    compact &&
+    first &&
+    output.rows.length > 1 &&
+    output.rows.every((row) => typeof row[first] === 'string') &&
+    new Set(output.rows.map((row) => row[first])).size === shownRows;
+  const hasMissing = output.rows.some((row) =>
+    output.columns.some((column) => row[column] == null),
+  );
   const limitDescription = output.limits
     ? output.limits.bytes
       ? t('workbench.tableLimitsWithBytes', {
@@ -44,43 +59,50 @@ export function ResearchCellTable({
 
   return (
     <section className="jx-research-tableOutput" data-testid="research-table-output">
-      <div className="jx-research-outputMeta">
-        <FontAwesomeIcon icon={faTable} />
-        <span>
-          {shownRows === output.rowCount
-            ? t('workbench.tableRowsExact', { count: output.rowCount })
-            : t('workbench.tableRowsPreview', { shown: shownRows, count: output.rowCount })}
-        </span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {shownColumns === columnCount
-            ? t('workbench.tableColumnsExact', { count: columnCount })
-            : t('workbench.tableColumnsPreview', {
-                shown: shownColumns,
-                count: columnCount,
-              })}
-        </span>
-        {output.truncatedCells && (
-          <span className="jx-research-outputMetaWarning">
-            {t('workbench.tableCellsTruncated')}
+      {compact && (
+        <h3 className="jx-research-tableHeading">
+          {grouped ? t('workbench.tableCompare', { column: first }) : t('workbench.tableData')}
+        </h3>
+      )}
+      {(!compact || bounded) && (
+        <div className="jx-research-outputMeta">
+          <FontAwesomeIcon icon={faTable} />
+          <span>
+            {shownRows === output.rowCount
+              ? t('workbench.tableRowsExact', { count: output.rowCount })
+              : t('workbench.tableRowsPreview', { shown: shownRows, count: output.rowCount })}
           </span>
-        )}
-        {output.truncatedBytes && (
-          <span className="jx-research-outputMetaWarning">
-            {t('workbench.tableBytesTruncated')}
+          <span aria-hidden="true">·</span>
+          <span>
+            {shownColumns === columnCount
+              ? t('workbench.tableColumnsExact', { count: columnCount })
+              : t('workbench.tableColumnsPreview', {
+                  shown: shownColumns,
+                  count: columnCount,
+                })}
           </span>
-        )}
-        {bounded && (
-          <Tooltip title={limitDescription}>
-            <span
-              className="jx-research-outputLimit"
-              aria-label={t('workbench.tableBoundedPreview')}
-            >
-              <FontAwesomeIcon icon={faTriangleExclamation} />
+          {output.truncatedCells && (
+            <span className="jx-research-outputMetaWarning">
+              {t('workbench.tableCellsTruncated')}
             </span>
-          </Tooltip>
-        )}
-      </div>
+          )}
+          {output.truncatedBytes && (
+            <span className="jx-research-outputMetaWarning">
+              {t('workbench.tableBytesTruncated')}
+            </span>
+          )}
+          {bounded && (
+            <Tooltip title={limitDescription}>
+              <span
+                className="jx-research-outputLimit"
+                aria-label={t('workbench.tableBoundedPreview')}
+              >
+                <FontAwesomeIcon icon={faTriangleExclamation} />
+              </span>
+            </Tooltip>
+          )}
+        </div>
+      )}
       <ConfigProvider theme={virtual ? virtualTableTheme : undefined}>
         <Table
           size="small"
@@ -109,21 +131,24 @@ export function ResearchCellTable({
           columns={output.columns.map((column, index) => {
             const values = output.rows.map((row) => row[column]).filter((value) => value != null);
             const numeric = values.length > 0 && values.every((value) => typeof value === 'number');
-            const decimals = numeric && values.some((value) => !Number.isInteger(value)) ? 4 : 0;
+            const decimals = numeric ? columnDecimals(values as number[]) : undefined;
 
             return {
               title: column,
               dataIndex: column,
+              sorter: (left, right, order) =>
+                compareTableValues(left[column], right[column], order),
               key: column,
               width: columnWidth,
               fixed: index === 0 && shownColumns > 1 ? 'start' : undefined,
               align: numeric ? 'right' : 'left',
               ellipsis: { showTitle: true },
-              render: (value: unknown) => formatTableValue(value, numeric ? decimals : undefined),
+              render: (value: unknown) => formatTableValue(value, decimals),
             };
           })}
         />
       </ConfigProvider>
+      {hasMissing && <div className="jx-research-tableNote">{t('workbench.tableMissing')}</div>}
     </section>
   );
 }
@@ -135,7 +160,7 @@ export function ResearchCellTable({
  */
 function formatTableValue(value: unknown, decimals?: number): string {
   if (typeof value === 'number') {
-    return decimals == null ? String(value) : value.toFixed(decimals);
+    return decimals == null ? String(value) : formatTableNumber(value, decimals);
   }
   const text = String(value ?? '—');
   return /^\d{4}-\d{2}-\d{2}T/.test(text) ? text.slice(0, 10) : text;

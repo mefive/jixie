@@ -163,6 +163,9 @@ export const enStrategy: typeof zhStrategy = {
 
   // Performance charts
   navEquity: 'Equity',
+  benchmarkFailed: 'Could not load data for {{names}}.',
+  benchmarkRetry: 'Retry',
+  tdMissingSlippage: 'Total slippage is unavailable. Missing data for {{count}} fills.',
   benchmarkMissing: '{{name}} has no data for {{ranges}}.',
   navStrategy: 'Strategy equity',
   chartEquity: 'Equity',
@@ -248,7 +251,9 @@ export const enStrategy: typeof zhStrategy = {
   },
 
   // Monthly returns table
-  monthlyTitle: 'Monthly returns',
+  monthlyTitle: 'Monthly returns (%)',
+  monthlyMissing:
+    'A dash means the report has no return for that month. Yearly returns use only the months shown.',
   monthLabel: '{{month}}',
   yearTotal: 'Year',
 
@@ -271,8 +276,8 @@ export const enStrategy: typeof zhStrategy = {
   tdColDate: 'Date',
   tdColSide: 'Side',
   tdColQuantity: 'Qty / contracts',
-  tdColPrice: 'Price',
-  tdColAmount: 'Amount',
+  tdColPrice: 'Price (CNY)',
+  tdColAmount: 'Amount (CNY)',
   tdColFee: 'Fee (CNY)',
   tdColSlippage: 'Slippage (CNY)',
   tdActualContract: 'Actual {{code}}',

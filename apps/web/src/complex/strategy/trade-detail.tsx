@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Select } from 'antd';
+import { Button, Select, Table } from 'antd';
+import { compareTableValues } from '@src/components/table-values';
 import type { TradeRecord } from '@jixie/shared';
 import { fetchInstrumentNames } from '@src/api/market';
 import './trade-detail.css';
@@ -60,13 +61,17 @@ export default function TradeDetail({ tradeLog }: { tradeLog: TradeRecord[] }) {
     [tradeLog, instrument, side, assetType],
   );
 
+  const missingSlippage = filteredTrades.filter((trade) => trade.slippageCost == null).length;
   const metrics = useMemo(() => {
     const instrumentCount = new Set(filteredTrades.map((trade) => trade.code)).size;
     const buyCount = filteredTrades.filter((trade) => trade.side === 'buy').length;
     const sellCount = filteredTrades.length - buyCount;
     const turnover = filteredTrades.reduce((sum, trade) => sum + trade.amount, 0);
     const fees = filteredTrades.reduce((sum, trade) => sum + trade.fee, 0);
-    const slippage = filteredTrades.reduce((sum, trade) => sum + (trade.slippageCost ?? 0), 0);
+    const slippage =
+      missingSlippage || !filteredTrades.length
+        ? null
+        : filteredTrades.reduce((sum, trade) => sum + trade.slippageCost, 0);
 
     return [
       { label: t('tdMetricInstruments'), value: instrumentCount.toLocaleString() },
@@ -74,15 +79,15 @@ export default function TradeDetail({ tradeLog }: { tradeLog: TradeRecord[] }) {
         label: t('tdMetricBuySell'),
         value: t('tdMetricBuySellValue', { buy: buyCount, sell: sellCount }),
       },
-      { label: t('tdMetricTurnover'), value: formatCompactMoney(turnover, t('unitWan')) },
-      { label: t('tdMetricFees'), value: formatYuan(fees, 0) },
-      { label: t('tdMetricSlippage'), value: formatYuan(slippage, 0) },
+      { label: t('tdMetricTurnover'), value: formatYuan(turnover) },
+      { label: t('tdMetricFees'), value: formatYuan(fees) },
+      { label: t('tdMetricSlippage'), value: slippage == null ? '—' : formatYuan(slippage) },
       {
         label: t('tdMetricAverage'),
-        value: formatMoney(turnover / Math.max(filteredTrades.length, 1), t('unitWan')),
+        value: filteredTrades.length ? formatYuan(turnover / filteredTrades.length) : '—',
       },
     ];
-  }, [filteredTrades, t]);
+  }, [filteredTrades, missingSlippage, t]);
 
   const filtersActive = instrument != null || side != null || assetType != null;
 
@@ -97,6 +102,11 @@ export default function TradeDetail({ tradeLog }: { tradeLog: TradeRecord[] }) {
         ))}
       </div>
 
+      {missingSlippage > 0 && (
+        <span className="jx-td-sectionMeta">
+          {t('tdMissingSlippage', { count: missingSlippage })}
+        </span>
+      )}
       <section className="jx-td-ledger">
         <div className="jx-td-toolbar">
           <div className="jx-td-ledgerTitle">
@@ -160,44 +170,95 @@ export default function TradeDetail({ tradeLog }: { tradeLog: TradeRecord[] }) {
           </div>
         </div>
 
-        <div className="jx-td-list">
-          <div className="jx-td-head">
-            <span>{t('tdColInstrument')}</span>
-            <span>{t('tdColDate')}</span>
-            <span>{t('tdColSide')}</span>
-            <span className="jx-td-num">{t('tdColQuantity')}</span>
-            <span className="jx-td-num">{t('tdColPrice')}</span>
-            <span className="jx-td-num">{t('tdColAmount')}</span>
-            <span className="jx-td-num">{t('tdColFee')}</span>
-            <span className="jx-td-num">{t('tdColSlippage')}</span>
-          </div>
-          {filteredTrades.map((trade, index) => {
-            const type = normalizedAssetType(trade);
-            const quantity = trade.realShares ?? trade.shares;
-
-            return (
-              <div className="jx-td-row" key={`${trade.date}-${trade.code}-${index}`}>
+        <Table<TradeRecord>
+          className="jx-td-list"
+          rowClassName="jx-td-row"
+          size="small"
+          rowKey={(_trade, index) => String(index)}
+          dataSource={filteredTrades}
+          scroll={{ x: 1080, y: 420 }}
+          pagination={
+            filteredTrades.length > 50 ? { defaultPageSize: 50, hideOnSinglePage: true } : false
+          }
+          locale={{ emptyText: t('tdNoMatchingTrades') }}
+          columns={[
+            {
+              title: t('tdColInstrument'),
+              key: 'instrument',
+              width: 156,
+              fixed: 'start',
+              sorter: (left, right) =>
+                compareTableValues(names[left.code] ?? left.code, names[right.code] ?? right.code),
+              render: (_, trade) => (
                 <span className="jx-td-inst">
-                  <span className="jx-td-instName">{names[trade.code] ?? trade.code}</span>
+                  <span className="jx-td-instName" title={names[trade.code]}>
+                    {names[trade.code] ?? trade.code}
+                  </span>
                   <span className="jx-td-instMeta">
-                    <span className="jx-td-instCode">{trade.code}</span>
-                    <span className="jx-td-instType">{t(assetTypeKey(type))}</span>
+                    {names[trade.code] && <span className="jx-td-instCode">{trade.code}</span>}
+                    <span className="jx-td-instType">
+                      {t(assetTypeKey(normalizedAssetType(trade)))}
+                    </span>
                   </span>
                 </span>
-                <span>{formatDate(trade.date)}</span>
-                <span>{trade.side === 'buy' ? t('sideBuy') : t('sideSell')}</span>
-                <span className="jx-td-num">{Math.round(quantity).toLocaleString()}</span>
-                <span className="jx-td-num">{(trade.realPrice ?? trade.price).toFixed(2)}</span>
-                <span className="jx-td-num">{formatMoney(trade.amount, t('unitWan'))}</span>
-                <span className="jx-td-num">{trade.fee.toFixed(2)}</span>
-                <span className="jx-td-num">
-                  {trade.slippageCost == null ? '—' : trade.slippageCost.toFixed(2)}
-                </span>
-              </div>
-            );
-          })}
-          {!filteredTrades.length && <div className="jx-td-empty">{t('tdNoMatchingTrades')}</div>}
-        </div>
+              ),
+            },
+            {
+              title: t('tdColDate'),
+              dataIndex: 'date',
+              width: 124,
+              sorter: (left, right) => left.date.localeCompare(right.date),
+              render: formatDate,
+            },
+            {
+              title: t('tdColSide'),
+              dataIndex: 'side',
+              width: 86,
+              sorter: (left, right) => left.side.localeCompare(right.side),
+              render: (side) => t(side === 'buy' ? 'sideBuy' : 'sideSell'),
+            },
+            ...[
+              {
+                key: 'quantity',
+                title: t('tdColQuantity'),
+                value: (trade: TradeRecord) => trade.realShares ?? trade.shares,
+              },
+              {
+                key: 'price',
+                title: t('tdColPrice'),
+                value: (trade: TradeRecord) => trade.realPrice ?? trade.price,
+              },
+              {
+                key: 'amount',
+                title: t('tdColAmount'),
+                value: (trade: TradeRecord) => trade.amount,
+              },
+              { key: 'fee', title: t('tdColFee'), value: (trade: TradeRecord) => trade.fee },
+              {
+                key: 'slippage',
+                title: t('tdColSlippage'),
+                value: (trade: TradeRecord) => trade.slippageCost,
+              },
+            ].map(({ key, title, value }) => ({
+              key,
+              title,
+              align: 'right' as const,
+              width: key === 'amount' ? 170 : 136,
+              sorter: (left: TradeRecord, right: TradeRecord, order?: string) =>
+                compareTableValues(value(left), value(right), order),
+              render: (_: unknown, trade: TradeRecord) => {
+                const number = value(trade);
+                if (number == null) {
+                  return '—';
+                }
+
+                return key === 'quantity'
+                  ? Math.round(number).toLocaleString()
+                  : formatAmount(number);
+              },
+            })),
+          ]}
+        />
       </section>
     </div>
   );
@@ -225,25 +286,10 @@ function formatDate(date: string): string {
   return `${date.slice(0, 4)}-${date.slice(4, 6)}-${date.slice(6, 8)}`;
 }
 
-function formatMoney(value: number, unit: string): string {
-  return `${(value / 10000).toLocaleString(undefined, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  })}${unit}`;
+function formatAmount(value: number) {
+  return value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
-function formatCompactMoney(value: number, unit: string): string {
-  const tenThousands = value / 10000;
-  const digits = tenThousands >= 100 ? 0 : 1;
-  return `${tenThousands.toLocaleString(undefined, {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })}${unit}`;
-}
-
-function formatYuan(value: number, digits = 2): string {
-  return `¥${value.toLocaleString(undefined, {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-  })}`;
+function formatYuan(value: number) {
+  return '¥' + formatAmount(value);
 }

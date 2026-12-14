@@ -182,6 +182,7 @@ try {
     .getByText('999', { exact: true })
     .waitFor();
 
+  await firstCell.getByTestId('research-cell-more').click();
   await firstCell.getByTestId('research-run-affected').click();
   await firstCell.getByText('已完成', { exact: true }).waitFor({ timeout: 10_000 });
   await page
@@ -201,6 +202,7 @@ try {
     throw new Error(`expected one affected run request, received ${affectedRunCalls}`);
   }
 
+  await firstCell.getByTestId('research-cell-more').click();
   await firstCell.getByTestId('research-run-affected').hover();
   await page.getByText('运行此单元及受影响的后续单元', { exact: true }).waitFor();
   await page.screenshot({ path: `${SHOTS}research-affected-run.png` });

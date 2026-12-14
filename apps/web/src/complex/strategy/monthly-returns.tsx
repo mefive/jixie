@@ -1,3 +1,4 @@
+import { formatSignedNumber } from '@src/components/table-values';
 import { heatCell, returnScale } from '@src/styles/charts';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
@@ -69,6 +70,9 @@ export function MonthlyReturns({ monthly }: { monthly: { month: string; ret: num
           </tbody>
         </table>
       </div>
+      {years.some((year) => byYear.get(year).size < 12) && (
+        <span className="jx-mret-note">{t('monthlyMissing')}</span>
+      )}
     </div>
   );
 }
@@ -78,5 +82,5 @@ export function MonthlyReturns({ monthly }: { monthly: { month: string; ret: num
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
 function fmt(r: number): string {
-  return `${r > 0 ? '+' : ''}${(r * 100).toFixed(1)}`;
+  return formatSignedNumber(r * 100, 2);
 }

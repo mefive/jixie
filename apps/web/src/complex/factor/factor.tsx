@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@src/styles/use-media-query';
 import { ReportReference } from './report-reference';
 import { factorSummary } from './report-summary';
 import { Workbench, ReportHeader } from '@src/components/workbench';
@@ -954,14 +955,27 @@ const ResultColumn = complex.component(({ controls }: { controls: ReactNode }) =
   }
   return (
     <div className="jx-factor-resultCol">
-      <div className="jx-factor-result" key={store.selectedReportId || store.selectedKey}>
-        <ParamsBar controls={controls} />
-        <ReportOutdatedWarning />
-        <FactorResult />
-      </div>
+      <ReportView key={store.selectedReportId || store.selectedKey} controls={controls} />
     </div>
   );
 }, 'ResultColumn');
+
+interface WeightSelection {
+  weight: FactorWeight;
+  setWeight: (weight: FactorWeight) => void;
+}
+
+function ReportView({ controls }: { controls: ReactNode }) {
+  const [weight, setWeight] = useState<FactorWeight>('equal');
+
+  return (
+    <div className="jx-factor-result">
+      <ParamsBar controls={controls} weight={weight} />
+      <ReportOutdatedWarning />
+      <FactorResult weight={weight} setWeight={setWeight} />
+    </div>
+  );
+}
 
 /**
  * 提示当前草稿与冻结报告不匹配，避免误读旧结果。
@@ -991,112 +1005,126 @@ const ReportOutdatedWarning = complex.component(() => {
  *
  * Present the analysis method and headline parameters with editing access.
  */
-const ParamsBar = complex.component(({ controls }: { controls: ReactNode }) => {
-  const [open, setOpen] = useState(false);
-  const [logsOpen, setLogsOpen] = useState(false);
-  const store = complex.useStore();
-  const { t } = useTranslation('factor');
-  const detail = store.reportDetail;
-  const running = store.jobRunning || detail?.status === 'running';
-  const title = store.selected ? factorDisplayName(store.selected) : store.selectedKey;
-  const date = store.report?.methodology?.dataCutoff;
-  const unavailable = store.report?.methodology?.unavailableHistoricalFilters ?? [];
-  const frequency = store.freq === 'month' ? t('unitMonth') : t('unitWeek');
-  const neutral = {
-    none: t('neutralNone'),
-    size: t('neutralSize'),
-  }[store.neutral];
-  const universe = t(`evaluationUniverse.${store.evaluationUniverse}`);
-  const ranking = t(`evaluationRanking.${store.evaluationScope.rankingScope}`);
-  const summary = store.isPanel
-    ? t('panel.paramsSummary', {
-        assets: store.panelAssets.length,
-        horizon: store.timeSeriesHorizon,
-        start: dayjs(store.start, 'YYYYMMDD').format('YYYY-MM-DD'),
-        end: dayjs(store.end, 'YYYYMMDD').format('YYYY-MM-DD'),
-      })
-    : store.isTimeSeries
-      ? t('timeSeries.paramsSummary', {
-          assets: store.timeSeriesAssets.length,
+const ParamsBar = complex.component(
+  ({ controls, weight }: { controls: ReactNode; weight: FactorWeight }) => {
+    const [open, setOpen] = useState(false);
+    const [logsOpen, setLogsOpen] = useState(false);
+    const store = complex.useStore();
+    const { t } = useTranslation('factor');
+    const detail = store.reportDetail;
+    const running = store.jobRunning || detail?.status === 'running';
+    const title = store.selected ? factorDisplayName(store.selected) : store.selectedKey;
+    const date = store.report?.methodology?.dataCutoff;
+    const unavailable = store.report?.methodology?.unavailableHistoricalFilters ?? [];
+    const frequency = store.freq === 'month' ? t('unitMonth') : t('unitWeek');
+    const neutral = {
+      none: t('neutralNone'),
+      size: t('neutralSize'),
+    }[store.neutral];
+    const universe = t(`evaluationUniverse.${store.evaluationUniverse}`);
+    const ranking = t(`evaluationRanking.${store.evaluationScope.rankingScope}`);
+    const summary = store.isPanel
+      ? t('panel.paramsSummary', {
+          assets: store.panelAssets.length,
           horizon: store.timeSeriesHorizon,
           start: dayjs(store.start, 'YYYYMMDD').format('YYYY-MM-DD'),
           end: dayjs(store.end, 'YYYYMMDD').format('YYYY-MM-DD'),
         })
-      : t('paramsSummary', {
-          frequency,
-          start: dayjs(store.start, 'YYYYMMDD').format('YYYY-MM-DD'),
-          end: dayjs(store.end, 'YYYYMMDD').format('YYYY-MM-DD'),
-          neutral,
-          universe,
-          ranking,
-        });
+      : store.isTimeSeries
+        ? t('timeSeries.paramsSummary', {
+            assets: store.timeSeriesAssets.length,
+            horizon: store.timeSeriesHorizon,
+            start: dayjs(store.start, 'YYYYMMDD').format('YYYY-MM-DD'),
+            end: dayjs(store.end, 'YYYYMMDD').format('YYYY-MM-DD'),
+          })
+        : t('paramsSummary', {
+            frequency,
+            start: dayjs(store.start, 'YYYYMMDD').format('YYYY-MM-DD'),
+            end: dayjs(store.end, 'YYYYMMDD').format('YYYY-MM-DD'),
+            neutral,
+            universe,
+            ranking,
+          });
 
-  const status = running ? t('running') : detail && t(`status.${detail.status}`);
-  const settings = () => setOpen(true);
+    const weighting =
+      store.report &&
+      t(factorSummary(store.report, weight).weighted ? 'weightMktcap' : 'weightEqual');
+    const status = running ? t('running') : detail && t(`status.${detail.status}`);
+    const settings = () => setOpen(true);
 
-  return (
-    <>
-      <ReportHeader
-        title={title}
-        status={
-          <>
-            {!running && detail?.status === 'done' && <FontAwesomeIcon icon={faCheck} />} {status}
-          </>
-        }
-        summary={detail ? reportParamsLabel(detail, t) : summary}
-        onSettings={settings}
-        extra={date && <span>{t('dataCutoff', { date: formatTradeDate(date) })}</span>}
-        actions={
-          <>
-            {controls}
-            <ReportHistory />
-            <Button data-testid="factor-settings" onClick={settings}>
-              {t('paramsSettings')}
-            </Button>
-            <ResearchRunButton className="jx-factor-runButton" disabled={running}>
-              {running ? t('running') : t(detail ? 'rerunShort' : 'run')}
-            </ResearchRunButton>
-          </>
-        }
-      />
-      {store.paramsModified && (
-        <button type="button" className="jx-factor-draftSummary" onClick={settings}>
-          {t('overview.next', { summary })}
-        </button>
-      )}
-      {unavailable.length > 0 && (
-        <div className="jx-factor-limitation" role="note">
-          {t('historicalFiltersUnavailable', {
-            filters: unavailable.map((key) => t(`unavailableFilter.${key}`)).join(' / '),
-          })}
-        </div>
-      )}
-      <Drawer
-        title={t('paramsSettings')}
-        open={open}
-        size={460}
-        onClose={() => setOpen(false)}
-        footer={
-          <div className="jx-factor-paramPopoverActions">
-            <ResearchRunButton disabled={running} onStart={() => setOpen(false)}>
-              {running ? t('running') : t(detail ? 'rerunShort' : 'run')}
-            </ResearchRunButton>
+    return (
+      <>
+        <ReportHeader
+          title={title}
+          status={
+            <>
+              {!running && detail?.status === 'done' && <FontAwesomeIcon icon={faCheck} />} {status}
+            </>
+          }
+          summary={detail ? reportParamsLabel(detail, t) : summary}
+          onSettings={settings}
+          extra={
+            <>
+              {weighting && <span>{weighting}</span>}
+              {date && <span>{t('dataCutoff', { date: formatTradeDate(date) })}</span>}
+            </>
+          }
+          actions={
+            <>
+              {controls}
+              <ReportHistory />
+              <Button data-testid="factor-settings" onClick={settings}>
+                {t('paramsSettings')}
+              </Button>
+              <ResearchRunButton className="jx-factor-runButton" disabled={running}>
+                {running ? t('running') : t(detail ? 'rerunShort' : 'run')}
+              </ResearchRunButton>
+            </>
+          }
+        />
+        {store.isTimeSeries && !store.timeSeriesAssets.length && (
+          <p role="status">{t('overview.selectAsset')}</p>
+        )}
+        {store.paramsModified && (
+          <button type="button" className="jx-factor-draftSummary" onClick={settings}>
+            {t('overview.next', { summary })}
+          </button>
+        )}
+        {unavailable.length > 0 && (
+          <div className="jx-factor-limitation" role="note">
+            {t('historicalFiltersUnavailable', {
+              filters: unavailable.map((key) => t(`unavailableFilter.${key}`)).join(' / '),
+            })}
           </div>
-        }
-      >
-        <ParamsPopover />
-      </Drawer>
-      {(!store.report || running) && (
-        <button className="jx-workbench-link" type="button" onClick={() => setLogsOpen(true)}>
-          {t('log')}
-        </button>
-      )}
-      <Drawer title={t('log')} size={460} open={logsOpen} onClose={() => setLogsOpen(false)}>
-        <LogView lines={store.logs} emptyText={t('logEmpty')} />
-      </Drawer>
-    </>
-  );
-}, 'ParamsBar');
+        )}
+        <Drawer
+          title={t('paramsSettings')}
+          open={open}
+          size={460}
+          onClose={() => setOpen(false)}
+          footer={
+            <div className="jx-factor-paramPopoverActions">
+              <ResearchRunButton disabled={running} onStart={() => setOpen(false)}>
+                {running ? t('running') : t(detail ? 'rerunShort' : 'run')}
+              </ResearchRunButton>
+            </div>
+          }
+        >
+          <ParamsPopover />
+        </Drawer>
+        {(!store.report || running) && (
+          <button className="jx-workbench-link" type="button" onClick={() => setLogsOpen(true)}>
+            {t('log')}
+          </button>
+        )}
+        <Drawer title={t('log')} size={460} open={logsOpen} onClose={() => setLogsOpen(false)}>
+          <LogView lines={store.logs} emptyText={t('logEmpty')} />
+        </Drawer>
+      </>
+    );
+  },
+  'ParamsBar',
+);
 
 /**
  * 编辑横截面研究的频率、范围、处理和交易成本设置。
@@ -1104,6 +1132,7 @@ const ParamsBar = complex.component(({ controls }: { controls: ReactNode }) => {
  * Edit cross-sectional frequency, dates, preprocessing and cost settings.
  */
 const ParamsPopover = complex.component(() => {
+  const mobile = useMediaQuery('(width < 600px)');
   const store = complex.useStore();
   const { t } = useTranslation('factor');
   if (store.isPanel) {
@@ -1187,6 +1216,7 @@ const ParamsPopover = complex.component(() => {
           <label>
             <span>{t('minimumListingDays')}</span>
             <InputNumber
+              controls={!mobile}
               min={0}
               max={3650}
               value={store.methodology.universe.minimumListingDays}
@@ -1196,6 +1226,7 @@ const ParamsPopover = complex.component(() => {
           <label>
             <span>{t('liquidityDropPercent')}</span>
             <InputNumber
+              controls={!mobile}
               min={0}
               max={90}
               suffix="%"
@@ -1208,6 +1239,7 @@ const ParamsPopover = complex.component(() => {
           <label>
             <span>{t('minimumCandidates')}</span>
             <InputNumber
+              controls={!mobile}
               min={20}
               max={5000}
               value={store.methodology.universe.minimumCandidates}
@@ -1217,6 +1249,7 @@ const ParamsPopover = complex.component(() => {
           <label>
             <span>{t('minimumWindowCoverage')}</span>
             <InputNumber
+              controls={!mobile}
               min={10}
               max={100}
               suffix="%"
@@ -1274,6 +1307,7 @@ const ParamsPopover = complex.component(() => {
             <label key={key}>
               <span>{t(label)}</span>
               <InputNumber
+                controls={!mobile}
                 min={0}
                 max={500}
                 suffix="bp"
@@ -1569,7 +1603,7 @@ const ReportHistory = complex.component(() => {
  *
  * Select the kind-specific report body with provenance and freshness indicators.
  */
-const FactorResult = complex.component(() => {
+const FactorResult = complex.component(({ weight, setWeight }: WeightSelection) => {
   const store = complex.useStore();
   const { t } = useTranslation('factor');
   const loader = store.reportLoader;
@@ -1612,7 +1646,7 @@ const FactorResult = complex.component(() => {
         ) : store.reportDetail?.analysisKind === 'time_series' ? (
           <TimeSeriesReportBody />
         ) : (
-          <ReportBody />
+          <ReportBody weight={weight} setWeight={setWeight} />
         )
       }
     </LoadingArea>
@@ -1881,10 +1915,9 @@ const PanelReportBody = complex.component(() => {
  *
  * Present cross-sectional Rank IC, grouped returns, costs and robust inference.
  */
-const ReportBody = complex.component(() => {
+const ReportBody = complex.component(({ weight, setWeight }: WeightSelection) => {
   const store = complex.useStore();
   const { t } = useTranslation('factor');
-  const [weight, setWeight] = useState<FactorWeight>('equal'); // quantile-return weighting: equal / market-cap (view toggle)
   const [drawer, setDrawer] = useState<'method' | 'robust' | 'logs' | null>(null);
   const r = store.report;
 
@@ -2252,6 +2285,9 @@ const MethodologyCard = complex.component(() => {
           })}
         </span>
       </div>
+      {methodology.periodsConsidered > methodology.periodsAnalyzed && (
+        <p>{t('overview.noPeriodDetails')}</p>
+      )}
       <div className="jx-factor-methodologyStages">
         {methodology.stages.map((stage) => (
           <span key={stage.key}>

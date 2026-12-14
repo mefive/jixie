@@ -161,6 +161,12 @@
   width: 100%;
 }
 
+.jx-strategy-runHint {
+  @apply text-xs text-muted;
+  flex-basis: 100%;
+  text-align: end;
+}
+
 .jx-strategy-drawerActions {
   @apply flex flex-wrap items-center justify-end gap-3 text-sm text-muted;
 }
@@ -309,7 +315,7 @@
 
 .jx-strategy-tradesTab {
   @apply flex min-h-0 flex-col;
-  height: max(480px, 65vh);
+  min-height: max(480px, 65vh);
 }
 
 .jx-strategy-metrics {

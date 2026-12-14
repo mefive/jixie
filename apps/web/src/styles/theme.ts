@@ -174,7 +174,9 @@ export const componentStyles = {
   tabs: { classNames: { item: 'jx-control-tab' } },
   menu: { classNames: { item: 'jx-control-menuItem' } },
   checkbox: { classNames: { root: 'jx-control-checkbox' } },
+  radio: { classNames: { root: 'jx-control-radio' } },
   inputNumber: control,
+
   select: { classNames: { ...control.classNames, popup: { listItem: 'jx-control-option' } } },
   datePicker: control,
   segmented: { classNames: { item: 'jx-control-segment' } },

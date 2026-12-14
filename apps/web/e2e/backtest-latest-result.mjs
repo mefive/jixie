@@ -47,7 +47,7 @@ try {
     waitUntil: 'domcontentloaded',
   });
   await page.getByTestId('backtest-report-open-research').waitFor({ timeout: 30_000 });
-  await page.getByText('26.00%', { exact: true }).first().waitFor();
+  await page.getByText('+26.00%', { exact: true }).first().waitFor();
   assert.equal(await page.getByTestId('backtest-report-history').count(), 0);
   assert.equal(await page.getByTestId('backtest-report-compare-toggle').count(), 0);
   const retained = await context.request.get(
@@ -62,6 +62,19 @@ try {
   await page
     .locator('.jx-strategy-resultTabs')
     .screenshot({ path: `${SHOTS}backtest-latest-result-zh.png` });
+
+  await page.setViewportSize({ width: 1024, height: 900 });
+  const codeToggle = page.getByTestId('workbench-toggle-code');
+  await codeToggle.click();
+  const assistant = page.getByTestId('workbench-assistant');
+  await assistant.click();
+  await page.locator('.jx-workbench-mask').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.jx-workbench-mask').waitFor({ state: 'detached' });
+  assert.equal(await codeToggle.getAttribute('aria-expanded'), 'true');
+  await page.locator('[data-testid="workbench-assistant"]:focus').waitFor({ timeout: 3000 });
+  await codeToggle.click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
 
   const popupPromise = page.waitForEvent('popup');
   await page.getByTestId('backtest-report-open-research').click();
@@ -112,7 +125,7 @@ try {
   );
   await page.locator('.jx-strategy-placeholder--error').waitFor();
   assert.equal(await page.getByTestId('backtest-report-open-research').count(), 0);
-  assert.equal(await page.getByText('26.00%', { exact: true }).count(), 0);
+  assert.equal(await page.getByText(/^\+?26\.00%$/).count(), 0);
   const unexpected = failures.filter((failure) => !failure.includes(historicalReportId));
   assert.deepEqual(unexpected, []);
   console.log(

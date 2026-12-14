@@ -12,7 +12,7 @@ Changing code, dates, capital, or costs does not recalculate the result automati
 4. Select **Run backtest**.
 5. Wait until the results area and logs show that this run has completed.
 
-When **Run backtest** becomes available again, the current settings differ from the last completed run. The metrics still belong to the previous run until the new run finishes.
+After an edit, the metrics still describe the previous run. Run the backtest again to assess the changes. If a run fails or is interrupted, select **Run backtest** to retry with the same settings.
 
 ## Leave after editing
 

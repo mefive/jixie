@@ -18,6 +18,7 @@ interface Props {
   nav: { date: string; value: number }[];
   benchmarks: BenchmarkSeries;
   benchmarksLoading: boolean;
+  onRetry: () => void;
 }
 
 type ChartView = 'equity' | 'drawdown';
@@ -29,10 +30,13 @@ type ChartView = 'equity' | 'drawdown';
  *
  * Render NAV or drawdown views with benchmark support.
  */
-export default function NavChart({ nav, benchmarks, benchmarksLoading }: Props) {
+export default function NavChart({ nav, benchmarks, benchmarksLoading, onRetry }: Props) {
   const { t } = useTranslation('strategy');
   const [view, setView] = useState<ChartView>('equity');
   const [selectedBenchmarks, setSelectedBenchmarks] = useState<BenchmarkCode[]>(['H00300.CSI']);
+  const failed = BENCHMARKS.filter(
+    ({ code }) => selectedBenchmarks.includes(code) && benchmarks[code] === null,
+  );
   const drawdown = useMemo(() => drawdownSeries(nav), [nav]);
   const markers = useMemo(() => drawdownMarkers(drawdown, t), [drawdown, t]);
   const { option, gaps } = useMemo(
@@ -105,6 +109,14 @@ export default function NavChart({ nav, benchmarks, benchmarksLoading }: Props) 
         ) : null}
       </div>
       <EChart option={option} className="jx-strategy-chart" />
+      {view === 'equity' && failed.length > 0 && (
+        <div className="jx-strategy-benchmarkGap" role="status">
+          {t('benchmarkFailed', { names: failed.map(({ nameKey }) => t(nameKey)).join(' / ') })}
+          <Button size="small" type="link" loading={benchmarksLoading} onClick={onRetry}>
+            {t('benchmarkRetry')}
+          </Button>
+        </div>
+      )}
       {!benchmarksLoading &&
         gaps.map(({ name, ranges }) => (
           <span className="jx-strategy-benchmarkGap" key={name}>
@@ -130,7 +142,12 @@ function equityOption(
 
   const benchmarkLines = BENCHMARKS.filter(({ code }) => selectedBenchmarks.includes(code))
     .map(({ code, nameKey, lineStyle }) => {
-      const data = rebaseBenchmark(nav, benchmarks[code] ?? []);
+      const points = benchmarks[code];
+      if (!points) {
+        return null;
+      }
+
+      const data = rebaseBenchmark(nav, points);
       const ranges = missingRanges(nav, data);
       if (ranges) {
         gaps.push({ name: t(nameKey), ranges });

@@ -46,14 +46,6 @@
   padding: 8px 8px 16px;
 }
 
-.jx-research-sidebarLabel {
-  @apply font-medium text-muted;
-  margin: 0;
-  padding: 0 6px 8px;
-  @apply text-xs;
-  letter-spacing: 0.02em;
-}
-
 .jx-research-sidebarEmpty {
   @apply text-muted;
   margin: 0;
@@ -68,8 +60,8 @@
 
 .jx-research-historyItem {
   @apply flex cursor-pointer items-center gap-2 border border-transparent text-ink hover:bg-hover;
-  min-height: 52px;
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 6px 12px;
   border-radius: var(--radius-md);
 }
 
@@ -694,7 +686,7 @@
   }
 }
 
-.jx-research-cell:focus-within {
+.jx-research-cell:focus-within:not(:has(.jx-research-cell:focus-within)) {
   border-color: var(--color-control);
 }
 
@@ -731,7 +723,7 @@
   @apply mt-3;
 }
 
-.jx-research-cell--python .jx-research-cellHead {
+.jx-research-cell--python > .jx-research-cellHead {
   @apply bg-bg;
 }
 
@@ -740,11 +732,11 @@
   max-width: 840px;
 }
 
-.jx-research-cell--referenced .jx-research-cellHead {
+.jx-research-cell--referenced > .jx-research-cellHead {
   @apply bg-hover;
 }
 
-.jx-research-cell:focus-within .jx-research-cellHead {
+.jx-research-cell:focus-within > .jx-research-cellHead {
   @apply border-b border-line bg-card;
 }
 
@@ -756,11 +748,56 @@
   @apply mx-3 my-2 rounded-md bg-error-bg px-4 py-2 text-sm text-error;
 }
 
-.jx-research-staleNotice span {
+.jx-research-staleText {
+  @apply flex flex-col gap-1;
   flex: 1 1 170px;
 }
 
-@media (hover: hover) {
+.jx-research-staleText span {
+  @apply text-secondary;
+}
+
+.jx-research-moreOptions {
+  @apply flex flex-col items-start gap-1 text-xs text-muted;
+  max-width: min(300px, 72vw);
+}
+
+.jx-research-moreOptions .jx-control-button {
+  @apply h-auto w-full justify-start whitespace-normal py-1 text-left;
+}
+
+.jx-research-startBox:has(textarea:focus-visible),
+.jx-research-agentComposer:has(textarea:focus-visible) {
+  outline: var(--jx-focus) solid var(--color-ink);
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+body .jx-research .jx-research-startBox textarea:focus-visible,
+body .jx-research .jx-research-agentComposer textarea:focus-visible {
+  outline: none;
+}
+
+@media (width < 600px) {
+  .jx-research-agentContextChip > .jx-control-button:not(.jx-research-agentContextLink),
+  .jx-research-cellSaveRetry.jx-control-button,
+  .jx-research-historyText {
+    min-width: var(--jx-touch);
+    min-height: var(--jx-touch);
+  }
+
+  .jx-research-historyItem {
+    padding-block: 0;
+  }
+
+  .jx-research-cellDragHandle {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (width >= 600px) {
+  .jx-research-historyItem:not(:hover):not(:focus-within) .jx-research-historyMenu,
+  .jx-research-cell:not(:hover):not(:focus-within) .jx-research-cellDragHandle,
   .jx-research-cell--prose:not(.jx-research-cell--referenced):not(:hover):not(:focus-within)
     .jx-research-cellActions {
     opacity: 0;

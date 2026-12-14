@@ -36,36 +36,39 @@ export function chartOption(
     return heatmapOption(chart);
   }
 
+  const showSlider = chart.rows.length > 180;
   const scatter = chart.kind === 'scatter';
   const bars = chart.kind === 'bar' || chart.kind === 'histogram' || chart.kind === 'stackedBar';
 
   return {
     animationDuration: 280,
-    grid: { left: 58, right: 22, top: chart.title ? 52 : 30, bottom: 52 },
-    title: chartTitle(chart),
+    grid: { left: 58, right: 22, top: 36, bottom: showSlider ? 52 : 30 },
     tooltip: { trigger: scatter ? 'item' : 'axis' },
     legend:
       chart.series.length > 1
         ? {
             type: 'scroll',
-            top: chart.title ? 30 : 8,
+            top: 6,
             right: 12,
-            textStyle: { color: colors.muted, fontSize: 12 },
+            textStyle: { color: colors.secondary, fontSize: 13 },
           }
         : undefined,
     xAxis: {
       type: scatter ? 'value' : 'category',
       ...(scatter ? {} : { data: chart.rows.map((row) => formatDate(row[chart.x])) }),
-      axisLabel: { color: colors.muted, hideOverlap: true },
+      axisLabel: { color: colors.secondary, hideOverlap: true },
       axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'value',
       scale: !bars,
-      axisLabel: { color: colors.muted },
+      axisLabel: { color: colors.secondary },
       splitLine: { lineStyle: { color: colors.line } },
     },
-    dataZoom: [{ type: 'inside' }, { type: 'slider', height: 16, bottom: 8 }],
+    dataZoom: [
+      { type: 'inside' },
+      ...(showSlider ? [{ type: 'slider', height: 16, bottom: 8 }] : []),
+    ],
     series: chart.series.map((series) => ({
       name: series.label ?? series.column,
       type: series.type ?? (bars ? 'bar' : scatter ? 'scatter' : 'line'),
@@ -110,19 +113,18 @@ function boxplotOption(chart: ResearchChartOutputV1): ECOption {
   });
   return {
     animationDuration: 280,
-    grid: { left: 58, right: 22, top: chart.title ? 52 : 30, bottom: 58 },
-    title: chartTitle(chart),
+    grid: { left: 58, right: 22, top: 30, bottom: 58 },
     tooltip: { trigger: 'item' },
     xAxis: {
       type: 'category',
       data: points.map((point) => point.category),
-      axisLabel: { color: colors.muted, hideOverlap: true },
+      axisLabel: { color: colors.secondary, hideOverlap: true },
       axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'value',
       scale: true,
-      axisLabel: { color: colors.muted },
+      axisLabel: { color: colors.secondary },
       splitLine: { lineStyle: { color: colors.line } },
     },
     dataZoom: [{ type: 'inside' }, { type: 'slider', height: 16, bottom: 8 }],
@@ -165,20 +167,19 @@ function heatmapOption(chart: ResearchChartOutputV1): ECOption {
 
   return {
     animationDuration: 280,
-    grid: { left: 76, right: 22, top: chart.title ? 52 : 30, bottom: 82 },
-    title: chartTitle(chart),
+    grid: { left: 76, right: 22, top: 30, bottom: 82 },
     tooltip: { trigger: 'item' },
     xAxis: {
       type: 'category',
       data: xCategories,
-      axisLabel: { color: colors.muted, hideOverlap: true },
+      axisLabel: { color: colors.secondary, hideOverlap: true },
       axisLine: { lineStyle: { color: colors.line } },
     },
     yAxis: {
       type: 'category',
       data: yCategories,
       inverse: true,
-      axisLabel: { color: colors.muted, hideOverlap: true },
+      axisLabel: { color: colors.secondary, hideOverlap: true },
       axisLine: { lineStyle: { color: colors.line } },
     },
     visualMap: {
@@ -197,12 +198,6 @@ function heatmapOption(chart: ResearchChartOutputV1): ECOption {
       },
     ],
   } as ECOption;
-}
-
-function chartTitle(chart: ResearchChartOutputV1) {
-  return chart.title
-    ? { text: chart.title, left: 12, top: 8, textStyle: { fontSize: 13, color: colors.ink } }
-    : undefined;
 }
 
 function eventTimeMarker(chart: ResearchChartOutputV1): string | undefined {

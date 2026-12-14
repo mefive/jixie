@@ -124,9 +124,7 @@ try {
   await historicalDependency.click();
   const currentUpstreamCell = page.locator(`[data-cell-id="${upstreamCell.id}"]`);
   await currentUpstreamCell.waitFor();
-  await currentUpstreamCell.evaluate((element) =>
-    element.scrollIntoView({ behavior: 'instant', block: 'center' }),
-  );
+  await page.locator(`[data-cell-id="${upstreamCell.id}"]:focus`).waitFor({ timeout: 3000 });
   await currentUpstreamCell.evaluate((element) => {
     if (!element.classList.contains('jx-research-cell--contextTarget')) {
       throw new Error('Current dependency Cell was not highlighted');
@@ -150,7 +148,8 @@ try {
   await updatedSnapshot.locator('.ant-modal-footer .ant-btn').first().click();
 
   const currentDownstreamCell = page.locator(`[data-cell-id="${downstreamCell.id}"]`);
-  await currentDownstreamCell.getByRole('button', { name: '删除这个单元？' }).click();
+  await currentDownstreamCell.getByTestId('research-cell-more').click();
+  await currentDownstreamCell.getByRole('button', { name: '删除单元' }).click();
   const deletionConfirmation = page.locator('.ant-popconfirm:visible');
   await deletionConfirmation.waitFor();
   await deletionConfirmation.locator('.ant-btn-primary').click();

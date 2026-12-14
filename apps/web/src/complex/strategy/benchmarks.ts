@@ -8,4 +8,8 @@ export const BENCHMARKS = [
 ] as const;
 
 export type BenchmarkCode = (typeof BENCHMARKS)[number]['code'];
-export type BenchmarkSeries = Partial<Record<BenchmarkCode, { date: string; close: number }[]>>;
+// 空数组表示接口返回了空序列，null 表示加载失败。
+// An empty series is a successful response. Null signals a request failure.
+export type BenchmarkSeries = Partial<
+  Record<BenchmarkCode, { date: string; close: number }[] | null>
+>;

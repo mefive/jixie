@@ -846,3 +846,14 @@
     min-width: var(--jx-touch);
   }
 }
+
+@media (width < 600px) {
+  .jx-factor-diagnosticChoices label,
+  .jx-factor-paramGrid label:has([role='switch']) {
+    min-height: var(--jx-touch);
+  }
+
+  .jx-factor-paramGrid label:has([role='switch']) {
+    @apply cursor-pointer items-start justify-center;
+  }
+}

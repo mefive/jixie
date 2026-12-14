@@ -181,8 +181,13 @@ export class StrategyStore extends BaseStore<StrategySetupParams> {
       request: async ({ start, end }: { start: string; end: string }) => {
         const series = await Promise.all(
           BENCHMARKS.map(async ({ code }) => {
-            const result = await fetchIndexSeries(code, start, end);
-            return [code, result.points] as const;
+            try {
+              const result = await fetchIndexSeries(code, start, end);
+
+              return [code, result.points] as const;
+            } catch {
+              return [code, null] as const;
+            }
           }),
         );
         return Object.fromEntries(series) as BenchmarkSeries;
@@ -830,7 +835,9 @@ export class StrategyStore extends BaseStore<StrategySetupParams> {
         s.lastBacktest?.error ??
         (s.lastBacktest?.status === 'stale' ? i18n.t('strategy:storeBacktestInterrupted') : null);
       this.savedId = id;
-      this.savedConfig = s.lastBacktest && !s.lastBacktest.needsRerun ? this.configKey() : '';
+      const failed = s.lastBacktest?.status === 'error' || s.lastBacktest?.status === 'stale';
+      this.savedConfig =
+        s.lastBacktest && !failed && !s.lastBacktest.needsRerun ? this.configKey() : '';
       this.persistedConfig = this.configKey();
       this.scanReport = null;
       this.scanConfig = '';
@@ -977,6 +984,9 @@ export class StrategyStore extends BaseStore<StrategySetupParams> {
       }
       if (job.status === 'error' || job.status === 'stale') {
         runInAction(() => {
+          // 只清除运行基线。后台已保存的配置仍然有效。
+          // Permit a retry without treating the persisted configuration as an unsaved edit.
+          this.savedConfig = '';
           this.error =
             job.status === 'stale'
               ? i18n.t('strategy:storeBacktestInterrupted')
@@ -988,6 +998,10 @@ export class StrategyStore extends BaseStore<StrategySetupParams> {
       // job gone (server restart / expired) / network — stop; the saved last result (if any) stays shown.
       return false;
     }
+  }
+
+  public retryBenchmarks() {
+    this.loadBenchmarks(this.result);
   }
 
   private loadBenchmarks(result: BacktestSummary | null) {

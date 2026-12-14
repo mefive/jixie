@@ -34,11 +34,17 @@ The Cell header shows **Unsaved**, **Saving**, or **Saved**. Source changes are 
 
 - Unsaved: the local source has just changed.
 - Saving: the document is being updated.
-- Saved: the current source is persisted.
+- Saved: your changes have been saved. The message disappears after a few seconds.
 
-Wait for Saved before leaving. If the same document changed elsewhere, review the conflict instead of repeatedly refreshing and overwriting one version.
+If you see **Unsaved** or **Saving**, wait for the save to finish before leaving. If the same document changed elsewhere, review the conflict instead of repeatedly refreshing and overwriting one version.
 
 If **Save failed** appears, keep the page open and select **Retry save**. For **Save conflict**, copy any local source you need to retain before refreshing and reconciling with the server version.
+
+## Read charts and tables
+
+Select a column header to sort, then select it again to change the direction. For truncated previews, only the returned rows are sorted. Sort in Python before displaying the table to rank the full data set.
+
+When a cell outputs a chart followed by a short table, you can add a brief note in the next Markdown cell. Start it with a level-three heading such as `### Method` or a display formula (`$$`). On wider screens the note appears below the table alongside the chart. Editing the note does not rerun the code.
 
 ## Understand dependencies and stale output
 
@@ -55,6 +61,8 @@ After deleting an upstream Cell that is still referenced, every affected downstr
 Markdown does not execute code. A calculation needs a rerun when Python source or one of its dependencies changes.
 
 ### Does deleting a Cell delete old results?
+
+Open **More cell actions** and choose **Delete cell**. Check which downstream cells will be affected before confirming.
 
 It removes that Cell and its output from the editable document. Full-run snapshots and the history drawer are retired. Copy any analysis you need to keep into another document first.
 

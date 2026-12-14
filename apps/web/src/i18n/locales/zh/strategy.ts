@@ -154,6 +154,9 @@ export const zhStrategy = {
 
   // Performance charts
   navEquity: '权益',
+  benchmarkFailed: '无法加载 {{names}} 的数据。',
+  benchmarkRetry: '重新加载',
+  tdMissingSlippage: '有 {{count}} 笔成交缺少滑点数据，无法计算总滑点。',
   benchmarkMissing: '{{name}} 缺少以下日期的数据：{{ranges}}',
   navStrategy: '策略净值',
   chartEquity: '净值',
@@ -234,7 +237,8 @@ export const zhStrategy = {
   },
 
   // Monthly returns table
-  monthlyTitle: '月度收益',
+  monthlyTitle: '月度收益率（%）',
+  monthlyMissing: '“—”表示报告中没有该月的收益率。年度收益率仅按有数据的月份计算。',
   monthLabel: '{{month}}月',
   yearTotal: '全年',
 
@@ -257,8 +261,8 @@ export const zhStrategy = {
   tdColDate: '日期',
   tdColSide: '方向',
   tdColQuantity: '数量 / 手数',
-  tdColPrice: '价格',
-  tdColAmount: '金额',
+  tdColPrice: '价格（元）',
+  tdColAmount: '金额（元）',
   tdColFee: '手续费（元）',
   tdColSlippage: '滑点（元）',
   tdActualContract: '实际 {{code}}',

@@ -9,7 +9,7 @@ import {
   type ResearchSdkParameterContractV1,
 } from '@jixie/shared';
 import * as monaco from 'monaco-editor';
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import i18n from '@src/i18n';
 import { localeStore } from '@src/i18n/locale-store';
 import { searchResearchDataCatalog } from '@src/api/research';
@@ -97,7 +97,11 @@ export default function ResearchCodeEditor({
   languageContextRef.current = { documentId, cellId, cells };
   const editorRef = useRef<monaco.editor.IStandaloneCodeEditor | null>(null);
   const lineCount = value.split('\n').length;
-  const height = Math.min(520, Math.max(76, lineCount * editorTypography.lineHeight + 32));
+  const [contentHeight, setContentHeight] = useState<number>();
+  const height = Math.min(
+    520,
+    Math.max(52, contentHeight ?? lineCount * editorTypography.lineHeight + 24),
+  );
   const modelPath =
     language === 'python'
       ? researchPythonModelUri(monaco, documentId, cellId).toString()
@@ -149,6 +153,12 @@ export default function ResearchCodeEditor({
         };
         attachCurrentModel();
         const modelSubscription = editor.onDidChangeModel(attachCurrentModel);
+        // 使用换行后的内容高度，窄屏也能完整显示短代码。
+        // Use the wrapped height so short snippets stay visible on small screens.
+        const sizeSubscription = editor.onDidContentSizeChange(({ contentHeight }) =>
+          setContentHeight(contentHeight),
+        );
+        setContentHeight(editor.getContentHeight());
         editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () =>
           callbacksRef.current.onRun(),
         );
@@ -156,6 +166,7 @@ export default function ResearchCodeEditor({
         editor.onDidDispose(() => {
           editorRef.current = null;
           modelSubscription.dispose();
+          sizeSubscription.dispose();
           binding?.dispose();
         });
       }}
@@ -166,7 +177,8 @@ export default function ResearchCodeEditor({
         tabSize: 4,
         automaticLayout: true,
         padding: { top: 12, bottom: 12 },
-        renderLineHighlight: 'line',
+        renderLineHighlight: 'none',
+        lineNumbersMinChars: 2,
         overviewRulerLanes: 0,
         fixedOverflowWidgets: true,
         wordWrap: 'on',
@@ -289,7 +301,8 @@ export function ResearchCodeDiffEditor({
         renderOverviewRuler: false,
         scrollBeyondLastLine: false,
         padding: { top: 12, bottom: 12 },
-        renderLineHighlight: 'line',
+        renderLineHighlight: 'none',
+        lineNumbersMinChars: 2,
         renderIndicators: true,
         renderMarginRevertIcon: false,
         wordWrap: 'on',

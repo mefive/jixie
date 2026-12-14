@@ -36,7 +36,7 @@ export function Workbench({
   const [mobile, setMobile] = useState<{ identity: string; panel: string }>();
   const defaultPanel = identity ? 'report' : initialPanel;
   const panel = mobile?.identity === identity ? mobile.panel : defaultPanel;
-  const [choice, setChoice] = useState<{ identity: string; view: View }>();
+  const [choice, setChoice] = useState<{ identity: string; view: View; previous?: View }>();
   const [agentSize, setAgentSize] = useState(320);
   const [editorFraction, setEditorFraction] = useState(0.46);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -44,7 +44,7 @@ export function Workbench({
   const defaultView = hasReport ? 'report' : 'split';
   const view = choice?.identity === identity ? choice.view : defaultView;
   const discussion = view === 'discussion';
-  const split = view === 'split' || (discussion && !wide && !hasReport);
+  const split = view === 'split' || (discussion && !wide && choice.previous === 'split');
   const overlay = !wide && !narrow && discussion;
   const sidebar = wide && view !== 'report' ? Math.min(agentSize, width - 860) : 0;
   const remaining = width - sidebar;
@@ -66,11 +66,11 @@ export function Workbench({
     if (next === 'discussion' && agentSize === 0) {
       setAgentSize(320);
     }
-    setChoice({ identity, view: next });
+    setChoice({ identity, view: next, previous: next === 'discussion' ? view : undefined });
   }
 
   function closeAgent() {
-    switchView(hasReport ? 'report' : 'split');
+    switchView(choice?.previous ?? defaultView);
     requestAnimationFrame(() => trigger.current?.focus());
   }
 

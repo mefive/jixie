@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@src/styles/use-media-query';
 import { Workbench, ReportHeader } from '@src/components/workbench';
 import type { ResearchDataReferenceV1 } from '@jixie/shared';
 import { EmbeddedAnalysisToolbar } from '@src/components/embedded-analysis/embedded-analysis-toolbar';
@@ -26,7 +27,6 @@ import {
   Splitter,
   Table,
   Tabs,
-  Tooltip,
 } from 'antd';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
@@ -554,6 +554,7 @@ const RunConfig = complex.component(
     const { t } = useTranslation('strategy');
     const [open, setOpen] = useState(false);
     const [logs, setLogs] = useState(false);
+    const mobile = useMediaQuery('(width < 600px)');
     const result = store.result;
     const settings = result ?? store;
     const summary = t('runSummary', {
@@ -568,19 +569,18 @@ const RunConfig = complex.component(
       return store.run();
     };
 
+    const unchanged = !store.dirty && !store.running;
     const action = (
-      <Tooltip title={store.dirty ? undefined : t('runDisabledHint')}>
-        <LoaderButton
-          type="primary"
-          className="jx-strategy-runBtn"
-          icon={<FontAwesomeIcon icon={faPlay} />}
-          loading={store.running}
-          disabled={!store.dirty}
-          action={run}
-        >
-          {t('runBacktest')}
-        </LoaderButton>
-      </Tooltip>
+      <LoaderButton
+        type="primary"
+        className="jx-strategy-runBtn"
+        icon={<FontAwesomeIcon icon={faPlay} />}
+        loading={store.running}
+        disabled={unchanged || store.running}
+        action={run}
+      >
+        {t('runBacktest')}
+      </LoaderButton>
     );
 
     return (
@@ -604,6 +604,7 @@ const RunConfig = complex.component(
                 {t('runEditParameters')}
               </Button>
               {action}
+              {unchanged && <span className="jx-strategy-runHint">{t('runDisabledHint')}</span>}
             </>
           }
           summary={summary}
@@ -638,7 +639,7 @@ const RunConfig = complex.component(
           onClose={() => setOpen(false)}
           footer={
             <div className="jx-strategy-drawerActions">
-              {!store.dirty && <span>{t('runDisabledHint')}</span>}
+              {unchanged && <span>{t('runDisabledHint')}</span>}
               {action}
             </div>
           }
@@ -669,6 +670,7 @@ const RunConfig = complex.component(
             <label className="jx-strategy-runPanelField">
               <span className="jx-strategy-runLabel">{t('runCapital')}</span>
               <InputNumber
+                controls={!mobile}
                 size="small"
                 className="jx-strategy-runPanelControl"
                 addonAfter={t('unitWan')}
@@ -683,6 +685,7 @@ const RunConfig = complex.component(
             <label className="jx-strategy-runPanelField">
               <span className="jx-strategy-runLabel">{t('runSlippageBps')}</span>
               <InputNumber
+                controls={!mobile}
                 size="small"
                 className="jx-strategy-runPanelControl"
                 value={store.cost.slippageBps}
@@ -696,6 +699,7 @@ const RunConfig = complex.component(
             <label className="jx-strategy-runPanelField">
               <span className="jx-strategy-runLabel">{t('runImpactCoef')}</span>
               <InputNumber
+                controls={!mobile}
                 size="small"
                 className="jx-strategy-runPanelControl"
                 value={store.cost.impactCoef}
@@ -1029,6 +1033,7 @@ const ResultPanel = complex.component(() => {
             nav={r.nav}
             benchmarks={store.benchmarkLoader.result ?? {}}
             benchmarksLoading={store.benchmarkLoader.loading}
+            onRetry={() => store.retryBenchmarks()}
           />
         </Suspense>
       </section>

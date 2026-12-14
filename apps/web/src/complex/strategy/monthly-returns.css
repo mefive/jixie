@@ -57,3 +57,7 @@
 .jx-mret-total {
   font-weight: 600;
 }
+
+.jx-mret-note {
+  @apply text-xs text-muted;
+}

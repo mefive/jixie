@@ -8,7 +8,7 @@
 
 .jx-td-metrics {
   @apply grid gap-2;
-  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
 }
 
 .jx-td-metric {
@@ -23,7 +23,7 @@
 }
 
 .jx-td-metricValue {
-  @apply truncate font-semibold text-ink;
+  @apply break-all font-semibold text-ink;
   @apply text-sm;
   font-variant-numeric: tabular-nums;
 }
@@ -69,36 +69,7 @@
 }
 
 .jx-td-list {
-  @apply flex-1 overflow-auto rounded-lg border border-line;
-  min-height: 0;
-}
-
-.jx-td-head,
-.jx-td-row {
-  display: grid;
-  grid-template-columns: minmax(150px, 1.4fr) 92px 44px minmax(60px, 0.7fr) 66px 78px 62px 62px;
-  gap: 8px;
-  align-items: center;
-  padding: 4px 8px;
-  min-width: 760px;
-  @apply text-data;
-}
-
-.jx-td-head {
-  @apply sticky top-0 z-10 border-b border-line bg-card text-muted;
-}
-
-.jx-td-row {
-  @apply border-b border-line text-ink;
-}
-
-.jx-td-row:hover {
-  @apply bg-hover;
-}
-
-.jx-td-num {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  @apply min-w-0;
 }
 
 .jx-td-inst {

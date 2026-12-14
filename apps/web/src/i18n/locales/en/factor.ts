@@ -4,6 +4,10 @@ import type { zhFactor } from '../zh/factor';
 export const enFactor: typeof zhFactor = {
   send: 'Send',
   overview: {
+    noPeriodDetails:
+      'This report only contains aggregate filter counts. Dates and reasons for individual exclusions were not recorded.',
+    selectAsset: 'Select at least one asset in the analysis settings.',
+
     next: 'Next analysis: {{summary}}',
     limited: 'Excluded periods',
     excluded: '{{analyzed}} of {{considered}} periods were analyzed. {{skipped}} were excluded.',
@@ -516,7 +520,8 @@ export const enFactor: typeof zhFactor = {
   decileTipSharpe: 'Sharpe {{sharpe}} · end NAV {{nav}}',
   icDecayTipHorizon: '{{days}}d forward',
   days: '{{days}}d',
-  qhCorner: 'Horizon\\Decile',
+  qhCorner: 'Horizon / decile (bp)',
+  qhMissing: 'A dash means the report did not provide a return for that group.',
 
   // Store-side messages (surfaced via i18n.t in factor-store.ts).
   errorPrefix: 'Error: {{message}}',
