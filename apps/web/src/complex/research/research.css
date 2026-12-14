@@ -831,3 +831,13 @@ body .jx-research .jx-research-agentComposer textarea:focus-visible {
     @apply justify-start p-4;
   }
 }
+
+@media (width < 600px) {
+  .jx-research-cell--prose .jx-research-cellHead {
+    @apply items-center;
+  }
+
+  .jx-research-cell--prose .jx-research-cellActions {
+    @apply shrink-0;
+  }
+}

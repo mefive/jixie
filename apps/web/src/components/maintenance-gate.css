@@ -14,7 +14,7 @@
 }
 
 .jx-maintenanceGate-title {
-  @apply text-2xl font-semibold text-ink;
+  @apply text-section font-semibold text-ink;
 }
 
 .jx-maintenanceGate-description {

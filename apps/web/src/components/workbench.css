@@ -97,3 +97,15 @@
     @apply gap-y-0;
   }
 }
+
+.jx-workbench-codePanel {
+  @apply flex h-full min-h-0 flex-col;
+}
+
+.jx-workbench-codeContent {
+  @apply min-h-0 flex-1;
+}
+
+.jx-workbench-logToggle.jx-control-button {
+  @apply shrink-0 rounded-none border-t border-line bg-bg text-secondary;
+}

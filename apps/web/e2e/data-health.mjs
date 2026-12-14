@@ -284,7 +284,7 @@ try {
   await page.getByText('副本待接收', { exact: true }).waitFor({ timeout: 15000 });
   await page.getByRole('button', { name: '查看数据更新与问题处理进度' }).click();
   await page
-    .getByText('工作副本 reviewed-candidate，目标日期 20190120。请使用命令行工具修复数据问题。', {
+    .getByText('工作副本 reviewed-candidate，目标日期 2019-01-20。请使用命令行工具修复数据问题。', {
       exact: true,
     })
     .waitFor();

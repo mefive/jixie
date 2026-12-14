@@ -17,6 +17,7 @@ import {
   Typography,
 } from 'antd';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import dayjs from 'dayjs';
 import { faDatabase } from '@fortawesome/free-solid-svg-icons';
 import type { IssueHandlingCounts, IngestionIssueList } from '@jixie/shared/api/ingestion';
 import { maintenanceStore } from '@src/store';
@@ -110,7 +111,7 @@ export const DataHealthStatus = observer(() => {
               <p className="jx-dataHealth-note">
                 {t('dataHealth.candidateDetails', {
                   runId: status.candidate.runId,
-                  targetDate: status.candidate.targetDate,
+                  targetDate: formatIssuePeriod(status.candidate.targetDate),
                 })}
               </p>
               <CandidateAcceptance />
@@ -123,7 +124,11 @@ export const DataHealthStatus = observer(() => {
               bordered
               items={[
                 { key: 'run', label: t('dataHealth.run'), children: latest.id },
-                { key: 'target', label: t('dataHealth.target'), children: latest.targetDate },
+                {
+                  key: 'target',
+                  label: t('dataHealth.target'),
+                  children: formatIssuePeriod(latest.targetDate),
+                },
                 {
                   key: 'status',
                   label: t('dataHealth.execution'),
@@ -135,7 +140,7 @@ export const DataHealthStatus = observer(() => {
                   key: 'time',
                   label: t('dataHealth.finishedAt'),
                   children: latest.finishedAt
-                    ? new Date(latest.finishedAt).toLocaleString()
+                    ? dayjs(latest.finishedAt).format('YYYY-MM-DD HH:mm:ss')
                     : t('dataHealth.inProgress'),
                 },
                 ...(latest.execution
@@ -364,7 +369,11 @@ const CandidateAcceptance = observer(() => {
               column={1}
               items={[
                 { key: 'run', label: t('dataHealth.run'), children: review.runId },
-                { key: 'target', label: t('dataHealth.target'), children: review.targetDate },
+                {
+                  key: 'target',
+                  label: t('dataHealth.target'),
+                  children: formatIssuePeriod(review.targetDate),
+                },
                 {
                   key: 'status',
                   label: t('dataHealth.execution'),

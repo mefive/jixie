@@ -245,6 +245,8 @@ export const enResearch: typeof zhResearch = {
     },
   },
   dataCatalog: {
+    insertShort: 'Insert',
+    chooseFirst: 'Select data or a report first.',
     title: 'Data catalog',
     open: 'Open data catalog',
     intro: 'Find data or reports and generate Python code to read them.',

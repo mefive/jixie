@@ -16,6 +16,14 @@ export const enStrategy: typeof zhStrategy = {
   heroHint: 'Describe the selection and rebalancing rules or write the strategy code yourself.',
   newModalHint: 'Describe a strategy or start with code.',
   recentVisits: 'Recent',
+  starter: {
+    intro: 'Ask the strategy assistant to write code or edit it here.',
+    params: 'Declare initial values in params and read them through ctx.params.',
+    tsBar: 'Called once per trading day. Use ctx to read quotes and adjust positions.',
+    pyBar: 'Called once per trading day. The engine applies trading rules and costs.',
+    example:
+      'For example, read price history with ctx.history and set equal weights with ctx.stock.equalWeight.',
+  },
   sendPrompt: 'Send',
   promptPlaceholder:
     'e.g. "Buy the 20 highest-dividend-yield stocks each month, equal weight" or "The 30 CSI 300 names with ROE above 15%, rebalanced monthly"',
@@ -167,7 +175,7 @@ export const enStrategy: typeof zhStrategy = {
   benchmarkRetry: 'Retry',
   tdMissingSlippage: 'Total slippage is unavailable. Missing data for {{count}} fills.',
   benchmarkMissing: '{{name}} has no data for {{ranges}}.',
-  navStrategy: 'Strategy equity',
+  navStrategy: 'Account equity (CNY)',
   chartEquity: 'Equity',
   chartDrawdown: 'Drawdown',
   benchmarkCompare: 'Compare indices',
@@ -195,7 +203,7 @@ export const enStrategy: typeof zhStrategy = {
   openInPage: 'Open in page',
   resultNeedsRerun:
     'Code or settings changed. The result below belongs to the previous run. Run the backtest again.',
-  resultSettings: 'Result: {{start}} — {{end}} · initial capital {{capital}}',
+  resultSettings: 'Result: {{start}} — {{end}} · initial capital CNY {{capital}}',
   openResultResearch: 'Reference in research',
   scanNeedsRerun: 'Code or settings changed. Run the scan again.',
   scanTab: 'Parameter scan',
@@ -224,6 +232,8 @@ export const enStrategy: typeof zhStrategy = {
   scanSplitRequired: 'Choose a trading-day split',
   scanValuesInvalid: 'Enter at least two same-type finite values or non-empty names',
   scanStarting: 'Starting parameter scan…',
+  scanLoading: 'Loading scan results…',
+  scanValuesLabel: 'Values for {{name}}',
   scanEmpty:
     'Declare strategy params, then test neighboring values and out-of-sample behavior here.',
   scanMeta: '{{count}} combinations · data through {{cutoff}}',

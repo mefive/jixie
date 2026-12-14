@@ -2,17 +2,17 @@
 
 .jx-publicDocsHeader {
   @apply sticky top-0 z-20 flex items-center justify-between;
-  height: 52px;
+  height: 48px;
   padding: 0 28px;
-  border-bottom: 1px solid #d2d2d7;
-  background: rgb(255 255 255 / 0.9);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-card);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
 
 .jx-publicDocsHeader-brand {
   @apply flex items-center gap-2;
-  color: #1d1d1f;
+  color: var(--color-ink);
   font-size: 15px;
 }
 
@@ -21,7 +21,7 @@
 }
 
 .jx-publicDocsHeader-brandSub {
-  color: #86868b;
+  color: var(--color-muted);
   font-size: 14px;
 }
 
@@ -31,41 +31,44 @@
 }
 
 .jx-publicDocsHeader-link {
-  color: #1d1d1f;
+  @apply inline-flex items-center justify-center;
+  height: 48px;
+  color: var(--color-ink);
   font-size: 14px;
 }
 
 .jx-publicDocsHeader-link:hover,
 .jx-publicDocsHeader-link[aria-current='page'] {
-  color: #1d1d1f;
+  color: var(--color-ink);
 }
 
 .jx-publicDocsHeader-link[aria-current='page'] {
   @apply font-medium;
+  box-shadow: inset 0 -2px var(--color-ink);
 }
 
 .jx-publicDocsHeader-language {
-  @apply flex overflow-hidden;
-  border: 1px solid #d2d2d7;
-  border-radius: 999px;
+  @apply flex;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
 }
 
 .jx-publicDocsHeader-languageButton {
   padding: 4px 14px;
-  color: #6e6e73;
+  color: var(--color-muted);
   font-size: 12.5px;
   cursor: pointer;
 }
 
 .jx-publicDocsHeader-languageButton--active {
-  background: #1d1d1f;
+  background: var(--color-ink);
   color: #fff;
 }
 
 .jx-publicDocsHeader-workspaceLink {
-  @apply rounded-full font-medium;
+  @apply inline-flex items-center justify-center rounded-md font-medium;
   padding: 6px 15px;
-  background: #1d1d1f;
+  background: var(--color-ink);
   color: #fff;
   font-size: 12.5px;
 }
@@ -118,5 +121,38 @@
 
   .jx-publicDocsHeader-workspaceTextMobile {
     @apply inline;
+  }
+}
+
+.jx-publicDocsHeader-languageButton {
+  border-radius: 5px;
+}
+
+@media (width < 600px) {
+  .jx-publicDocsHeader {
+    padding: 0 8px;
+  }
+
+  .jx-publicDocsHeader-nav {
+    gap: 6px;
+  }
+
+  .jx-publicDocsHeader-languageButton,
+  .jx-publicDocsHeader-workspaceLink {
+    padding-inline: 5px;
+  }
+
+  .jx-publicDocsHeader-banner {
+    max-width: 58px;
+  }
+}
+
+@media (width < 370px) {
+  .jx-publicDocsHeader-brand {
+    display: none;
+  }
+
+  .jx-publicDocsHeader-nav {
+    @apply w-full justify-between;
   }
 }

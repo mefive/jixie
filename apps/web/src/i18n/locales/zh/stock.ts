@@ -1,5 +1,8 @@
 // Stock detail page (full-page candlestick / PE / volume chart). zh is the source-of-truth shape.
 export const zhStock = {
+  asset: { stock: '股票', etf: 'ETF', index: '指数' },
+  empty: '暂无行情数据',
+  retry: '重新加载',
   adjust: {
     qfq: '前复权',
     hfq: '后复权',
@@ -15,7 +18,8 @@ export const zhStock = {
     candlestick: 'K 线',
     price: '价格',
     pe: 'PE',
-    volume: '成交量',
-    priceAxis: '价格',
+    volume: '成交量（手）',
+    priceAxis: '价格（元）',
+    indexAxis: '指数（点）',
   },
 };

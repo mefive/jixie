@@ -50,7 +50,7 @@ import {
 } from '@src/api/strategy';
 import { getCustomFactor, getFactorCatalog, getFactorReport } from '@src/api/factor';
 import { fetchIndexSeries } from '@src/api/market';
-import { DEFAULT_CODE, DEFAULT_PYTHON_CODE } from './default-strategy';
+import { starterCode } from './default-strategy';
 import { BENCHMARKS, type BenchmarkSeries } from './benchmarks';
 import { pushRecent, readRecents, removeRecent } from './recents';
 import { PANEL_ASSET_IDS } from '../factor/panel-universe';
@@ -75,7 +75,8 @@ export class StrategyStore extends BaseStore<StrategySetupParams> {
   public end = DEFAULT_BACKTEST_END;
   public initialCash = DEFAULT_BACKTEST_INITIAL_CASH;
   public cost: CostConfig = { ...DEFAULT_BACKTEST_COST };
-  public code = DEFAULT_CODE;
+  private initialCode = starterCode('typescript');
+  public code = this.initialCode;
   public language: StrategyLanguage = 'typescript';
 
   public nlText = ''; // the Agent chat draft / hero prompt
@@ -303,7 +304,10 @@ export class StrategyStore extends BaseStore<StrategySetupParams> {
    */
   public get isFresh(): boolean {
     return (
-      !this.savedId && !this.result && this.code === DEFAULT_CODE && this.chatMessages.length === 0
+      !this.savedId &&
+      !this.result &&
+      this.code === this.initialCode &&
+      this.chatMessages.length === 0
     );
   }
 
@@ -657,7 +661,8 @@ export class StrategyStore extends BaseStore<StrategySetupParams> {
     runInAction(() => {
       this.name = '';
       this.language = language;
-      this.code = language === 'python' ? DEFAULT_PYTHON_CODE : DEFAULT_CODE;
+      this.initialCode = starterCode(language);
+      this.code = this.initialCode;
       this.cost = { ...DEFAULT_BACKTEST_COST };
       this.nlText = '';
       this.chatMessages = [];
@@ -785,7 +790,8 @@ export class StrategyStore extends BaseStore<StrategySetupParams> {
     }
     runInAction(() => {
       this.language = language;
-      this.code = language === 'python' ? DEFAULT_PYTHON_CODE : DEFAULT_CODE;
+      this.initialCode = starterCode(language);
+      this.code = this.initialCode;
       this.scanReport = null;
       this.scanError = null;
     });

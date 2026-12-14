@@ -53,9 +53,40 @@ try {
           sharpe: -0.6,
           calmar: -3.75,
           finalValue: 96000,
-          trades: 2,
+          trades: 24,
+          tradeLog: Array.from({ length: 24 }, (_, index) => ({
+            code: '000001.SZ',
+            date: '20240102',
+            side: index % 2 ? 'sell' : 'buy',
+            shares: 100,
+            price: 12.8,
+            amount: 1280,
+            fee: 5,
+          })),
         },
       };
+    } else if (pathname === '/api/app/strategies/report-fixture/scan-reports') {
+      body = [{ id: 'scan-fixture' }];
+    } else if (pathname === '/api/app/strategies/scan-reports/scan-fixture') {
+      const values = [5, 10, 15, 20];
+      const dimensions = ['window', 'top'].map((key) => ({ key, values }));
+      const cells = values.flatMap((window) =>
+        values.map((top) => ({
+          params: { window, top },
+          full: { annReturn: (window - top) / 100 },
+        })),
+      );
+      body = {
+        id: 'scan-fixture',
+        strategyId: 'report-fixture',
+        status: 'done',
+        settings: config,
+        dataCutoff: config.end,
+        spec: { view: 'parameters', dimensions },
+        payload: { cells },
+      };
+    } else if (pathname === '/api/app/market/instruments/names') {
+      body = { '000001.SZ': '平安银行' };
     } else if (pathname.startsWith('/api/app/market/indices/')) {
       body = {
         points: [
@@ -129,6 +160,8 @@ try {
   await page.locator('.jx-strategy-code .monaco-editor').waitFor();
   await checkBreakpoints(page);
   await checkReport(page);
+  await checkScan(page);
+  await checkTrades(page);
 
   assert.deepEqual(errors, []);
   assert.deepEqual(unexpectedRequests, []);
@@ -210,6 +243,13 @@ async function checkBreakpoints(page) {
       await report.waitFor({ state: 'hidden' });
       const touch = await page.locator('.jx-topnav-mobileMenu').boundingBox();
       assert.ok(touch.width >= 44 && touch.height >= 44);
+      const toggle = workspace.locator('.jx-workbench-logToggle');
+      const target = await toggle.boundingBox();
+      assert.ok(target.width >= 44 && target.height >= 44);
+      await toggle.click();
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      await toggle.click();
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
     }
   }
 
@@ -251,4 +291,54 @@ async function checkReport(page) {
   assert.ok(await legend.evaluate((element) => element.scrollWidth <= element.clientWidth));
   await overview.locator('.jx-strategy-chart').scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${screenshots}strategy-drawdown-mobile.png` });
+}
+
+// 确认筛选框没有被表头遮挡，矮屏上也能看到最后一笔成交。
+// Ensure the table header leaves filters clickable and short screens can reach the last fill.
+async function checkTrades(page) {
+  await page.setViewportSize({ width: 390, height: 667 });
+  await page.goto(base + '/trades?id=report-fixture');
+  const filter = page.locator('.jx-td-instrumentFilter');
+  await filter.click({ timeout: 5000 });
+  await page.getByRole('option').first().waitFor({ state: 'attached' });
+  await page.keyboard.press('Escape');
+  const rows = page.locator('.jx-td-row');
+  assert.equal(await rows.count(), 24);
+
+  for (const container of ['.jx-tp-body', '.jx-td-list .ant-table-body']) {
+    await page.locator(container).evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+  }
+
+  const last = await rows.last().boundingBox();
+  assert.ok(last.y > 0 && last.y + last.height <= 667);
+  await page.screenshot({ path: screenshots + 'strategy-trades-short.png' });
+}
+
+// 图例不应盖住单元格。排序应使用原始收益率，不能按百分比字符串排序。
+// Keep the legend below the matrix and sort by raw returns rather than formatted labels.
+async function checkScan(page) {
+  await page.getByRole('tab', { name: 'Parameter scan', exact: true }).click();
+  const chart = page.locator('.jx-parameterScan-heatmap');
+  const legend = page.locator('.jx-parameterScan-legend');
+  await chart.locator('canvas').first().waitFor();
+  await legend.waitFor();
+  const plot = await chart.boundingBox();
+  const scale = await legend.boundingBox();
+  assert.ok(scale.y >= plot.y + plot.height);
+  assert.match(await legend.innerText(), /15\.00%/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  const table = page.locator('.jx-parameterScan-table');
+  const column = table.locator('th').last();
+  await column.click();
+  assert.equal(
+    await table.locator('tr[data-row-key]').first().locator('td').last().innerText(),
+    '-15.00%',
+  );
+  await column.click();
+  assert.equal(
+    await table.locator('tr[data-row-key]').first().locator('td').last().innerText(),
+    '15.00%',
+  );
 }

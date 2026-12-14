@@ -125,3 +125,9 @@
 .jx-research-resultDetails .jx-research-cellHead {
   @apply px-0;
 }
+
+@media (hover: hover) and (width >= 960px) {
+  .jx-research-resultDetails .jx-research-cell--prose > .jx-research-cellHead {
+    @apply min-h-0 py-0;
+  }
+}

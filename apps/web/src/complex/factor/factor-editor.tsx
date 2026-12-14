@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@src/styles/use-media-query';
 import { editorTheme, editorTypography } from '@src/components/monaco-setup';
 import Editor, { type Monaco } from '@monaco-editor/react';
 import { useEffect, useRef } from 'react';
@@ -31,6 +32,7 @@ function FactorEditor({
   documentId?: string;
   readOnly?: boolean; // preset (builtin) factors show their code but reject edits
 }) {
+  const mobile = useMediaQuery('(width < 600px)');
   const locale = localeStore.locale;
   const sourceRef = useRef(value);
   const pythonBindingRef = useRef<monaco.IDisposable | null>(null);
@@ -94,6 +96,8 @@ function FactorEditor({
         scrollBeyondLastLine: false,
         tabSize: 2,
         automaticLayout: true,
+        wordWrap: mobile ? 'on' : 'off',
+        lineNumbersMinChars: mobile ? 2 : 5,
         readOnly,
       }}
     />

@@ -1,3 +1,4 @@
+import { SdkNavigation } from './sdk-navigation';
 import { useSearchParams } from 'react-router-dom';
 import { ResearchSdk } from './research-sdk';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -44,7 +45,7 @@ export const Sdk = complex.component(() => {
       <PublicDocsHeader current="sdk" />
 
       <div className="jx-docs-layout">
-        <nav className="jx-docs-nav">
+        <SdkNavigation label={t('策略 SDK 目录', 'Strategy SDK index')}>
           <a className="jx-docs-navLink" href="?runtime=research">
             Research Python SDK
           </a>
@@ -53,7 +54,9 @@ export const Sdk = complex.component(() => {
           </a>
           {groups.map(([group, entries]) => (
             <div className="jx-docs-navGroup" key={group}>
-              <div className="jx-docs-navGroupTitle">{group}</div>
+              <div className="jx-docs-navGroupTitle">
+                {lang === 'en' ? (englishGroups[group] ?? group) : group}
+              </div>
               {entries.map((e) => (
                 <a
                   key={`${e.iface}.${e.name}`}
@@ -79,7 +82,7 @@ export const Sdk = complex.component(() => {
               OhlcBar
             </a>
           </div>
-        </nav>
+        </SdkNavigation>
 
         <main className="jx-docs-main">
           <div className="jx-docs-eyebrow">{t('框架', 'Framework')}</div>
@@ -135,7 +138,9 @@ export const Sdk = complex.component(() => {
 
           {groups.map(([group, entries]) => (
             <section className="jx-docs-section" id={typeAnchor(entries[0].iface)} key={group}>
-              <h2 className="jx-docs-h2">{group}</h2>
+              <h2 className="jx-docs-h2">
+                {lang === 'en' ? (englishGroups[group] ?? group) : group}
+              </h2>
               {entries.map((e) => (
                 <article id={e.name} className="jx-docs-symbol" key={`${e.iface}.${e.name}`}>
                   <div className="jx-docs-symKind">{t(kindZh(e.iface), kindEn(e.iface))}</div>
@@ -384,4 +389,15 @@ export default defineStrategy({
     ctx.stock.equalWeight(picks);
   },
 });`,
+};
+
+const englishGroups: Record<string, string> = {
+  '选股链 Universe': 'Universe',
+  '数据 / 选股': 'Data and screening',
+  '行情 / 序列': 'Prices and series',
+  '指标(需 K 线已加载)': 'Indicators (bars required)',
+  '业务类型 BarRow(整行字段)': 'BarRow fields',
+  仓位管理: 'Position sizing',
+  条件单: 'Conditional orders',
+  '调度 / 持仓 / 下单': 'Scheduling, positions and orders',
 };

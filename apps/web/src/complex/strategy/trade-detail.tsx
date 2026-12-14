@@ -176,7 +176,7 @@ export default function TradeDetail({ tradeLog }: { tradeLog: TradeRecord[] }) {
           size="small"
           rowKey={(_trade, index) => String(index)}
           dataSource={filteredTrades}
-          scroll={{ x: 1080, y: 420 }}
+          scroll={{ x: 1080, y: 'clamp(180px, 44dvh, 420px)' }}
           pagination={
             filteredTrades.length > 50 ? { defaultPageSize: 50, hideOnSinglePage: true } : false
           }

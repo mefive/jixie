@@ -6,6 +6,7 @@ export const zhLogin = {
   developmentLogin: '开发环境直接登录',
   inviteHint: '首次注册需填写邀请码',
   inviteCode: '邀请码',
+  inviteFormat: '请输入 12 位字母或数字，可保留分隔符。',
   invitePlaceholder: '12 位邀请码',
   sendCode: '发送验证码',
   changeEmail: '换个邮箱',

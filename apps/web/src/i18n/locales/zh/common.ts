@@ -4,6 +4,8 @@ export const zhCommon = {
   appName: '机械交易系',
   chartKeyboard: '图表。按左右方向键查看数据，按 Esc 关闭提示。',
   workbench: {
+    openLog: '展开运行日志',
+    closeLog: '收起运行日志',
     showCode: '查看代码',
     expandReport: '展开报告',
     report: '报告',
@@ -12,6 +14,8 @@ export const zhCommon = {
     hideAgent: '收起助手',
   },
   nav: {
+    quotes: '证券行情',
+    trades: '交易明细',
     strategy: '策略',
     research: '研究',
     factor: '因子研究',

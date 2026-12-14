@@ -565,3 +565,13 @@
     flex-direction: column;
   }
 }
+
+.jx-strategy-heroBox:has(textarea:focus-visible) {
+  outline: var(--jx-focus) solid var(--color-ink);
+  outline-offset: 0;
+  border-color: transparent;
+}
+
+body .jx-strategy-heroBox textarea.jx-strategy-heroInput:focus-visible {
+  outline: none;
+}

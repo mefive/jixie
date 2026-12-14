@@ -1,7 +1,7 @@
 import { useMediaQuery } from '@src/styles/use-media-query';
 import { ReportReference } from './report-reference';
 import { factorSummary } from './report-summary';
-import { Workbench, ReportHeader } from '@src/components/workbench';
+import { Workbench, ReportHeader, EditorWithLog } from '@src/components/workbench';
 import type { ResearchDataReferenceV1 } from '@jixie/shared';
 import { EmbeddedAnalysisToolbar } from '@src/components/embedded-analysis/embedded-analysis-toolbar';
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
@@ -26,7 +26,6 @@ import {
   Radio,
   Segmented,
   Select,
-  Splitter,
   Switch,
   Tag,
   Tabs,
@@ -167,6 +166,18 @@ export const Factor = complex.component(() => {
     );
   }, [store.selectedKey, store.selectedReportId, setSearchParams]);
 
+  if (!store.selectedKey && store.mode !== 'custom') {
+    return (
+      <div className="jx-factor jx-factor--landing">
+        <main className="jx-factor-start">
+          <h1>{t('startTitle')}</h1>
+          <p>{t('pickPrompt')}</p>
+          <AgentPanel guardDiscard={guardDiscard} />
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="jx-factor">
       <Workbench
@@ -274,7 +285,8 @@ const NewFactorModal = complex.component(
       }
     }, [analysisKind]);
 
-    const valid = name.trim().length > 0 && /^[a-z][a-z0-9_]{0,31}$/.test(key.trim());
+    const validKey = /^[a-z][a-z0-9_]{0,31}$/.test(key.trim());
+    const valid = name.trim().length > 0 && validKey;
 
     /**
      * 校验因子创建表单并先创建持久化草稿。
@@ -317,6 +329,7 @@ const NewFactorModal = complex.component(
         data-testid="new-factor-modal"
       >
         <div className="jx-factor-createForm">
+          <span className="jx-factor-createHint">{t('requiredFields')}</span>
           <label className="jx-factor-createField">
             <span className="jx-factor-createLabel">{t('factorName')}</span>
             <Input
@@ -324,6 +337,7 @@ const NewFactorModal = complex.component(
               maxLength={40}
               placeholder={t('factorNamePlaceholder')}
               onChange={(event) => setName(event.target.value)}
+              required
               data-testid="new-factor-name"
             />
           </label>
@@ -333,11 +347,21 @@ const NewFactorModal = complex.component(
               value={key}
               maxLength={32}
               placeholder={t('strategyKeyPlaceholder')}
-              status={key && !/^[a-z][a-z0-9_]{0,31}$/.test(key) ? 'error' : undefined}
+              status={key && !validKey ? 'error' : undefined}
+              aria-invalid={Boolean(key && !validKey)}
+              aria-describedby="factor-key-hint"
               onChange={(event) => setKey(event.target.value)}
+              required
               data-testid="new-factor-key"
             />
-            <small className="jx-factor-createHint">{t('factorKeyCreateHint')}</small>
+            <small id="factor-key-hint" className="jx-factor-createHint">
+              {t('factorKeyCreateHint')}
+            </small>
+            {key && !validKey && (
+              <small role="alert" className="jx-factor-keyError">
+                {t('keyFormat')}
+              </small>
+            )}
           </label>
         </div>
       </Modal>
@@ -788,45 +812,40 @@ const MiddleColumn = complex.component(({ guardDiscard }: { guardDiscard: GuardD
     return <FactorDock />; // nothing selected yet (or the preset row failed to load)
   }
   return (
-    <Splitter orientation="vertical">
-      <Splitter.Panel min="20%">
-        <section className="jx-factor-editor">
-          {preset && (
-            <div className="jx-factor-presetBar">
-              <span className="jx-factor-presetNote">
-                <FontAwesomeIcon icon={faLock} /> {t('presetReadonly')}
-              </span>
-              <LoaderButton
-                size="small"
-                icon={<FontAwesomeIcon icon={faCopy} />}
-                action={() =>
-                  guardDiscard(() => {
-                    void store.copySelected();
-                  })
-                }
-              >
-                {t('forkToCustom')}
-              </LoaderButton>
-            </div>
-          )}
-          {!preset && store.selectedKey && <FactorIdentityBar />}
-          <div className="jx-factor-code">
-            <Suspense fallback={<div className="jx-factor-codeEmpty">{t('editorLoading')}</div>}>
-              <FactorEditor
-                value={store.code}
-                onChange={(v) => store.setCode(v)}
-                language={store.language}
-                documentId={store.selectedKey || 'factor'}
-                readOnly={preset || store.factorStatus !== 'draft'}
-              />
-            </Suspense>
+    <EditorWithLog log={<FactorDock />}>
+      <section className="jx-factor-editor">
+        {preset && (
+          <div className="jx-factor-presetBar">
+            <span className="jx-factor-presetNote">
+              <FontAwesomeIcon icon={faLock} /> {t('presetReadonly')}
+            </span>
+            <LoaderButton
+              size="small"
+              icon={<FontAwesomeIcon icon={faCopy} />}
+              action={() =>
+                guardDiscard(() => {
+                  void store.copySelected();
+                })
+              }
+            >
+              {t('forkToCustom')}
+            </LoaderButton>
           </div>
-        </section>
-      </Splitter.Panel>
-      <Splitter.Panel defaultSize="28%" min="6%" collapsible>
-        <FactorDock />
-      </Splitter.Panel>
-    </Splitter>
+        )}
+        {!preset && store.selectedKey && <FactorIdentityBar />}
+        <div className="jx-factor-code">
+          <Suspense fallback={<div className="jx-factor-codeEmpty">{t('editorLoading')}</div>}>
+            <FactorEditor
+              value={store.code}
+              onChange={(v) => store.setCode(v)}
+              language={store.language}
+              documentId={store.selectedKey || 'factor'}
+              readOnly={preset || store.factorStatus !== 'draft'}
+            />
+          </Suspense>
+        </div>
+      </section>
+    </EditorWithLog>
   );
 }, 'MiddleColumn');
 
@@ -844,51 +863,46 @@ const TimeSeriesWorkspace = complex.component(() => {
     .map((input) => timeSeriesInputLabel(input, t))
     .join(t('timeSeries.inputSeparator'));
   return (
-    <Splitter orientation="vertical">
-      <Splitter.Panel min="20%">
-        <section
-          className="jx-factor-editor jx-factor-timeWorkspace"
-          data-testid="time-series-workspace"
-        >
-          <div className="jx-factor-presetBar">
-            <span className="jx-factor-presetNote">
-              {!editable && <FontAwesomeIcon icon={faLock} />}{' '}
-              {t(
-                store.isPanel
-                  ? editable
-                    ? 'panel.codeEditable'
-                    : 'panel.codeReadonly'
-                  : editable
-                    ? 'timeSeries.codeEditable'
-                    : 'timeSeries.codeReadonly',
-              )}
-            </span>
-            <Tag>{store.language === 'python' ? 'Python · py-v1' : 'Factor Definition V2'}</Tag>
-          </div>
-          {editable && store.selectedKey && <FactorIdentityBar />}
-          <div className="jx-factor-timeDefinitionAudit">
-            <span>{t(store.isPanel ? 'panel.methodBadge' : 'timeSeries.methodBadge')}</span>
-            <span>{t('timeSeries.inputAudit', { inputs: inputs || '—' })}</span>
-            <span>{t('timeSeries.windowAudit', { value: window })}</span>
-            <span>{t(store.isPanel ? 'panel.assetScopeAudit' : 'timeSeries.assetScopeAudit')}</span>
-          </div>
-          <div className="jx-factor-code">
-            <Suspense fallback={<div className="jx-factor-codeEmpty">{t('editorLoading')}</div>}>
-              <FactorEditor
-                value={store.code}
-                onChange={(value) => store.setCode(value)}
-                language={store.language}
-                documentId={store.selectedKey || 'factor'}
-                readOnly={!editable}
-              />
-            </Suspense>
-          </div>
-        </section>
-      </Splitter.Panel>
-      <Splitter.Panel defaultSize="28%" min="6%" collapsible>
-        <FactorDock />
-      </Splitter.Panel>
-    </Splitter>
+    <EditorWithLog log={<FactorDock />}>
+      <section
+        className="jx-factor-editor jx-factor-timeWorkspace"
+        data-testid="time-series-workspace"
+      >
+        <div className="jx-factor-presetBar">
+          <span className="jx-factor-presetNote">
+            {!editable && <FontAwesomeIcon icon={faLock} />}{' '}
+            {t(
+              store.isPanel
+                ? editable
+                  ? 'panel.codeEditable'
+                  : 'panel.codeReadonly'
+                : editable
+                  ? 'timeSeries.codeEditable'
+                  : 'timeSeries.codeReadonly',
+            )}
+          </span>
+          <Tag>{store.language === 'python' ? 'Python · py-v1' : 'Factor Definition V2'}</Tag>
+        </div>
+        {editable && store.selectedKey && <FactorIdentityBar />}
+        <div className="jx-factor-timeDefinitionAudit">
+          <span>{t(store.isPanel ? 'panel.methodBadge' : 'timeSeries.methodBadge')}</span>
+          <span>{t('timeSeries.inputAudit', { inputs: inputs || '—' })}</span>
+          <span>{t('timeSeries.windowAudit', { value: window })}</span>
+          <span>{t(store.isPanel ? 'panel.assetScopeAudit' : 'timeSeries.assetScopeAudit')}</span>
+        </div>
+        <div className="jx-factor-code">
+          <Suspense fallback={<div className="jx-factor-codeEmpty">{t('editorLoading')}</div>}>
+            <FactorEditor
+              value={store.code}
+              onChange={(value) => store.setCode(value)}
+              language={store.language}
+              documentId={store.selectedKey || 'factor'}
+              readOnly={!editable}
+            />
+          </Suspense>
+        </div>
+      </section>
+    </EditorWithLog>
   );
 }, 'TimeSeriesWorkspace');
 
@@ -1672,9 +1686,9 @@ const TimeSeriesReportBody = complex.component(() => {
   }
   return (
     <div className="jx-factor-timeReport" data-testid="time-series-report">
-      <Alert type="info" showIcon title={t('timeSeries.reportNotice')} />
+      <p className="jx-factor-methodNote">{t('timeSeries.reportNotice')}</p>
 
-      <div className="jx-factor-timeAudit">
+      <div className="jx-factor-timeAudit jx-factor-timeAudit--meta">
         <Metric label={t('timeSeries.researchType')} value={t('timeSeries.methodBadge')} />
         <Metric
           label={t('timeSeries.target')}
@@ -1756,14 +1770,24 @@ const PanelReportBody = complex.component(() => {
     <div className="jx-factor-timeReport" data-testid="panel-report">
       {report.skippedPeriods > 0 && (
         <div className="jx-factor-limitation" role="note">
-          {t('overview.excluded', {
-            considered: report.skippedPeriods + report.periods,
-            skipped: report.skippedPeriods,
-            analyzed: report.periods,
-          })}
+          <span>
+            {t('overview.excluded', {
+              considered: report.skippedPeriods + report.periods,
+              skipped: report.skippedPeriods,
+              analyzed: report.periods,
+            })}
+          </span>
+          <a className="jx-workbench-link" href="#panel-coverage">
+            {t('panel.coverageTitle')}
+          </a>
+          <small>
+            {spec.minimumAssetsPerPeriod
+              ? t('panelThreshold', { minimum: spec.minimumAssetsPerPeriod })
+              : t('panelNoDetails')}
+          </small>
         </div>
       )}
-      <Alert type="info" showIcon title={t('panel.reportNotice')} />
+      <p className="jx-factor-methodNote">{t('panel.reportNotice')}</p>
       <div className="jx-factor-sectionTitle">{t('panel.evidenceTitle')}</div>
       <div className="jx-factor-timeAudit">
         <Metric label={t('panel.rankIcMean')} value={report.rankIcMean.toFixed(3)} />
@@ -1782,7 +1806,7 @@ const PanelReportBody = complex.component(() => {
         <Metric label={t('panel.turnover')} value={pct(report.averageOneWayTurnover)} />
       </div>
 
-      <div className="jx-factor-timeAudit">
+      <div className="jx-factor-timeAudit jx-factor-timeAudit--meta">
         <Metric label={t('panel.researchType')} value={t('panel.methodBadge')} />
         <Metric
           label={t('panel.target')}
@@ -1865,7 +1889,9 @@ const PanelReportBody = complex.component(() => {
         </>
       )}
 
-      <div className="jx-factor-sectionTitle">{t('panel.coverageTitle')}</div>
+      <div id="panel-coverage" className="jx-factor-sectionTitle">
+        {t('panel.coverageTitle')}
+      </div>
       <div className="jx-factor-timeAssetList">
         {report.coverage.byAsset.map((row) => (
           <div className="jx-factor-timeAssetCard" key={row.assetId}>

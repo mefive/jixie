@@ -1,13 +1,13 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-bg: #f7f7f7;
+  --color-bg: #f6f6f6;
   --color-card: #ffffff;
-  --color-ink: #1f2329;
-  --color-muted: #8a9099;
-  --color-line: #e8eaed;
-  --color-primary: #111827;
-  --color-chip: #eef0f2;
+  --color-ink: #202020;
+  --color-muted: #656565;
+  --color-line: #e4e4e4;
+  --color-primary: #252525;
+  --color-chip: #efefef;
 }
 
 html,
@@ -26,4 +26,16 @@ body {
   color: var(--color-ink);
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+body :is(a, button, summary):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+@media (width < 600px) {
+  body :is(header a, header button, nav a, summary) {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }

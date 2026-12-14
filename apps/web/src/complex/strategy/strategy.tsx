@@ -1,5 +1,5 @@
 import { useMediaQuery } from '@src/styles/use-media-query';
-import { Workbench, ReportHeader } from '@src/components/workbench';
+import { Workbench, ReportHeader, EditorWithLog } from '@src/components/workbench';
 import type { ResearchDataReferenceV1 } from '@jixie/shared';
 import { EmbeddedAnalysisToolbar } from '@src/components/embedded-analysis/embedded-analysis-toolbar';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
@@ -24,14 +24,12 @@ import {
   Drawer,
   Segmented,
   Select,
-  Splitter,
   Table,
   Tabs,
 } from 'antd';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 import {
-  faPaperPlane,
   faCheck,
   faPlay,
   faPlus,
@@ -197,16 +195,11 @@ export const Strategy = complex.component(() => {
           className="jx-strategy-body"
           agent={<AgentPanel onNew={openNewModal} onOpenStrategy={onOpenStrategy} />}
           editor={
-            <Splitter orientation="vertical">
-              <Splitter.Panel min="20%">
-                <section className="jx-strategy-editor">
-                  <StrategyCode />
-                </section>
-              </Splitter.Panel>
-              <Splitter.Panel defaultSize="28%" min="6%" collapsible>
-                <LogDock />
-              </Splitter.Panel>
-            </Splitter>
+            <EditorWithLog log={<LogDock />}>
+              <section className="jx-strategy-editor">
+                <StrategyCode />
+              </section>
+            </EditorWithLog>
           }
           hasReport={!!store.result && !store.running}
           initialPanel="editor"
@@ -372,14 +365,14 @@ const NewStrategyPrompt = complex.component(
           />
           <Button
             type="primary"
-            shape="circle"
             className="jx-strategy-heroSend"
             aria-label={t('sendPrompt')}
             title={t('sendPrompt')}
-            icon={<FontAwesomeIcon icon={faPaperPlane} />}
             disabled={!text.trim()}
             onClick={submit}
-          />
+          >
+            {t('sendPrompt')}
+          </Button>
         </div>
 
         <div className="jx-strategy-examples">

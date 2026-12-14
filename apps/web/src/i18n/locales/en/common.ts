@@ -7,6 +7,8 @@ export const enCommon: typeof zhCommon = {
   chartKeyboard:
     'Chart. Use the left and right arrow keys to inspect values. Press Esc to dismiss.',
   workbench: {
+    openLog: 'Show run log',
+    closeLog: 'Hide run log',
     showCode: 'View code',
     expandReport: 'Expand report',
     report: 'Report',
@@ -15,6 +17,8 @@ export const enCommon: typeof zhCommon = {
     hideAgent: 'Hide assistant',
   },
   nav: {
+    quotes: 'Quotes',
+    trades: 'Trade detail',
     strategy: 'Strategy',
     research: 'Research',
     factor: 'Factors',

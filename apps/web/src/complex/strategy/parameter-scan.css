@@ -22,7 +22,7 @@
 }
 
 .jx-parameterScan-dimension {
-  @apply grid grid-cols-[100px_1fr] items-center gap-2;
+  @apply flex min-w-0 flex-col gap-2;
 }
 
 .jx-parameterScan-label {
@@ -34,7 +34,7 @@
 }
 
 .jx-parameterScan-capitalHint {
-  @apply col-start-2 text-xs text-muted;
+  @apply text-xs text-muted;
 }
 
 .jx-parameterScan-empty {
@@ -67,4 +67,39 @@
 
 .jx-parameterScan-capacityValue {
   @apply text-sm text-ink;
+}
+
+.jx-parameterScan-scroll {
+  @apply min-w-0 overflow-x-auto;
+}
+
+.jx-parameterScan-chart.jx-parameterScan-heatmap {
+  @apply h-full w-full;
+}
+
+.jx-parameterScan-legend {
+  @apply flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-secondary;
+  font-variant-numeric: tabular-nums;
+}
+
+.jx-parameterScan-legend span {
+  @apply inline-flex items-center gap-1;
+}
+
+.jx-parameterScan-legend i {
+  @apply block h-3 w-3 rounded-sm border border-line;
+}
+
+.jx-parameterScan-toolbar:empty {
+  display: none;
+}
+
+@media (width < 600px) {
+  .jx-parameterScan {
+    @apply px-0;
+  }
+
+  .jx-parameterScan-capacityInsights {
+    grid-template-columns: 1fr;
+  }
 }

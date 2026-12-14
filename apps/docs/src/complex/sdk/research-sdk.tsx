@@ -1,3 +1,4 @@
+import { SdkNavigation } from './sdk-navigation';
 import { useEffect, useState } from 'react';
 import classNames from 'classnames';
 import { RESEARCH_SDK_CONTRACT_V1, renderResearchSdkPythonParameter } from '@jixie/shared';
@@ -36,7 +37,7 @@ export const ResearchSdk = complex.component(() => {
     <div className="jx-docs">
       <PublicDocsHeader current="sdk" sdkKind="research" />
       <div className="jx-docs-layout">
-        <nav className="jx-docs-nav" aria-label="Research Python SDK">
+        <SdkNavigation label={t('研究 SDK 目录', 'Research SDK index')}>
           <a className="jx-docs-navLink" href="/docs/sdk">
             {t('策略 SDK', 'Strategy SDK')}
           </a>
@@ -59,10 +60,10 @@ export const ResearchSdk = complex.component(() => {
                 ))}
             </div>
           ))}
-        </nav>
+        </SdkNavigation>
         <main className="jx-docs-main">
           <div className="jx-docs-eyebrow">Research Python SDK</div>
-          <h1 className="jx-docs-h2">{method.qualifiedName}</h1>
+          <h1 className="jx-docs-title">{method.qualifiedName}</h1>
           <p className="jx-docs-p">{t(method.descriptionZh, method.descriptionEn)}</p>
           <pre className="jx-docs-code">{signature}</pre>
           <section className="jx-docs-section">

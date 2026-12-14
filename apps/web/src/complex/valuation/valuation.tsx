@@ -1,6 +1,6 @@
 import { valuationScale } from '@src/styles/charts';
 import { lazy, Suspense, useMemo, useState } from 'react';
-import { Alert, Segmented, Select, Skeleton } from 'antd';
+import { Alert, Button, Segmented, Select, Skeleton } from 'antd';
 import { useTranslation } from 'react-i18next';
 import type {
   IndexValuationMetric,
@@ -52,19 +52,34 @@ export const Valuation = complex.component(() => {
             />
           </div>
           <span className="jx-valuation-toolbarMeta">
-            {series ? t('updated', { date: formatDate(series.asOf) }) : t('loading')}
+            {!store.seriesLoader.error &&
+              (loading ? t('loading') : t('updated', { date: formatDate(series.asOf) }))}
           </span>
         </section>
 
+        {store.catalogLoader.error && !store.seriesLoader.error && (
+          <Alert
+            type="warning"
+            title={t('catalogFailed')}
+            action={<Button onClick={() => store.load()}>{t('retry')}</Button>}
+          />
+        )}
         {store.seriesLoader.error ? (
           <Alert
             type="error"
             showIcon
-            message={t('loadFailed')}
+            title={t('loadFailed')}
+            action={<Button onClick={() => store.load()}>{t('retry')}</Button>}
             description={store.seriesLoader.errorObject?.message}
           />
         ) : loading ? (
           <DashboardSkeleton />
+        ) : !series.points.length ? (
+          <Alert
+            type="info"
+            title={t('empty')}
+            action={<Button onClick={() => store.load()}>{t('retry')}</Button>}
+          />
         ) : (
           <>
             <section className="jx-valuation-summary" aria-label={t('summaryLabel')}>

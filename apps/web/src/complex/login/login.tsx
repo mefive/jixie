@@ -37,7 +37,11 @@ export const Login = complex.component(() => {
         {store.step === 'invite' && <InviteStep />}
         {store.step === 'verify' && <VerifyStep />}
 
-        {store.errorMessage && <div className="jx-login-error">{store.errorMessage}</div>}
+        {store.errorMessage && (
+          <div className="jx-login-error" role="alert" id="login-error">
+            {store.errorMessage}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -62,8 +66,15 @@ const EmailStep = complex.component(() => {
         void store.submitEmail();
       }}
     >
-      <label className="jx-login-label">{t('email')}</label>
+      <label htmlFor="login-email" className="jx-login-label">
+        {t('email')}
+      </label>
       <input
+        id="login-email"
+        required
+        autoComplete="email"
+        aria-invalid={!!store.errorMessage}
+        aria-describedby={store.errorMessage ? 'login-error' : undefined}
         className="jx-login-input"
         type="email"
         autoFocus
@@ -97,28 +108,42 @@ const InviteStep = complex.component(() => {
   const store = complex.useStore();
   const { t } = useTranslation('login');
   const loading = store.requestLoader.loading;
+  // 接受带分隔符的粘贴内容，邀请码是否可用仍由服务端校验。
+  // Accept pasted separators. Only the server determines whether an invite is usable.
+  const valid = /^[a-z0-9]{12}$/i.test(store.inviteCode.replace(/[\s_-]/g, ''));
+
   return (
     <form
       className="jx-login-form"
       onSubmit={(e) => {
         e.preventDefault();
-        void store.submitInvite();
+        if (valid && !loading) {
+          void store.submitInvite();
+        }
       }}
     >
       <div className="jx-login-hint">{t('inviteHint')}</div>
-      <label className="jx-login-label">{t('inviteCode')}</label>
+      <label htmlFor="login-invite" className="jx-login-label">
+        {t('inviteCode')}
+      </label>
       <input
+        id="login-invite"
+        required
+        autoComplete="off"
+        aria-invalid={!!store.errorMessage}
+        aria-describedby={store.errorMessage ? 'login-error' : undefined}
         className="jx-login-input"
         autoFocus
         placeholder={t('invitePlaceholder')}
         value={store.inviteCode}
         onChange={(e) => store.setInviteCode(e.target.value)}
       />
-      <button
-        className="jx-login-button"
-        type="submit"
-        disabled={loading || !store.inviteCode.trim()}
-      >
+      {store.inviteCode && !valid && (
+        <span role="status" className="jx-login-hint">
+          {t('inviteFormat')}
+        </span>
+      )}
+      <button className="jx-login-button" type="submit" disabled={loading || !valid}>
         {loading && <FontAwesomeIcon icon={faSpinner} spin />} {t('sendCode')}
       </button>
       <button className="jx-login-back" type="button" onClick={() => store.back()}>
@@ -146,8 +171,15 @@ const VerifyStep = complex.component(() => {
       }}
     >
       <div className="jx-login-hint">{t('codeSentTo', { email: store.email })}</div>
-      <label className="jx-login-label">{t('codeLabel')}</label>
+      <label htmlFor="login-code" className="jx-login-label">
+        {t('codeLabel')}
+      </label>
       <input
+        id="login-code"
+        required
+        autoComplete="one-time-code"
+        aria-invalid={!!store.errorMessage}
+        aria-describedby={store.errorMessage ? 'login-error' : undefined}
         className="jx-login-input jx-login-input--code"
         autoFocus
         inputMode="numeric"

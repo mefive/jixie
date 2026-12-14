@@ -8,6 +8,7 @@ export const enLogin: typeof zhLogin = {
   developmentLogin: 'Development login',
   inviteHint: 'Registering a new email requires an invite code',
   inviteCode: 'Invite code',
+  inviteFormat: 'Enter 12 letters or numbers. Spaces, hyphens and underscores are allowed.',
   invitePlaceholder: '12-character invite code',
   sendCode: 'Send code',
   changeEmail: 'Use a different email',

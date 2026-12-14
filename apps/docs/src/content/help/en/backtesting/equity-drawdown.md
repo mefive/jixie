@@ -17,7 +17,7 @@ In the image, **1** is the drawdown chart and **2** is the monthly-return table.
 
 ## Read the equity chart
 
-- **Strategy equity** is account value over time.
+- **Account equity (CNY)** shows the account value in yuan over time.
 - The default performance benchmark is the CSI 300 total-return index, rebased to the strategy's starting value.
 - Lines are comparable only when they share the same dates and starting basis.
 - A high ending value does not mean the path avoided large losses.

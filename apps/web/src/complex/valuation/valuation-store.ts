@@ -32,8 +32,7 @@ export class ValuationStore extends BaseStore<ValuationSetupParams> {
     this.registCleaner(() => this.catalogLoader.cleanup());
     this.registCleaner(() => this.seriesLoader.cleanup());
 
-    void this.catalogLoader.run();
-    void this.seriesLoader.run(this.code);
+    this.load();
   }
 
   public setCode(code: string) {
@@ -42,6 +41,14 @@ export class ValuationStore extends BaseStore<ValuationSetupParams> {
     }
 
     this.code = code;
-    void this.seriesLoader.run(code);
+    this.load();
+  }
+
+  public load() {
+    if (!this.catalogLoader.loaded && !this.catalogLoader.loading) {
+      void this.catalogLoader.run().catch(() => {});
+    }
+
+    void this.seriesLoader.run(this.code).catch(() => {});
   }
 }

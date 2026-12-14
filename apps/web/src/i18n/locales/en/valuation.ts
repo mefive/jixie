@@ -1,6 +1,9 @@
 import type { zhValuation } from '../zh/valuation';
 
 export const enValuation: typeof zhValuation = {
+  catalogFailed: 'Could not load the index list',
+  retry: 'Retry',
+  empty: 'No valuation data available',
   pageTitle: 'Index valuation',
   selectIndex: 'Index',
   updated: 'Data through {{date}}',

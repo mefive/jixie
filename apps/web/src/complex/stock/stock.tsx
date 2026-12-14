@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Segmented } from 'antd';
+import { Button, Segmented } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { complex } from './complex';
 import type { Adjust } from './stock-chart';
@@ -17,6 +17,9 @@ export const Stock = complex.component(() => {
   const { t } = useTranslation('stock');
   const series = store.seriesLoader.result;
   const loading = store.seriesLoader.loading;
+  const hasPrices = series?.points.some((point) => point.close != null);
+  const retry = (): void => void store.seriesLoader.run().catch(() => {});
+
   const [scale, setScale] = useState<'linear' | 'log'>('linear'); // price Y axis: linear/log (pure UI state)
   const [adjust, setAdjust] = useState<Adjust>('qfq'); // adjustment mode, defaults to forward-adjustment (qfq)
 
@@ -24,45 +27,60 @@ export const Stock = complex.component(() => {
     <div className="jx-stock">
       <main className="jx-stock-body">
         <div className="jx-stock-head">
-          <span className="jx-stock-title">{series ? series.name : store.id}</span>
-          <span className="jx-stock-code">
-            {store.assetType} · {series?.tsCode ?? store.id}
-          </span>
-          {(store.assetType === 'stock' || store.assetType === 'etf') && (
-            <Segmented
-              className="jx-stock-toggle"
-              size="small"
-              value={adjust}
-              onChange={(v) => setAdjust(v as Adjust)}
-              options={[
-                { label: t('adjust.qfq'), value: 'qfq' },
-                { label: t('adjust.hfq'), value: 'hfq' },
-                { label: t('adjust.none'), value: 'none' },
-              ]}
-            />
+          <div className="jx-stock-identity">
+            <h1 className="jx-stock-title">{series?.name || store.id}</h1>
+            <span className="jx-stock-code">
+              {t('asset.' + store.assetType)} · {series?.tsCode ?? store.id}
+            </span>
+          </div>
+          {hasPrices && (
+            <div className="jx-stock-actions">
+              {(store.assetType === 'stock' || store.assetType === 'etf') && (
+                <Segmented
+                  className="jx-stock-toggle"
+                  size="small"
+                  value={adjust}
+                  onChange={(v) => setAdjust(v as Adjust)}
+                  options={[
+                    { label: t('adjust.qfq'), value: 'qfq' },
+                    { label: t('adjust.hfq'), value: 'hfq' },
+                    { label: t('adjust.none'), value: 'none' },
+                  ]}
+                />
+              )}
+              <Segmented
+                className="jx-stock-toggle"
+                size="small"
+                value={scale}
+                onChange={(v) => setScale(v as 'linear' | 'log')}
+                options={[
+                  { label: t('scale.linear'), value: 'linear' },
+                  { label: t('scale.log'), value: 'log' },
+                ]}
+              />
+            </div>
           )}
-          <Segmented
-            className="jx-stock-toggle"
-            size="small"
-            value={scale}
-            onChange={(v) => setScale(v as 'linear' | 'log')}
-            options={[
-              { label: t('scale.linear'), value: 'linear' },
-              { label: t('scale.log'), value: 'log' },
-            ]}
-          />
         </div>
 
         {store.seriesLoader.error ? (
           <div className="jx-stock-placeholder jx-stock-placeholder--error">
-            {t('loadFailed', { message: store.seriesLoader.errorObject?.message })}
+            <span role="alert">
+              {t('loadFailed', { message: store.seriesLoader.errorObject?.message })}
+            </span>
+            <Button onClick={retry}>{t('retry')}</Button>
           </div>
         ) : loading || !series ? (
           <ChartSkeleton />
+        ) : !hasPrices ? (
+          <div className="jx-stock-placeholder" role="status">
+            <span>{t('empty')}</span>
+            <Button onClick={retry}>{t('retry')}</Button>
+          </div>
         ) : (
           <Suspense fallback={<ChartSkeleton />}>
             <StockChart
               series={series}
+              index={store.assetType === 'index'}
               logY={scale === 'log'}
               adjust={adjust}
               className="jx-stock-chart"

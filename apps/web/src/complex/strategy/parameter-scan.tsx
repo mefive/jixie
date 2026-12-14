@@ -1,3 +1,5 @@
+import { compareTableValues } from '@src/components/table-values';
+import { tradingDate } from './nav-labels';
 import dayjs from 'dayjs';
 import { lazy, Suspense, useState } from 'react';
 import type {
@@ -279,12 +281,14 @@ export const ParameterScanPanel = complex.component(() => {
   const { t } = useTranslation('strategy');
   const [metric, setMetric] = useState<ScanMetric>('annReturn');
   const report = store.scanReport;
+  const loading = store.latestScanLoader.loading || store.scanReportLoader.loading;
+  const error = store.scanError || store.latestScanLoader.errorObject?.message;
+  const empty = !report && !store.scanPoller.running && !error && !loading;
 
   return (
     <div className="jx-parameterScan">
       <div className="jx-parameterScan-toolbar">
-        <ParameterScanButton />
-        {report?.spec.view !== 'sizing' && report?.spec.view !== 'capacity' ? (
+        {report?.payload && report.spec.view !== 'sizing' && report.spec.view !== 'capacity' ? (
           <Select
             className="jx-parameterScan-metric"
             value={metric}
@@ -300,7 +304,16 @@ export const ParameterScanPanel = complex.component(() => {
       {store.scanNeedsRerun ? (
         <div className="jx-parameterScan-meta">{t('scanNeedsRerun')}</div>
       ) : null}
-      {store.scanError ? <div className="jx-parameterScan-error">{store.scanError}</div> : null}
+      {error && (
+        <div role="alert" className="jx-parameterScan-error">
+          {error}
+        </div>
+      )}
+      {!report && loading && (
+        <div role="status" className="jx-parameterScan-empty">
+          {t('scanLoading')}
+        </div>
+      )}
       {store.scanPoller.running ? (
         <div className="jx-parameterScan-progress">
           <LogView
@@ -313,32 +326,28 @@ export const ParameterScanPanel = complex.component(() => {
           />
         </div>
       ) : null}
-      {!report && !store.scanPoller.running ? (
-        <div className="jx-parameterScan-empty">{t('scanEmpty')}</div>
-      ) : null}
+      {empty ? <div className="jx-parameterScan-empty">{t('scanEmpty')}</div> : null}
       {report?.status === 'done' && report.payload ? (
         <>
           <div className="jx-parameterScan-meta">
             {t('scanMeta', {
               count: report.payload.cells.length,
-              cutoff: report.dataCutoff ?? '—',
+              cutoff: tradingDate(report.dataCutoff),
             })}
           </div>
           <div className="jx-parameterScan-meta">
             {t('resultSettings', {
-              start: report.settings.start,
-              end: report.settings.end,
+              start: tradingDate(report.settings.start),
+              end: tradingDate(report.settings.end),
               capital: report.settings.initialCash.toLocaleString(),
             })}
           </div>
           <Suspense fallback={<div className="jx-parameterScan-chart" />}>
             <ParameterScanChart report={report} metric={metric} />
           </Suspense>
-          {report.spec.view === 'sizing' ? <SizingTable report={report} /> : null}
+
           {report.spec.view === 'capacity' ? <CapacitySummary report={report} /> : null}
-          {!report.spec.view || report.spec.view === 'parameters' ? (
-            <ScanTable report={report} metric={metric} />
-          ) : null}
+          <ScanTable report={report} metric={metric} />
         </>
       ) : null}
     </div>
@@ -357,57 +366,6 @@ interface ScanDimensionProps {
   options: { value: string; label: string }[];
   onParameter(value: string): void;
   onValues(value: string): void;
-}
-
-/**
- * 展示仓位扫描的目标与对应绩效，供规模比较。
- *
- * Present sizing targets and their performance for position-scale comparison.
- */
-function SizingTable({ report }: { report: StrategyScanReport }) {
-  const { t } = useTranslation('strategy');
-  const dimension = report.spec.dimensions[0];
-  const rows = report.payload!.cells.map((cell, index) => ({
-    key: index,
-    scheme: String(cell.params[dimension.key]),
-    annReturn: formatMetric('annReturn', cell.full),
-    maxDrawdown: formatMetric('maxDrawdown', cell.full),
-    annVolatility: formatMetric('annVolatility', cell.full),
-    maxUnderwaterDays: formatMetric('maxUnderwaterDays', cell.full),
-    sharpe: formatMetric('sharpe', cell.full),
-  }));
-  return (
-    <Table
-      className="jx-parameterScan-table"
-      size="small"
-      pagination={false}
-      columns={[
-        { title: dimension.key, dataIndex: 'scheme', key: 'scheme' },
-        { title: t('metricAnnReturn'), dataIndex: 'annReturn', align: 'right', key: 'annReturn' },
-        {
-          title: t('metricMaxDrawdown'),
-          dataIndex: 'maxDrawdown',
-          align: 'right',
-          key: 'maxDrawdown',
-        },
-        {
-          title: t('scanMetricVolatility'),
-          dataIndex: 'annVolatility',
-          align: 'right',
-          key: 'annVolatility',
-        },
-        {
-          title: t('scanMetricUnderwater'),
-          dataIndex: 'maxUnderwaterDays',
-          align: 'right',
-          key: 'maxUnderwaterDays',
-        },
-        { title: t('scanMetricSharpe'), dataIndex: 'sharpe', align: 'right', key: 'sharpe' },
-      ]}
-      dataSource={rows}
-      scroll={{ x: 'max-content' }}
-    />
-  );
 }
 
 /**
@@ -432,63 +390,22 @@ function CapacitySummary({ report }: { report: StrategyScanReport }) {
     cell
       ? formatCapital(Number(cell.params[dimension.key]), i18n.resolvedLanguage)
       : t('scanNotReached');
-  const rows = cells.map((cell, index) => ({
-    key: index,
-    capital: formatCapital(Number(cell.params[dimension.key]), i18n.resolvedLanguage),
-    annReturn: formatMetric('annReturn', cell.full),
-    annSlippageDrag: formatMetric('annSlippageDrag', cell.full),
-    totalSlippage: formatMetric('totalSlippage', cell.full),
-    maxDrawdown: formatMetric('maxDrawdown', cell.full),
-    trades: cell.full?.trades ?? '—',
-  }));
 
   return (
-    <>
-      <div className="jx-parameterScan-capacityInsights">
-        <div className="jx-parameterScan-capacityInsight">
-          <span>{t('scanCapacityBaseline')}</span>
-          <strong className="jx-parameterScan-capacityValue">{capital(baseline)}</strong>
-        </div>
-        <div className="jx-parameterScan-capacityInsight">
-          <span>{t('scanCapacitySlippageThreshold')}</span>
-          <strong className="jx-parameterScan-capacityValue">{capital(slippageThreshold)}</strong>
-        </div>
-        <div className="jx-parameterScan-capacityInsight">
-          <span>{t('scanCapacityHalfReturnThreshold')}</span>
-          <strong className="jx-parameterScan-capacityValue">{capital(halfReturnThreshold)}</strong>
-        </div>
+    <div className="jx-parameterScan-capacityInsights">
+      <div className="jx-parameterScan-capacityInsight">
+        <span>{t('scanCapacityBaseline')}</span>
+        <strong className="jx-parameterScan-capacityValue">{capital(baseline)}</strong>
       </div>
-      <Table
-        className="jx-parameterScan-table"
-        size="small"
-        pagination={false}
-        columns={[
-          { title: t('scanCapital'), dataIndex: 'capital', align: 'right', key: 'capital' },
-          { title: t('metricAnnReturn'), dataIndex: 'annReturn', align: 'right', key: 'annReturn' },
-          {
-            title: t('scanMetricSlippageDrag'),
-            dataIndex: 'annSlippageDrag',
-            align: 'right',
-            key: 'annSlippageDrag',
-          },
-          {
-            title: t('metricSlippage'),
-            dataIndex: 'totalSlippage',
-            align: 'right',
-            key: 'totalSlippage',
-          },
-          {
-            title: t('metricMaxDrawdown'),
-            dataIndex: 'maxDrawdown',
-            align: 'right',
-            key: 'maxDrawdown',
-          },
-          { title: t('metricTrades'), dataIndex: 'trades', align: 'right', key: 'trades' },
-        ]}
-        dataSource={rows}
-        scroll={{ x: 'max-content' }}
-      />
-    </>
+      <div className="jx-parameterScan-capacityInsight">
+        <span>{t('scanCapacitySlippageThreshold')}</span>
+        <strong className="jx-parameterScan-capacityValue">{capital(slippageThreshold)}</strong>
+      </div>
+      <div className="jx-parameterScan-capacityInsight">
+        <span>{t('scanCapacityHalfReturnThreshold')}</span>
+        <strong className="jx-parameterScan-capacityValue">{capital(halfReturnThreshold)}</strong>
+      </div>
+    </div>
   );
 }
 
@@ -499,12 +416,14 @@ function ScanDimension(props: ScanDimensionProps) {
       <div className="jx-parameterScan-label">{props.label}</div>
       <Select
         className="jx-parameterScan-control"
+        aria-label={props.label}
         value={props.parameter}
         options={props.options}
         onChange={props.onParameter}
       />
       <Input
         className="jx-parameterScan-control"
+        aria-label={t('scanValuesLabel', { name: props.parameter })}
         value={props.values}
         placeholder={t('scanValuesPlaceholder')}
         onChange={(event) => props.onValues(event.target.value)}
@@ -519,43 +438,80 @@ function ScanDimension(props: ScanDimensionProps) {
  * Present parameter combinations and metrics for scan comparison.
  */
 function ScanTable({ report, metric }: { report: StrategyScanReport; metric: ScanMetric }) {
-  const { t } = useTranslation('strategy');
+  const { t, i18n } = useTranslation('strategy');
   const dimensions = report.spec.dimensions;
-  const split = !!report.spec.splitDate;
-  const columns = [
-    ...dimensions.map((dimension) => ({
-      title: dimension.key,
-      dataIndex: dimension.key,
-      key: dimension.key,
-    })),
-    ...(split
-      ? [
+  const { view, splitDate } = report.spec;
+  const rows = report.payload!.cells.map((cell, key) => ({ ...cell, key }));
+  type Row = (typeof rows)[number];
+  type Sample = 'inSample' | 'outOfSample' | 'full';
+
+  function metricColumn(key: ScanMetric, title: string, sample: Sample = 'full') {
+    return {
+      title,
+      key: sample + '-' + key,
+      align: 'right' as const,
+      render: (_: unknown, row: Row) => formatMetric(key, row[sample]),
+      sorter: (left: Row, right: Row, order?: string) =>
+        compareTableValues(metricValue(key, left[sample]), metricValue(key, right[sample]), order),
+    };
+  }
+
+  function resultColumns() {
+    switch (view) {
+      case 'sizing':
+        return [
+          metricColumn('annReturn', t('metricAnnReturn')),
+          metricColumn('maxDrawdown', t('metricMaxDrawdown')),
+          metricColumn('annVolatility', t('scanMetricVolatility')),
+          metricColumn('maxUnderwaterDays', t('scanMetricUnderwater')),
+          metricColumn('sharpe', t('scanMetricSharpe')),
+        ];
+      case 'capacity':
+        return [
+          metricColumn('annReturn', t('metricAnnReturn')),
+          metricColumn('annSlippageDrag', t('scanMetricSlippageDrag')),
+          metricColumn('totalSlippage', t('metricSlippage')),
+          metricColumn('maxDrawdown', t('metricMaxDrawdown')),
           {
-            title: t('scanInSample'),
-            dataIndex: 'inSample',
-            key: 'inSample',
+            title: t('metricTrades'),
+            key: 'trades',
+            align: 'right' as const,
+            render: (_: unknown, row: Row) => row.full?.trades ?? '—',
+            sorter: (left: Row, right: Row, order?: string) =>
+              compareTableValues(left.full?.trades, right.full?.trades, order),
           },
-          {
-            title: t('scanOutOfSample'),
-            dataIndex: 'outOfSample',
-            key: 'outOfSample',
-          },
-        ]
-      : [{ title: t('scanFullSample'), dataIndex: 'full', key: 'full' }]),
-  ];
-  const rows = report.payload!.cells.map((cell, index) => ({
-    key: index,
-    ...cell.params,
-    full: formatMetric(metric, cell.full),
-    inSample: formatMetric(metric, cell.inSample),
-    outOfSample: formatMetric(metric, cell.outOfSample),
+        ];
+      default:
+        return splitDate
+          ? [
+              metricColumn(metric, t('scanInSample'), 'inSample'),
+              metricColumn(metric, t('scanOutOfSample'), 'outOfSample'),
+            ]
+          : [metricColumn(metric, t('scanFullSample'))];
+    }
+  }
+
+  const parameters = dimensions.map(({ key }, index) => ({
+    title: view === 'capacity' ? t('scanCapital') : key,
+    key: 'param-' + key,
+    align: view === 'sizing' ? ('left' as const) : ('right' as const),
+    fixed: index === 0 ? ('start' as const) : undefined,
+    render: (_: unknown, row: Row) =>
+      view === 'capacity'
+        ? formatCapital(Number(row.params[key]), i18n.resolvedLanguage)
+        : String(row.params[key]),
+    sorter: (left: Row, right: Row) => compareTableValues(left.params[key], right.params[key]),
   }));
+  if (view === 'capacity') {
+    rows.sort(parameters[0].sorter);
+  }
+
   return (
-    <Table
+    <Table<Row>
       className="jx-parameterScan-table"
       size="small"
       pagination={false}
-      columns={columns.map((column) => ({ ...column, align: 'right' }))}
+      columns={[...parameters, ...resultColumns()]}
       dataSource={rows}
       scroll={{ x: 'max-content' }}
     />
@@ -597,8 +553,11 @@ export function metricValue(
  * Format scan metrics according to their performance units.
  */
 function formatMetric(metric: ScanMetric, summary?: BacktestMetricSummary): string {
-  const value = metricValue(metric, summary);
-  if (value == null) {
+  return formatScanValue(metric, metricValue(metric, summary));
+}
+
+export function formatScanValue(metric: ScanMetric, value: number | null | undefined) {
+  if (value == null || !Number.isFinite(value)) {
     return '—';
   }
   switch (metric) {

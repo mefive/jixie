@@ -59,9 +59,12 @@ export default function ValuationChart({ indexName, metric, points }: Props) {
       {
         type: 'value',
         scale: true,
-        name: metricName,
+        name: metric === 'turnoverRate' ? metricName + ' (%)' : metricName,
         nameTextStyle: { color: METRIC_COLOR },
-        axisLabel: { color: colors.muted },
+        axisLabel: {
+          color: colors.muted,
+          formatter: metric === 'turnoverRate' ? '{value}%' : undefined,
+        },
         splitLine: { lineStyle: { color: colors.line } },
       },
       {

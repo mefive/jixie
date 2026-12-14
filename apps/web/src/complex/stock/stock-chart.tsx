@@ -13,6 +13,7 @@ export type Adjust = 'none' | 'qfq' | 'hfq';
  */
 interface Props {
   series: StockSeries;
+  index: boolean;
   logY?: boolean; // log price axis
   adjust?: Adjust; // unadjusted / forward-adjusted (qfq) / after-adjusted (hfq)
   className?: string;
@@ -31,6 +32,7 @@ const PE_COLOR = seriesStyles[1].color;
  */
 export default function StockChart({
   series,
+  index,
   logY = false,
   adjust = 'qfq',
   className = 'jx-stock-chart',
@@ -38,7 +40,11 @@ export default function StockChart({
   const { t } = useTranslation('stock');
   const p = series.points;
   const dates = p.map((d) => d.date);
-  const isShortHistory = p.length <= 120;
+  const isShortHistory = p.length <= 120 && dates[0]?.slice(0, 4) === dates.at(-1)?.slice(0, 4);
+  const hasPe = p.some((point) => point.pe != null);
+  const hasVolume = p.some((point) => point.vol != null);
+  const right = hasPe ? 50 : 16;
+  const priceAxis = t(index ? 'chart.indexAxis' : 'chart.priceAxis');
   const hasTrueOhlc = p.some(
     (point) =>
       point.open !== point.close || point.high !== point.close || point.low !== point.close,
@@ -78,73 +84,73 @@ export default function StockChart({
     tooltip: { trigger: 'axis', axisPointer: { type: 'cross' } },
     axisPointer: { link: [{ xAxisIndex: 'all' }] },
     legend: {
-      data: [priceSeriesName, t('chart.pe')],
-      right: 8,
+      data: hasPe ? [priceSeriesName, t('chart.pe')] : [priceSeriesName],
+      left: 'center',
       top: 0,
       textStyle: { color: colors.muted },
     },
     grid: [
-      { left: 56, right: 56, top: 28, height: '64%' },
-      { left: 56, right: 56, top: '76%', bottom: 72 },
+      hasVolume
+        ? { left: 56, right, top: 52, height: '56%' }
+        : { left: 56, right, top: 52, bottom: 72 },
+      ...(hasVolume ? [{ left: 56, right, top: '75%', bottom: 72 }] : []),
     ],
-    xAxis: [
-      {
-        type: 'category',
-        data: dates,
-        boundaryGap: true,
-        axisLabel: { show: false },
-        axisLine: { lineStyle: { color: colors.line } },
+    xAxis: (hasVolume ? [0, 1] : [0]).map((gridIndex) => ({
+      type: 'category' as const,
+      gridIndex,
+      data: dates,
+      boundaryGap: true,
+      axisLabel: {
+        show: !hasVolume || gridIndex === 1,
+        hideOverlap: true,
+        formatter: (date: string) =>
+          isShortHistory
+            ? date.slice(4, 6) + '-' + date.slice(6, 8)
+            : date.slice(0, 4) + '-' + date.slice(4, 6),
+        color: colors.muted,
       },
-      {
-        type: 'category',
-        gridIndex: 1,
-        data: dates,
-        axisLabel: {
-          formatter: (date: string) =>
-            isShortHistory
-              ? `${date.slice(4, 6)}-${date.slice(6, 8)}`
-              : `${date.slice(0, 4)}-${date.slice(4, 6)}`,
-          color: colors.muted,
-        },
-        axisLine: { lineStyle: { color: colors.line } },
-      },
-    ],
+      axisLine: { lineStyle: { color: colors.line } },
+    })),
     yAxis: [
       // price (left): linear or log
       {
         type: logY ? 'log' : 'value',
         scale: !logY,
-        name: t('chart.priceAxis'),
+        name: priceAxis,
         position: 'left',
-        nameTextStyle: { color: colors.muted },
+        nameTextStyle: { color: colors.muted, align: 'left' as const },
         axisLabel: { color: colors.muted },
         splitLine: { lineStyle: { color: colors.line } },
       },
-      // PE (right second axis)
       {
+        show: hasPe,
         type: 'value',
         scale: true,
         name: t('chart.pe'),
         position: 'right',
-        nameTextStyle: { color: PE_COLOR },
+        nameTextStyle: { color: PE_COLOR, align: 'right' },
         axisLabel: { color: PE_COLOR },
         axisLine: { show: true, lineStyle: { color: PE_COLOR } },
         splitLine: { show: false },
       },
-      // volume (grid 1)
-      {
-        gridIndex: 1,
-        name: t('chart.volume'),
-        nameTextStyle: { color: colors.muted },
-        axisLabel: { show: false },
-        splitLine: { show: false },
-      },
+      ...(hasVolume
+        ? [
+            {
+              gridIndex: 1,
+              type: 'value' as const,
+              name: t('chart.volume'),
+              nameTextStyle: { color: colors.muted, align: 'left' as const },
+              axisLabel: { show: false },
+              splitLine: { show: false },
+            },
+          ]
+        : []),
     ],
     dataZoom: [
-      { type: 'inside', xAxisIndex: [0, 1], start: 0, end: 100 },
+      { type: 'inside', xAxisIndex: hasVolume ? [0, 1] : [0], start: 0, end: 100 },
       {
         type: 'slider',
-        xAxisIndex: [0, 1],
+        xAxisIndex: hasVolume ? [0, 1] : [0],
         bottom: 16,
         height: 30,
         handleSize: '90%',
@@ -176,26 +182,34 @@ export default function StockChart({
             itemStyle: { color: colors.ink },
             tooltip: { valueFormatter: formatPrice },
           },
-      {
-        name: t('chart.pe'),
-        type: 'line',
-        xAxisIndex: 0,
-        yAxisIndex: 1,
-        data: pes,
-        showSymbol: false,
-        lineStyle: seriesStyles[1],
-        itemStyle: { color: PE_COLOR },
-        tooltip: { valueFormatter: formatRatio },
-      },
-      {
-        name: t('chart.volume'),
-        type: 'bar',
-        xAxisIndex: 1,
-        yAxisIndex: 2,
-        data: vols,
-        barMaxWidth: 22,
-        tooltip: { valueFormatter: formatVolume },
-      },
+      ...(hasPe
+        ? [
+            {
+              name: t('chart.pe'),
+              type: 'line' as const,
+              xAxisIndex: 0,
+              yAxisIndex: 1,
+              data: pes,
+              showSymbol: false,
+              lineStyle: seriesStyles[1],
+              itemStyle: { color: PE_COLOR },
+              tooltip: { valueFormatter: formatRatio },
+            },
+          ]
+        : []),
+      ...(hasVolume
+        ? [
+            {
+              name: t('chart.volume'),
+              type: 'bar' as const,
+              xAxisIndex: 1,
+              yAxisIndex: 2,
+              data: vols,
+              barMaxWidth: 22,
+              tooltip: { valueFormatter: formatVolume },
+            },
+          ]
+        : []),
     ],
   };
 
@@ -205,15 +219,15 @@ export default function StockChart({
 // —— Helpers ——
 
 function formatPrice(value: unknown): string {
-  return typeof value === 'number' ? value.toFixed(2) : String(value);
+  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(2) : '—';
 }
 
 function formatRatio(value: unknown): string {
-  return typeof value === 'number' ? value.toFixed(2) : String(value);
+  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(2) : '—';
 }
 
 function formatVolume(value: unknown): string {
-  return typeof value === 'number'
+  return typeof value === 'number' && Number.isFinite(value)
     ? value.toLocaleString(undefined, { maximumFractionDigits: 2 })
-    : String(value);
+    : '—';
 }

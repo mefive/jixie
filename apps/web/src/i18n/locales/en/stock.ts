@@ -2,6 +2,9 @@ import type { zhStock } from '../zh/stock';
 
 // English mirror of zhStock (structurally identical — enforced by typeof).
 export const enStock: typeof zhStock = {
+  asset: { stock: 'Stock', etf: 'ETF', index: 'Index' },
+  empty: 'No price data available',
+  retry: 'Retry',
   adjust: {
     qfq: 'Pre-adjusted',
     hfq: 'Post-adjusted',
@@ -17,7 +20,8 @@ export const enStock: typeof zhStock = {
     candlestick: 'Candlestick',
     price: 'Price',
     pe: 'PE',
-    volume: 'Volume',
-    priceAxis: 'Price',
+    volume: 'Volume (lots)',
+    priceAxis: 'Price (CNY)',
+    indexAxis: 'Index (points)',
   },
 };

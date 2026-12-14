@@ -2,6 +2,11 @@
 // zh is the source-of-truth shape; en/factor.ts mirrors it under `typeof zhFactor`.
 export const zhFactor = {
   send: '发送',
+  startTitle: '因子研究',
+  keyFormat: '请用小写字母开头，只能包含小写字母、数字和下划线。',
+  requiredFields: '因子名称和标识均为必填项。',
+  panelThreshold: '每期至少需要 {{minimum}} 只符合条件的资产。此报告未记录被排除的具体日期。',
+  panelNoDetails: '此报告仅提供各标的的覆盖情况，未列出各期的排除原因。',
   overview: {
     noPeriodDetails: '此报告未记录各期的排除原因和日期。下方仅列出各筛选步骤的汇总数据。',
     selectAsset: '请在分析设置中至少选择一个标的。',

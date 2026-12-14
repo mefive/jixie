@@ -1,4 +1,7 @@
 export const zhValuation = {
+  catalogFailed: '指数列表加载失败',
+  retry: '重新加载',
+  empty: '暂无估值数据',
   pageTitle: '指数估值',
   selectIndex: '选择指数',
   updated: '数据更新至 {{date}}',

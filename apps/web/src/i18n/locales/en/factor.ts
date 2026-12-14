@@ -3,6 +3,13 @@ import type { zhFactor } from '../zh/factor';
 // English mirror of zhFactor (structurally identical — enforced by typeof).
 export const enFactor: typeof zhFactor = {
   send: 'Send',
+  startTitle: 'Factor research',
+  keyFormat: 'Start with a lowercase letter. Use lowercase letters, numbers and underscores only.',
+  requiredFields: 'Both the factor name and key are required.',
+  panelThreshold:
+    'At least {{minimum}} eligible assets are required per period. This report does not include the excluded dates.',
+  panelNoDetails:
+    'Asset coverage is available. This report does not list exclusion reasons for individual periods.',
   overview: {
     noPeriodDetails:
       'This report only contains aggregate filter counts. Dates and reasons for individual exclusions were not recorded.',

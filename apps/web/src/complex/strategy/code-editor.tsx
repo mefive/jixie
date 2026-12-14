@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@src/styles/use-media-query';
 import { editorTheme, editorTypography } from '@src/components/monaco-setup';
 import Editor, { type Monaco } from '@monaco-editor/react';
 import { useEffect } from 'react';
@@ -296,6 +297,7 @@ function CodeEditor({
   language: StrategyLanguage;
   onChange: (v: string) => void;
 }) {
+  const mobile = useMediaQuery('(width < 600px)');
   const locale = localeStore.locale;
 
   // Re-register the ambient SDK .d.ts whenever the UI locale changes so hover docs switch language live
@@ -350,6 +352,8 @@ function CodeEditor({
         scrollBeyondLastLine: false,
         tabSize: 2,
         automaticLayout: true,
+        wordWrap: mobile ? 'on' : 'off',
+        lineNumbersMinChars: mobile ? 2 : 5,
         padding: { top: 12, bottom: 12 },
         renderLineHighlight: 'none',
         overviewRulerLanes: 0,

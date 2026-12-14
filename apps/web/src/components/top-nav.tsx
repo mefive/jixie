@@ -32,6 +32,11 @@ export const TopNav = observer(() => {
             : 'deploymentVersion.loading',
       );
   const activeNavigationKey = navigationKey(location.pathname);
+  const detailLabel = location.pathname.startsWith('/objects/')
+    ? t('nav.quotes')
+    : location.pathname === '/trades'
+      ? t('nav.trades')
+      : null;
   const selectedNavigationKeys = activeNavigationKey ? [activeNavigationKey] : [];
   const navigationItems: MenuProps['items'] = [
     { key: 'research', label: <NavLink to="/research">{t('nav.research')}</NavLink> },
@@ -64,9 +69,10 @@ export const TopNav = observer(() => {
             aria-label={t('nav.menu')}
           >
             <span className="jx-topnav-mobileMenuText">
-              {activeNavigationKey
-                ? t(`nav.${NAVIGATION_LABEL_KEYS[activeNavigationKey]}`)
-                : t('nav.menu')}
+              {detailLabel ??
+                (activeNavigationKey
+                  ? t(`nav.${NAVIGATION_LABEL_KEYS[activeNavigationKey]}`)
+                  : t('nav.menu'))}
             </span>
           </Button>
         </Dropdown>
@@ -156,7 +162,7 @@ function navigationKey(pathname: string): NavigationKey | undefined {
   if (pathname.startsWith('/valuation')) {
     return 'valuation';
   }
-  if (pathname.startsWith('/strategy')) {
+  if (pathname.startsWith('/strategy') || pathname === '/trades') {
     return 'strategy';
   }
 

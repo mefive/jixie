@@ -311,17 +311,21 @@ export const ResearchDataCatalogPicker = reactUtils.observer(
           <Tooltip title={actionLabel ?? t('dataCatalog.insert')}>
             <Button
               type="primary"
-              shape="circle"
+              className="jx-researchDataCatalog-insert"
               disabled={!snippet}
               icon={<FontAwesomeIcon icon={faArrowRightToBracket} />}
               aria-label={actionLabel ?? t('dataCatalog.insert')}
               data-testid="research-data-catalog-insert"
               onClick={insert}
-            />
+            >
+              {actionLabel ?? t('dataCatalog.insertShort')}
+            </Button>
           </Tooltip>
         }
       >
-        <p className="jx-researchDataCatalog-intro">{intro ?? t('dataCatalog.intro')}</p>
+        <p className="jx-researchDataCatalog-intro">
+          {intro ?? t('dataCatalog.intro')} {!snippet && t('dataCatalog.chooseFirst')}
+        </p>
         <Segmented<CatalogView>
           block
           className="jx-researchDataCatalog-views"

@@ -25,7 +25,7 @@ export class StockStore extends BaseStore<StockSetupParams> {
     this.seriesLoader.setup({ request: () => fetchInstrumentSeries(this.assetType, this.id) });
     this.registCleaner(() => this.seriesLoader.cleanup());
     if (this.id) {
-      void this.seriesLoader.run();
+      void this.seriesLoader.run().catch(() => {});
     }
   }
 }

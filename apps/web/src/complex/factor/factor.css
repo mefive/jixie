@@ -803,10 +803,6 @@
   font-style: normal;
 }
 
-.jx-factor-timeAssetMetrics strong {
-  @apply mt-0.5 text-sm text-ink;
-}
-
 @container (width < 560px) {
   .jx-factor-metrics,
   .jx-factor-timeAudit {
@@ -855,5 +851,74 @@
 
   .jx-factor-paramGrid label:has([role='switch']) {
     @apply cursor-pointer items-start justify-center;
+  }
+}
+
+.jx-factor--landing {
+  @apply items-center overflow-auto bg-card;
+}
+
+.jx-factor-start {
+  @apply flex min-h-0 w-full flex-1 flex-col gap-3 p-6;
+  max-width: 840px;
+}
+
+.jx-factor-start h1 {
+  @apply m-0 text-page font-semibold;
+}
+
+.jx-factor-start p {
+  @apply m-0 text-muted;
+}
+
+.jx-factor-start .jx-factor-agent {
+  @apply min-h-0 flex-1 bg-card;
+}
+
+.jx-factor-start .jx-factor-agentTabs {
+  @apply px-0;
+}
+
+.jx-factor-start .jx-factor-libItem {
+  min-height: 40px;
+}
+
+.jx-factor-keyError {
+  @apply text-xs text-error;
+}
+
+.jx-factor-methodNote {
+  @apply m-0 text-sm text-secondary;
+}
+
+.jx-factor-timeAudit--meta {
+  @apply flex flex-wrap gap-x-6 gap-y-2 border-b border-line pb-3;
+}
+
+.jx-factor-timeAudit--meta .jx-factor-metricValue {
+  @apply text-sm font-medium text-secondary;
+}
+
+.jx-factor-timeAssetMetrics strong {
+  @apply mt-0.5 text-base font-semibold text-ink;
+  font-variant-numeric: tabular-nums;
+}
+
+.jx-factor-limitation small {
+  @apply w-full text-xs;
+}
+
+@media (width < 600px) {
+  .jx-factor-start {
+    @apply p-3;
+  }
+
+  .jx-factor-start .jx-factor-libItem {
+    min-height: var(--jx-touch);
+  }
+
+  .jx-factor-limitation > a {
+    @apply inline-flex items-center;
+    min-height: var(--jx-touch);
   }
 }

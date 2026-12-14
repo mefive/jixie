@@ -233,6 +233,8 @@ export const zhResearch = {
     },
   },
   dataCatalog: {
+    insertShort: '插入',
+    chooseFirst: '请先选择数据或报告。',
     title: '数据目录',
     open: '打开数据目录',
     intro: '查找数据或分析报告，生成读取数据的 Python 代码。',

@@ -1,3 +1,4 @@
+import { useMediaQuery } from '@src/styles/use-media-query';
 import { Button, Segmented, Splitter } from 'antd';
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -184,6 +185,46 @@ export function Workbench({
         />
       )}
     </section>
+  );
+}
+
+/**
+ * 移动端用独立按钮收起日志，避免触控分隔条时误操作。切换时保留编辑器。
+ *
+ * Use a separate touch target for logs on small screens without remounting the editor.
+ */
+export function EditorWithLog({ children, log }: { children: ReactNode; log: ReactNode }) {
+  const { t } = useTranslation('common');
+  const mobile = useMediaQuery('(width < 600px)');
+  const [closed, setClosed] = useState(false);
+
+  return (
+    <Splitter orientation="vertical">
+      <Splitter.Panel min="20%" resizable={!mobile}>
+        <div className="jx-workbench-codePanel">
+          <div className="jx-workbench-codeContent">{children}</div>
+          {mobile && (
+            <Button
+              type="text"
+              className="jx-workbench-logToggle"
+              aria-expanded={!closed}
+              onClick={() => setClosed(!closed)}
+            >
+              {t(closed ? 'workbench.openLog' : 'workbench.closeLog')}
+            </Button>
+          )}
+        </div>
+      </Splitter.Panel>
+      <Splitter.Panel
+        defaultSize="28%"
+        min={mobile ? 0 : '6%'}
+        size={mobile ? (closed ? 0 : '28%') : undefined}
+        resizable={!mobile}
+        collapsible={!mobile}
+      >
+        {log}
+      </Splitter.Panel>
+    </Splitter>
   );
 }
 

@@ -2,11 +2,11 @@
 
 /* Apple-Developer-docs reference layout, kept monochrome to match the app (ink, not Apple-blue). */
 .jx-docs {
-  --doc-text: #1d1d1f;
-  --doc-sec: #6e6e73;
-  --doc-ter: #86868b;
-  --doc-line: #d2d2d7;
-  --doc-code: #f5f5f7;
+  --doc-text: var(--color-ink);
+  --doc-sec: var(--color-muted);
+  --doc-ter: var(--color-muted);
+  --doc-line: var(--color-line);
+  --doc-code: var(--color-bg);
   @apply flex flex-col;
   min-height: 100%;
   background: #fff;
@@ -26,10 +26,10 @@
   padding: 0 28px;
 }
 
-.jx-docs-nav {
+.jx-docs-index {
   @apply sticky self-start overflow-auto;
-  top: 52px;
-  height: calc(100vh - 52px);
+  top: 48px;
+  height: calc(100dvh - 48px);
   padding: 28px 20px 40px 0;
   border-right: 1px solid var(--doc-line);
 }
@@ -42,7 +42,7 @@
   @apply font-semibold uppercase;
   margin-bottom: 6px;
   color: var(--doc-ter);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.6px;
 }
 
@@ -68,7 +68,9 @@
 /* —— content —— */
 .jx-docs-main {
   padding: 40px 0 120px 44px;
-  max-width: 740px;
+  max-width: 784px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .jx-docs-eyebrow {
@@ -81,15 +83,15 @@
 .jx-docs-title {
   @apply font-semibold;
   margin: 6px 0 14px;
-  font-size: 40px;
-  line-height: 1.1;
+  font-size: 28px;
+  line-height: 38px;
   letter-spacing: -0.02em;
 }
 
 .jx-docs-abstract {
   color: var(--doc-text);
-  font-size: 19px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 26px;
 }
 
 .jx-docs-section {
@@ -101,7 +103,8 @@
 .jx-docs-h2 {
   @apply font-semibold;
   margin-bottom: 14px;
-  font-size: 26px;
+  font-size: 20px;
+  line-height: 28px;
   letter-spacing: -0.01em;
 }
 
@@ -114,19 +117,19 @@
 .jx-docs-p {
   margin-bottom: 14px;
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 26px;
 }
 
 .jx-docs-code {
   @apply overflow-auto;
   margin: 6px 0;
   padding: 18px 20px;
-  border-radius: 14px;
+  border-radius: 8px;
   background: var(--doc-code);
   color: #2c2c2e;
   font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
-  line-height: 1.7;
+  line-height: 20px;
   white-space: pre;
 }
 
@@ -136,14 +139,14 @@
   gap: 1px;
   margin-top: 8px;
   border: 1px solid var(--doc-line);
-  border-radius: 14px;
+  border-radius: 8px;
   overflow: hidden;
   background: var(--doc-line);
 }
 
 .jx-docs-rule {
   @apply grid items-baseline;
-  grid-template-columns: 132px 1fr;
+  grid-template-columns: 132px minmax(0, 1fr);
   gap: 16px;
   padding: 13px 18px;
   background: #fff;
@@ -174,14 +177,14 @@
 .jx-docs-symKind {
   @apply font-semibold uppercase;
   color: var(--doc-ter);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.6px;
 }
 
 .jx-docs-symName {
   @apply font-semibold;
   margin: 4px 0 8px;
-  font-size: 24px;
+  font-size: 20px;
   letter-spacing: -0.01em;
 }
 
@@ -196,18 +199,18 @@
   @apply font-semibold uppercase;
   margin-bottom: 8px;
   color: var(--doc-ter);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.6px;
 }
 
 .jx-docs-decl {
   @apply overflow-auto;
   padding: 14px 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--doc-code);
   font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 13.5px;
-  line-height: 1.55;
+  font-size: 13px;
+  line-height: 20px;
   white-space: pre;
 }
 
@@ -237,4 +240,87 @@
 .jx-docs-mono {
   font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 13px;
+}
+
+.jx-docs-toggle {
+  display: none;
+}
+
+.jx-docs-section,
+.jx-docs-main {
+  scroll-margin-top: 64px;
+}
+
+@media (width < 960px) {
+  .jx-docs-layout {
+    @apply block;
+    padding: 16px;
+  }
+
+  .jx-docs-index {
+    @apply static mx-auto h-auto border-0 p-0;
+    max-width: 740px;
+    overflow: visible;
+  }
+
+  .jx-docs-toggle {
+    @apply flex w-full cursor-pointer items-center justify-between rounded-md border border-line bg-bg px-4 font-medium;
+    min-height: 44px;
+  }
+
+  .jx-docs-toggle::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-bottom: 2px solid currentColor;
+    border-right: 2px solid currentColor;
+    transform: rotate(45deg);
+  }
+
+  .jx-docs-toggle[aria-expanded='true']::after {
+    transform: rotate(225deg);
+  }
+
+  .jx-docs-toggle[aria-expanded='false'] + .jx-docs-nav {
+    display: none;
+  }
+
+  .jx-docs-nav {
+    @apply overflow-auto border-b border-line py-2;
+    max-height: 55dvh;
+  }
+
+  .jx-docs-navLink {
+    @apply flex items-center;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+  }
+
+  .jx-docs-main {
+    @apply mx-auto;
+    padding: 24px 0 64px;
+    max-width: 740px;
+  }
+
+  .jx-docs-section {
+    margin-top: 32px;
+    padding-top: 16px;
+  }
+}
+
+@media (width < 600px) {
+  .jx-docs-rule {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .jx-docs-title {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .jx-docs-decl,
+  .jx-docs-code {
+    padding: 12px;
+  }
 }

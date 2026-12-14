@@ -98,6 +98,25 @@ try {
     throw new Error('SDK to help navigation performed a full-page reload');
   }
 
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const runtime of ['strategy', 'research']) {
+    await page.goto(BASE + '/docs/sdk' + (runtime === 'research' ? '?runtime=research' : ''));
+    const toggle = page.locator('.jx-docs-toggle');
+    await toggle.waitFor();
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok((await page.locator('.jx-docs-main').boundingBox()).width > 320);
+
+    await toggle.click();
+    const entry = page.locator('.jx-docs-navGroup a').first();
+    const anchor = await entry.getAttribute('href');
+    await entry.click();
+    await page.waitForURL((url) => url.hash === anchor);
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    await page.screenshot({ path: SHOTS + 'sdk-' + runtime + '-mobile.png' });
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
   await page.goto(`${BASE}/learn`, { waitUntil: 'domcontentloaded' });
   await page.waitForURL('**/docs/help');
 

@@ -857,11 +857,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     slug: 'backtesting/equity-drawdown',
     group: 'backtesting',
     title: {
-      zh: '查看净值、回撤和月度收益',
+      zh: '查看账户权益、回撤和月度收益',
       en: 'Read equity, drawdown, and monthly returns',
     },
     summary: {
-      zh: '切换净值和回撤图，比较基准，并阅读月度收益表。',
+      zh: '切换账户权益图和回撤图，比较基准，查看月度收益率。',
       en: 'Switch equity and drawdown views, compare a benchmark, and read monthly returns.',
     },
     content: {

@@ -12,12 +12,18 @@
 }
 
 .jx-stock-head {
-  @apply flex items-baseline gap-3;
+  @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.jx-stock-identity,
+.jx-stock-actions {
+  @apply flex min-w-0 flex-wrap items-center gap-3;
 }
 
 .jx-stock-title {
   @apply font-semibold text-ink;
-  @apply text-section;
+  @apply text-page;
+  overflow-wrap: anywhere;
 }
 
 .jx-stock-code {
@@ -25,7 +31,7 @@
 }
 
 .jx-stock-toggle {
-  margin-left: 8px;
+  max-width: 100%;
 }
 
 .jx-stock-chart {
@@ -60,10 +66,28 @@
 }
 
 .jx-stock-placeholder {
-  @apply flex flex-1 items-center justify-center;
+  @apply flex flex-1 flex-col items-center justify-center gap-3;
   @apply text-sm text-muted;
 }
 
 .jx-stock-placeholder--error {
   @apply text-error;
+}
+
+@media (width < 600px) {
+  .jx-stock-body {
+    @apply p-3;
+  }
+
+  .jx-stock-title {
+    @apply text-section;
+  }
+
+  .jx-stock-actions {
+    @apply w-full justify-between gap-2;
+  }
+
+  .jx-stock-chart {
+    min-height: 380px;
+  }
 }
